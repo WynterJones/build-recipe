@@ -132,10 +132,13 @@ phases:
 
     - id: AC-MOD-HANDOFF
       module: handoff-and-workflows
-      title: Deterministic cross-harness handoff
+      title: Deterministic structured cross-harness handoff
       then:
-        - POST /api/sessions/{id}/handoff packages cwd, git branch, diff, touched files, and clean transcript turns with zero LLM summarization
-        - Target session records handedOffFrom provenance
+        - GET /api/sessions/{id}/handoff-preview returns structured counts and packet preview without writing transcript files to disk
+        - POST /api/sessions/{id}/handoff pins Turn 1 goal even on 15+ turn threads, includes branch/session commits, uncommitted diffs, recent tool/failing-command outputs, and clean recent turns with zero LLM summarization
+        - Full lossless Markdown transcript is written atomically (0600) under <dataDir>/handoffs/ and linked in Turn 1 context
+        - Recent persisted user image attachments are carried in pendingHandoffAttachments, hydrated on Turn 1 of the target harness, and cleared after consumption
+        - Target session records handedOffFrom provenance and honors optional targetModel
 
     - id: AC-MOD-A2UI
       module: a2ui-and-media

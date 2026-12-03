@@ -23,7 +23,7 @@ These tenets govern every architectural and UX trade-off in **Build**. If a prop
    The default workspace is a quiet two-pane studio (Session Rail + Unified Canvas). Files touched, inline git diffs, and integrated terminals live in collapsible drawers (`Cmd+\`, `Cmd+J`) closed by default so the interface disappears beneath your fingers.
 
 6. **Deterministic Handoff, Human in Control**
-   Switching harnesses mid-project packages deterministic workspace state (path, branch, git diff, modified files, recent clean transcript, optional user note) with zero lossy AI summarization.
+   Switching harnesses mid-project packages a structured deterministic packet (Turn 1 original goal, branch/session commits + uncommitted git diffs, recent tool/test outcomes and failures, clean recent turns, carried image attachments, optional user note, and a full lossless `0600` on-disk transcript path) with zero lossy AI summarization.
 
 ---
 

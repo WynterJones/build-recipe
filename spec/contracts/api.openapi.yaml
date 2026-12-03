@@ -91,7 +91,24 @@ components:
         targetHarness: { type: string, enum: [claude, codex, antigravity, opencode, local] }
         targetModel: { type: string }
         note: { type: string }
-        includeTranscriptTurns: { type: integer, default: 6, minimum: 0, maximum: 25 }
+        includeTranscriptTurns: { type: integer, default: 10, minimum: 0, maximum: 25 }
+
+    HandoffPreviewResponse:
+      type: object
+      required: [branch, diffCount, msgCount, charCount, preview]
+      properties:
+        branch: { type: string }
+        baseBranch: { type: string }
+        commitCount: { type: integer }
+        diffCount: { type: integer }
+        toolCount: { type: integer }
+        failedToolCount: { type: integer }
+        attachmentCount: { type: integer }
+        msgCount: { type: integer }
+        totalMsgCount: { type: integer }
+        transcriptEventCount: { type: integer }
+        charCount: { type: integer }
+        preview: { type: string }
 
     AsideRequest:
       type: object
@@ -228,6 +245,26 @@ paths:
         "404":
           description: Approval requestId not found or already resolved/expired
 
+  /api/sessions/{id}/handoff-preview:
+    get:
+      summary: Read-only structured handoff packet preview and counts (no disk side effects)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+        - name: note
+          in: query
+          required: false
+          schema: { type: string }
+      responses:
+        "200":
+          description: Structured handoff preview metadata and rendered packet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HandoffPreviewResponse"
+
   /api/sessions/{id}/handoff:
     post:
       summary: Deterministic cross-harness handoff on the same workspace (module handoff-and-workflows)
@@ -244,7 +281,7 @@ paths:
               $ref: "#/components/schemas/HandoffRequest"
       responses:
         "201":
-          description: Linked target session created with deterministic handoff context
+          description: Linked target session created with persisted structured handoff packet, carried attachments, and on-disk transcript link
 
   /api/sessions/{id}/aside:
     post:

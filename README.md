@@ -6,7 +6,7 @@
 
 *Zero lines of app code. Point your AI coding agent at this repo — it interviews you about your machine, harnesses, and workflow, then builds **your** personal AI coding studio from scratch.*
 
-[![Open Recipe](https://img.shields.io/badge/Open_Recipe-v1.0.0-818cf8?style=flat-square)](./SPEC_VERSION)
+[![Open Recipe](https://img.shields.io/badge/Open_Recipe-v1.1.0-818cf8?style=flat-square)](./SPEC_VERSION)
 [![App Code](https://img.shields.io/badge/App_Code-0_Lines-34d399?style=flat-square)](./OPEN_RECIPE.md)
 [![Harnesses](https://img.shields.io/badge/Harnesses-Claude_%C2%B7_Codex_%C2%B7_Antigravity_%C2%B7_OpenCode-e59560?style=flat-square)](#modules)
 [![License: MIT](https://img.shields.io/badge/License-MIT-71717a?style=flat-square)](./LICENSE)
