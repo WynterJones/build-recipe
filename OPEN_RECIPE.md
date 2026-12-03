@@ -21,4 +21,4 @@ An **Open Recipe** ships **zero lines of application source code**. Instead, it 
 
 ---
 
-*Open Recipe is a format for sharing personal, agent-buildable software blueprints created by [Wynter Jones](https://wynter.ai). This repository is the Open Recipe for [Build](https://build.wynter.ai).*
+*[Open Recipe](https://openrecipe.wynter.ai) is a format for sharing personal, agent-buildable software blueprints created by [Wynter Jones](https://wynter.ai). This repository is the Open Recipe for [Build](https://build.wynter.ai).*

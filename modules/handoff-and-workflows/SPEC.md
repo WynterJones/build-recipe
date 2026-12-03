@@ -41,16 +41,18 @@ The exact same packet builder, on-disk transcript writer, and persisted `pending
 
 ---
 
-## 2. Side Questions (`/btw` Aside)
+## 2. Side Questions (`/btw` Aside) & Native Session Forking
 
-- Typing `/btw <question>` (or routing a quick question while a long turn is running) opens a lightweight side thread seeded with the current session's recent transcript — answering without interrupting, steering, or polluting the main coding turn's context.
+- Typing `/btw <question>` (or routing a quick question while a long turn is running) opens a lightweight side thread using native `session/fork` when supported by the harness (e.g., Antigravity ACP `>= 1.5.23`, Claude `--fork-session`, Codex `thread/fork`) — falling back to recent transcript seeding on older builds — without interrupting, steering, or polluting the main coding turn's context.
 - Confirm before auto-routing a user's message to `/btw` if they didn't explicitly type `/btw`.
+- Expose **Fork chat** (`POST /api/sessions/{id}/fork`) so builders can branch an existing thread into a separate parallel exploration inheriting full conversation state.
 
 ---
 
-## 3. Session Hover Summaries & Rate-Limit Auto-Resume
+## 3. Session Hover Summaries, Thread Settlement & Rate-Limit Auto-Resume
 
-- **Hover Summaries:** Maintain a compact `SessionSummary` (`state`, optional `progress`, 1-sentence `direction`, 1-sentence `latest`) updated heuristically (or via lightweight BYOK utility) so hovering a sidebar row immediately tells you where a thread stands.
+- **Honest Hover Summaries:** Maintain a compact `SessionSummary` (`state`, nullable `progress`, `progressLabel`, 1-sentence `direction`, 1-sentence `latest`) updated heuristically (or via lightweight BYOK utility). Omit percentage progress on new/open-ended chats and never show `"100% done"` while a session is running, awaiting approval, or waiting for user input.
+- **Thread Settlement:** Provide a `settled` drawer between `active` and `archived` (`Cmd/Ctrl+Shift+E`, drag-sweep batch settle, optional idle/PR-merged auto-settle with per-chat opt-out) paired with zero-data-loss idle terminal and clean/merged worktree cleanup (`decisions/05-thread-settlement-and-safe-cleanup.md`).
 - **Rate-Limit Auto-Resume:** When a harness fails with `errorKind: "rate_limit"` and a parseable reset timestamp, capture `retryPrompt` and offer an opt-in countdown timer (`resumeAt`) that automatically re-submits the turn once the window resets — zero frantic retry loops.
 
 ---

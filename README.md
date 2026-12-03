@@ -2,11 +2,11 @@
 
 # Build
 
-### **Not open source. Open recipe.**
+### **Build your own personal AI coding studio — shaped around how you actually work.**
 
-*Zero lines of app code. Point your AI coding agent at this repo — it interviews you about your machine, harnesses, and workflow, then builds **your** personal AI coding studio from scratch.*
+*An [Open Recipe](https://openrecipe.wynter.ai) — not open source. Zero lines of app code. Point your AI coding agent at this repo: it asks a few quick questions about your machine, tools, and workflow, then builds your own desktop app, background engine, and mobile companion from scratch.*
 
-[![Open Recipe](https://img.shields.io/badge/Open_Recipe-v1.1.0-818cf8?style=flat-square)](./SPEC_VERSION)
+[![Open Recipe](https://img.shields.io/badge/Open_Recipe-v1.2.0-818cf8?style=flat-square)](./SPEC_VERSION)
 [![App Code](https://img.shields.io/badge/App_Code-0_Lines-34d399?style=flat-square)](./OPEN_RECIPE.md)
 [![Harnesses](https://img.shields.io/badge/Harnesses-Claude_%C2%B7_Codex_%C2%B7_Antigravity_%C2%B7_OpenCode-e59560?style=flat-square)](#modules)
 [![License: MIT](https://img.shields.io/badge/License-MIT-71717a?style=flat-square)](./LICENSE)
@@ -93,11 +93,11 @@ Only the modules you choose during the interview get built into your studio:
 |---|---|
 | [`harness-claude`](./modules/harness-claude/SPEC.md) | Bidirectional `stream-json`, native `--resume`, stdin mid-turn steering, MCP mounting |
 | [`harness-codex`](./modules/harness-codex/SPEC.md) | `codex app-server` JSON-RPC 2.0, `thread/resume`, `turn/steer`, usage limits |
-| [`harness-antigravity`](./modules/harness-antigravity/SPEC.md) | `agy acp` JSON-RPC 2.0, cached `agy usage --json` quota readout, strict ToS guardrails |
+| [`harness-antigravity`](./modules/harness-antigravity/SPEC.md) | `agy acp` JSON-RPC 2.0, native modes + `--sandbox`, `session/fork`, `--add-dir` multi-folder, rich attachments, cached `agy usage --json` quota, strict ToS guardrails |
 | [`harness-opencode-and-local`](./modules/harness-opencode-and-local/SPEC.md) | Generic ACP CLIs, local LM Studio / Ollama models, optional BYOK OpenRouter/Replicate sidecar |
 | [`self-hosting-and-mods`](./modules/self-hosting-and-mods/SPEC.md) | Live HMR UI self-editing, guarded atomic daemon swap, `~/.build/mods/` live mods + safe mode |
-| [`handoff-and-workflows`](./modules/handoff-and-workflows/SPEC.md) | Zero-loss deterministic cross-harness handoff (`Cmd+Shift+H`), `/btw` aside, hover summaries, Best-of-N & Council presets |
-| [`a2ui-and-media`](./modules/a2ui-and-media/SPEC.md) | Built-in `build_ui` MCP server for interactive decision/data cards, inline media stacks, and on-demand browser demo capture |
+| [`handoff-and-workflows`](./modules/handoff-and-workflows/SPEC.md) | Zero-loss deterministic cross-harness handoff (`Cmd+Shift+H`), native `session/fork` `/btw` & chat branching, thread settlement + safe worktree cleanup, honest hover summaries, Best-of-N & Council presets |
+| [`a2ui-and-media`](./modules/a2ui-and-media/SPEC.md) | Built-in `build_ui` MCP server for interactive A2UI cards, sandboxed generative HTML widgets (`render_widget`), on-demand voice summaries (`speak` + Listen TTS), inline visual/audio stacks, and browser demo capture |
 | [`plugins-and-companion`](./modules/plugins-and-companion/SPEC.md) | Opt-in UI plugin slots (`headerAction`, `composerAction`, `settingsPanel`, `background`), companion chat & scheduled routines |
 | [`remote-and-mobile`](./modules/remote-and-mobile/SPEC.md) | Private Tailscale multi-machine mesh, bearer pairing, remote image paste/PTY, and responsive web or SwiftUI iOS companion |
 
@@ -121,7 +121,7 @@ build-recipe/
 ├── AGENTS.md                     # Agent entry point & strict execution protocol (<2k tokens)
 ├── CLAUDE.md / GEMINI.md         # 1-line pointers -> AGENTS.md
 ├── OPEN_RECIPE.md                # The Open Recipe format standard
-├── SPEC_VERSION                  # Semver (1.0.0)
+├── SPEC_VERSION                  # Semver (1.2.0)
 ├── assets/
 │   └── wireframe.png             # Concept architectural wireframe
 ├── interview/
@@ -144,7 +144,9 @@ build-recipe/
 │   ├── 01-persistent-daemon.md
 │   ├── 02-native-harnesses-only.md
 │   ├── 03-atomic-staged-swap.md
-│   └── 04-security-and-tos-guardrails.md
+│   ├── 04-security-and-tos-guardrails.md
+│   ├── 05-thread-settlement-and-safe-cleanup.md
+│   └── 06-sandboxed-generative-ui-and-audio-mcp.md
 ├── phases/                       # Bounded vertical slices with explicit exit gates
 │   ├── P0-vertical-slice.md
 │   ├── P1-persistence-and-recovery.md
@@ -167,5 +169,5 @@ MIT — use this recipe freely to build personal or private studios. Your genera
 ---
 
 <div align="center">
-<sub>Open Recipe distilled from <a href="https://build.wynter.ai">Build</a>, a private personal coding studio by <a href="https://wynter.ai">Wynter Jones</a>.</sub>
+<sub>An <a href="https://openrecipe.wynter.ai">Open Recipe</a> distilled from <a href="https://build.wynter.ai">Build</a>, a private personal coding studio by <a href="https://wynter.ai">Wynter Jones</a>.</sub>
 </div>

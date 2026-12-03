@@ -10,7 +10,11 @@
     },
     "PermissionMode": {
       "type": "string",
-      "enum": ["ask", "accept_edits", "plan", "auto"]
+      "enum": ["ask", "accept_edits", "plan", "auto", "bypass"]
+    },
+    "ThreadState": {
+      "type": "string",
+      "enum": ["active", "pinned", "settled", "archived"]
     },
     "Attachment": {
       "type": "object",
@@ -77,6 +81,7 @@
             "approval",
             "handoff",
             "ui_surface",
+            "ui_widget",
             "compaction",
             "media",
             "system"
@@ -113,6 +118,7 @@
         "contextAfter": { "type": "integer" },
         "mediaAssets": { "type": "array", "items": { "$ref": "#/$defs/MediaAsset" } },
         "uiSurface": { "type": "object", "description": "Structured A2UI card payload (module a2ui-and-media)" },
+        "uiWidget": { "type": "object", "description": "Sandboxed generative HTML/CSS/JS widget payload (module a2ui-and-media)" },
         "ts": { "type": "string", "format": "date-time" }
       }
     },
@@ -157,7 +163,12 @@
         "title": { "type": "string" },
         "machineId": { "type": "string" },
         "cwd": { "type": "string" },
+        "additionalDirs": { "type": "array", "items": { "type": "string" } },
         "folderLabel": { "type": "string" },
+        "threadState": { "$ref": "#/$defs/ThreadState" },
+        "settledAt": { "type": "string", "format": "date-time" },
+        "settledReason": { "type": "string" },
+        "autoSettleDisabled": { "type": "boolean" },
         "isDefaultRoot": { "type": "boolean" },
         "harness": { "type": "string" },
         "model": { "type": "string" },

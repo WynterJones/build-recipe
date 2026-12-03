@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Build Daemon Local & Mesh API
-  version: 1.0.0
+  version: 1.2.0
   description: >
     Normative HTTP + WebSocket contract between the Build UI shell (or mobile companion)
     and the persistent background daemon (`buildd`). All endpoints except `GET /health`
@@ -37,10 +37,14 @@ components:
       properties:
         title: { type: string }
         cwd: { type: string, description: "Defaults to machine defaultWorkspaceRoot when omitted" }
+        additionalDirs:
+          type: array
+          items: { type: string }
+          description: "Optional extra folders granted to multi-folder-capable harnesses (e.g. agy --add-dir)"
         harness: { type: string, enum: [claude, codex, antigravity, opencode, local, openrouter] }
         model: { type: string }
         effort: { type: string, enum: [low, medium, high, xhigh] }
-        permissionMode: { type: string, enum: [ask, accept_edits, plan, auto], default: ask }
+        permissionMode: { type: string, enum: [ask, accept_edits, plan, auto, bypass], default: ask }
         chatMode: { type: string, enum: [build, discussion], default: build }
 
     SendTurnRequest:
@@ -173,7 +177,7 @@ paths:
         "200":
           description: Full session object
     patch:
-      summary: Update session metadata (title, cwd, model, effort, permissionMode, pinned, archived)
+      summary: Update session metadata (title, cwd, additionalDirs, model, effort, permissionMode, pinned, settled, archived)
       parameters:
         - name: id
           in: path
@@ -285,7 +289,7 @@ paths:
 
   /api/sessions/{id}/aside:
     post:
-      summary: Ask a side question (/btw) seeded with recent transcript without derailing main turn
+      summary: Ask a side question (/btw) using native session/fork when available (or recent transcript fallback) without derailing main turn
       parameters:
         - name: id
           in: path
@@ -300,6 +304,56 @@ paths:
       responses:
         "200":
           description: Ephemeral side answer
+
+  /api/sessions/{id}/fork:
+    post:
+      summary: Branch an existing session (native ACP session/fork on Antigravity; structured context seed fallback elsewhere)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "201":
+          description: Newly branched session with cloned history and nativeForked flag
+
+  /api/sessions/{id}/settle:
+    post:
+      summary: Mark a finished thread settled and run guarded idle-terminal / clean-worktree cleanup
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Updated settled session and cleanup summary (terminalsClosed, worktreeStatus)
+
+  /api/sessions/{id}/unsettle:
+    post:
+      summary: Reopen a settled thread back to active
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Reopened active session
+
+  /api/sessions/settle-batch:
+    post:
+      summary: Batch settle or reopen multiple threads (powers sidebar drag-sweep)
+      responses:
+        "200":
+          description: Batch settlement result counts
+
+  /api/tts:
+    post:
+      summary: Content-hash cached on-demand speech synthesis for message Listen buttons (provider waterfall + local OS fallback)
+      responses:
+        "200":
+          description: Playable audio attachment URL, mimeType, durationMs, and cached flag
 
   /api/workspace/folders:
     get:

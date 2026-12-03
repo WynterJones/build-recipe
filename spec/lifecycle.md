@@ -44,6 +44,14 @@ Allowed states per approval request (`requestId`): `pending | allow_once | allow
 - **Compaction:** Emits structured timeline events (`type: "compaction"`, `status: "running" | "done" | "error"`, `contextBefore`, `contextAfter`) when a native harness compacts context.
 - **Background Agents:** Tracks an ordered `backgroundAgents[]` list per session (`id`, `name`, `agentType`, `status: "running"`, `detail`, `startedAt`). Always cleared automatically when child tasks complete, when a turn ends cleanly, or on daemon restart.
 
+### 3.1 Thread Organization Lifecycle (`ThreadState`)
+
+Separate organizational state from execution status via one canonical enum: `active | pinned | settled | archived` (see `decisions/05-thread-settlement-and-safe-cleanup.md`):
+
+- **Settled** sits between `active` and `archived`: a quiet collapsible drawer for finished threads that automatically returns to `active` if the user sends a new message.
+- Settling a thread MUST close only **idle** session terminals (never interrupting active foreground processes) and MUST remove a managed Git worktree ONLY when clean (`dirty == 0`), merged (or PR merged), and unshared by any other active session.
+- **Honest Progress Readouts:** Hover cards and session summaries MUST NOT report `"100% done"` while a session is running, awaiting user input/approval, or open-ended (`progress` is nullable; omit percentage bars when no bounded completion ratio exists).
+
 ---
 
 ## 4. Seven Non-Negotiable Recovery Invariants
