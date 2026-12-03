@@ -1,0 +1,209 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/WynterJones/build-recipe/spec/contracts/events.schema.json",
+  "title": "Build Normalized Session & Timeline Event Contract",
+  "description": "Every harness adapter maps its native protocol onto these normalized structures so the UI behaves identically across Claude Code, Codex, Antigravity, and OpenCode.",
+  "$defs": {
+    "SessionStatus": {
+      "type": "string",
+      "enum": ["idle", "running", "needs_approval", "done", "error"]
+    },
+    "PermissionMode": {
+      "type": "string",
+      "enum": ["ask", "accept_edits", "plan", "auto"]
+    },
+    "Attachment": {
+      "type": "object",
+      "required": ["id", "name", "mimeType", "source"],
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "mimeType": { "type": "string" },
+        "dataUrl": { "type": "string" },
+        "localPath": { "type": "string" },
+        "source": { "type": "string", "enum": ["clipboard", "drop", "file", "remote_upload"] }
+      }
+    },
+    "QuotedAttachment": {
+      "type": "object",
+      "required": ["id", "text"],
+      "properties": {
+        "id": { "type": "string" },
+        "text": { "type": "string" },
+        "sourceMsg": { "type": "string" }
+      }
+    },
+    "BackgroundAgent": {
+      "type": "object",
+      "required": ["id", "name", "status"],
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "agentType": { "type": "string" },
+        "status": { "type": "string", "enum": ["running"] },
+        "detail": { "type": "string" },
+        "startedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "MediaAsset": {
+      "type": "object",
+      "required": ["id", "name", "path", "kind", "source", "createdAt"],
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "path": { "type": "string" },
+        "kind": { "type": "string", "enum": ["image", "video", "audio"] },
+        "mimeType": { "type": "string" },
+        "source": { "type": "string" },
+        "caption": { "type": "string" },
+        "dimensions": { "type": "string" },
+        "durationMs": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "TimelineEvent": {
+      "type": "object",
+      "required": ["id", "seq", "type", "ts"],
+      "properties": {
+        "id": { "type": "string" },
+        "seq": { "type": "integer", "minimum": 1 },
+        "type": {
+          "type": "string",
+          "enum": [
+            "user",
+            "thinking",
+            "assistant",
+            "tool",
+            "approval",
+            "handoff",
+            "ui_surface",
+            "compaction",
+            "media",
+            "system"
+          ]
+        },
+        "text": { "type": "string" },
+        "attachments": { "type": "array", "items": { "$ref": "#/$defs/Attachment" } },
+        "quotes": { "type": "array", "items": { "$ref": "#/$defs/QuotedAttachment" } },
+        "mentions": { "type": "array", "items": { "type": "string" } },
+        "streaming": { "type": "boolean" },
+        "durationMs": { "type": "integer", "minimum": 0 },
+        "toolName": { "type": "string" },
+        "kind": {
+          "type": "string",
+          "enum": ["read", "edit", "write", "bash", "mcp", "search", "subagent"]
+        },
+        "summary": { "type": "string" },
+        "input": { "type": "string" },
+        "output": { "type": "string" },
+        "status": { "type": "string", "enum": ["running", "done", "error", "pending", "expired"] },
+        "requestId": { "type": "string" },
+        "title": { "type": "string" },
+        "commandOrPath": { "type": "string" },
+        "detail": { "type": "string" },
+        "risk": { "type": "string", "enum": ["low", "medium", "high"] },
+        "decision": { "type": "string", "enum": ["allow_once", "allow_session", "deny"] },
+        "fromHarness": { "type": "string" },
+        "toHarness": { "type": "string" },
+        "fromSessionTitle": { "type": "string" },
+        "errorKind": { "type": "string", "enum": ["rate_limit", "auth", "generic"] },
+        "retryPrompt": { "type": "string" },
+        "resumeAt": { "type": "integer", "description": "Unix epoch ms when auto-resume fires (0 = off)" },
+        "contextBefore": { "type": "integer" },
+        "contextAfter": { "type": "integer" },
+        "mediaAssets": { "type": "array", "items": { "$ref": "#/$defs/MediaAsset" } },
+        "uiSurface": { "type": "object", "description": "Structured A2UI card payload (module a2ui-and-media)" },
+        "ts": { "type": "string", "format": "date-time" }
+      }
+    },
+    "SessionDelta": {
+      "type": "object",
+      "description": "Coalesced streaming delta frame (~35ms batching interval) for high-frequency token streams.",
+      "required": ["sessionId", "eventId", "seq", "eventType", "delta"],
+      "properties": {
+        "sessionId": { "type": "string" },
+        "eventId": { "type": "string" },
+        "seq": { "type": "integer", "minimum": 1 },
+        "eventType": { "type": "string", "enum": ["thinking", "assistant"] },
+        "delta": { "type": "string" },
+        "durationMs": { "type": "integer" },
+        "status": { "$ref": "#/$defs/SessionStatus" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "Session": {
+      "type": "object",
+      "required": [
+        "id",
+        "seq",
+        "title",
+        "machineId",
+        "cwd",
+        "isDefaultRoot",
+        "harness",
+        "permissionMode",
+        "status",
+        "events",
+        "touchedFiles",
+        "diffs",
+        "mediaAssets",
+        "backgroundAgents",
+        "createdAt",
+        "updatedAt"
+      ],
+      "properties": {
+        "id": { "type": "string" },
+        "seq": { "type": "integer", "minimum": 0 },
+        "title": { "type": "string" },
+        "machineId": { "type": "string" },
+        "cwd": { "type": "string" },
+        "folderLabel": { "type": "string" },
+        "isDefaultRoot": { "type": "boolean" },
+        "harness": { "type": "string" },
+        "model": { "type": "string" },
+        "effort": { "type": "string" },
+        "permissionMode": { "$ref": "#/$defs/PermissionMode" },
+        "status": { "$ref": "#/$defs/SessionStatus" },
+        "statusDetail": { "type": "string" },
+        "gitBranch": { "type": "string" },
+        "providerSessionId": { "type": "string" },
+        "events": { "type": "array", "items": { "$ref": "#/$defs/TimelineEvent" } },
+        "touchedFiles": { "type": "array", "items": { "type": "object" } },
+        "diffs": { "type": "array", "items": { "type": "object" } },
+        "mediaAssets": { "type": "array", "items": { "$ref": "#/$defs/MediaAsset" } },
+        "backgroundAgents": { "type": "array", "items": { "$ref": "#/$defs/BackgroundAgent" } },
+        "inputTokens": { "type": "integer" },
+        "outputTokens": { "type": "integer" },
+        "cachedTokens": { "type": "integer" },
+        "contextTokens": { "type": "integer" },
+        "contextWindow": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "WSEnvelope": {
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "snapshot",
+            "session_upsert",
+            "session_event",
+            "session_delta",
+            "session_deleted",
+            "approval_requested",
+            "approval_resolved",
+            "background_agents",
+            "harness_status",
+            "mods_changed"
+          ]
+        },
+        "sessionId": { "type": "string" },
+        "seq": { "type": "integer" },
+        "payload": {}
+      }
+    }
+  }
+}

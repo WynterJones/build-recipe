@@ -1,0 +1,37 @@
+id: 02-multi-harness-studio
+name: Full Local Multi-Harness Studio
+maturity: recommended-full
+summary: >
+  The complete single-machine Build experience: multiple native stateful harnesses (Claude Code, Codex,
+  Antigravity, OpenCode/local), deterministic handoff, live UI mods, HMR self-hosting with atomic daemon
+  swaps, interactive A2UI cards, workbench drawer, and integrated terminal.
+
+defaults:
+  shell: tauri-v2
+  frontend: react-ts-tailwind
+  daemon: go
+  mobile: none
+  theme: obsidian-dark
+
+required_phases:
+  - P0-vertical-slice
+  - P1-persistence-and-recovery
+  - P2-studio-ux
+  - P3-extensions
+
+default_modules:
+  - harness-claude
+  - harness-codex
+  - harness-antigravity
+  - self-hosting-and-mods
+  - handoff-and-workflows
+  - a2ui-and-media
+
+optional_upgrades:
+  - harness-opencode-and-local
+  - plugins-and-companion
+  - remote-and-mobile
+
+first_milestone: >
+  Same P0 vertical slice as Profile 01 first (1 harness + persistent daemon + survive UI restart),
+  then layers additional harnesses, deterministic handoff, live mods, and A2UI cards cleanly in P3.

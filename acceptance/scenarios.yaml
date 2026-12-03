@@ -1,0 +1,159 @@
+# Black-Box Acceptance Scenarios
+# Agents: verify each phase gate against these scenarios using both synthetic fixtures
+# (acceptance/fixtures/) and real local harness integration checks.
+
+version: "1.0.0"
+
+phases:
+  P0:
+    - id: AC-P0-01
+      title: Loopback auth & health liveness
+      given: Daemon started on 127.0.0.1:7420 with ~/.build/auth.token (mode 0600)
+      when: Client calls GET /health without token, and GET /api/sessions with and without token
+      then:
+        - 'GET /health returns 200 with { ok: true, version, activeTurns: 0, uptimeSec }'
+        - GET /api/sessions without Bearer token returns 401
+        - GET /api/sessions with valid Bearer token returns 200 with [] (never null)
+
+    - id: AC-P0-02
+      title: Real native harness streaming turn
+      given: Authenticated UI connected to /ws and a new session on the primary native harness
+      when: User sends a real coding prompt
+      then:
+        - Daemon launches the unmodified native harness CLI over its stateful protocol
+        - Thinking, assistant, and tool events stream as normalized events matching spec/contracts/events.schema.json
+        - Session persists providerSessionId and transitions idle -> running -> done
+
+    - id: AC-P0-03
+      title: Durability across UI close and reopen
+      given: A multi-second turn is actively running in the daemon
+      when: The desktop window or browser tab is closed and reopened
+      then:
+        - Harness process keeps running uninterrupted inside the daemon
+        - Reopened UI receives a coherent snapshot and continues rendering live output or final completed state
+
+    - id: AC-P0-04
+      title: Explicit cancellation
+      given: A session has an active running turn
+      when: Client calls POST /api/sessions/{id}/cancel
+      then:
+        - Daemon sends native interrupt/cancel to the harness
+        - Session transitions cleanly out of running to idle/done with observable confirmation
+
+  P1:
+    - id: AC-P1-01
+      title: Coherent reconnect snapshot & ordered replay
+      given: Session has emitted events seq 1..N while client temporarily disconnects
+      when: Client reconnects to /ws
+      then:
+        - Server sends a consistent snapshot at seq K followed strictly by events with seq > K
+        - Client timeline contains zero duplicate or missing event IDs
+
+    - id: AC-P1-02
+      title: Idempotent turn submission & single-turn guard
+      given: A turn request with idempotencyKey K1
+      when: Client retries the identical POST /api/sessions/{id}/turns with K1, or sends K2 with steer=false while running
+      then:
+        - Retry with K1 returns the same in-flight turn without duplicating user events
+        - Concurrent non-steering turn K2 returns 409 Conflict instead of spawning a parallel turn
+
+    - id: AC-P1-03
+      title: WebSocket disconnect does not cancel active work
+      given: A session is running
+      when: Client drops its WebSocket connection abruptly
+      then:
+        - Daemon does NOT send cancel/SIGINT to the harness
+        - Turn runs to completion normally
+
+    - id: AC-P1-04
+      title: Approval survival across reconnect & ownership check
+      given: Harness emits a pending permission approval requestId R1 on session S1
+      when: UI reloads, reconnects, attempts to resolve R1 on wrong session S2, then resolves R1 on S1
+      then:
+        - Reconnected UI still displays R1 as pending with session status needs_approval
+        - Resolving R1 on S2 is rejected (404)
+        - Resolving R1 on S1 resumes the harness turn and transitions status back to running
+
+    - id: AC-P1-05
+      title: Isolated crash recovery (harness crash & daemon restart)
+      given: (a) A harness child exits abnormally mid-turn, and (b) Daemon restarts with a session persisted as running
+      when: Daemon handles exit and restarts
+      then:
+        - 'Case (a): Partial output flushed, pending approvals marked expired, session marked error with errorKind'
+        - 'Case (b): Orphaned running/needs_approval sessions reconcile cleanly on startup with zero ghost spinners'
+
+    - id: AC-P1-06
+      title: Origin & filesystem containment
+      given: Daemon running with trusted origin allowlist
+      when: Request arrives with untrusted Origin https://evil.example or workspace file read for ../../etc/passwd
+      then:
+        - Untrusted CORS/WebSocket Origin is rejected (403)
+        - Path traversal request is rejected (400/403)
+
+  P2:
+    - id: AC-P2-01
+      title: Zero-ceremony new session
+      given: Studio window is open
+      when: User presses Cmd/Ctrl+N
+      then:
+        - New session opens immediately scoped to defaultWorkspaceRoot with cursor focused in composer
+        - Zero modal folder pickers appear
+
+    - id: AC-P2-02
+      title: Universal clipboard image paste
+      given: An image is on the OS clipboard
+      when: User presses Cmd/Ctrl+V in the composer and submits
+      then:
+        - Inline thumbnail preview appears immediately and persists to ~/.build/attachments/
+        - Active harness receives the image attachment without manual file saving
+
+    - id: AC-P2-03
+      title: Keyboard ergonomics
+      given: Studio window with sessions and an active approval card
+      when: User triggers Cmd/Ctrl+B, Cmd/Ctrl+\, Cmd/Ctrl+J, Cmd/Ctrl+K, Y/A/N, Esc
+      then:
+        - Panels toggle smoothly, command palette opens, approvals resolve only when not typing in an input
+
+    - id: AC-P2-04
+      title: Live workbench & integrated terminal
+      given: Active session has edited a file in a git repo
+      when: User opens Workbench (Cmd/Ctrl+\) and Terminal (Cmd/Ctrl+J)
+      then:
+        - Files tab lists touched files; Git tab renders accurate unified diffs
+        - Terminal executes commands in the active session's exact cwd
+
+  modules:
+    - id: AC-MOD-SELFHOST
+      module: self-hosting-and-mods
+      title: Guarded atomic daemon swap & unbrickable mod safe mode
+      then:
+        - POST /api/daemon/reload returns 409 while activeTurns > 0 and succeeds when activeTurns == 0
+        - A throwing mod in ~/.build/mods/ is auto-paused without breaking chat; Cmd+Alt+Shift+M disables all mods immediately
+
+    - id: AC-MOD-HANDOFF
+      module: handoff-and-workflows
+      title: Deterministic cross-harness handoff
+      then:
+        - POST /api/sessions/{id}/handoff packages cwd, git branch, diff, touched files, and clean transcript turns with zero LLM summarization
+        - Target session records handedOffFrom provenance
+
+    - id: AC-MOD-A2UI
+      module: a2ui-and-media
+      title: Interactive A2UI round-trip & inline media
+      then:
+        - render_ui emits a valid ui_surface event; submitting a choice posts structured JSON response back to the session
+        - show_media displays local images in a tappable stack after path validation
+
+    - id: AC-MOD-TOS
+      module: harness-antigravity
+      title: Antigravity ToS guardrails enforced
+      then:
+        - Stateless utility endpoints reject provider=antigravity with 400
+        - ACP initialize sends honest studio clientInfo and never reads/copies OAuth credentials
+
+    - id: AC-MOD-REMOTE
+      module: remote-and-mobile
+      title: Safe Tailscale binding & authenticated pairing
+      then:
+        - Daemon binds loopback + validated Tailscale IPv4 only (never 0.0.0.0)
+        - Remote requests without valid paired bearer token return 401

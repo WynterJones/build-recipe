@@ -1,0 +1,125 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/WynterJones/build-recipe/interview/profile.schema.json",
+  "title": "Open Recipe Build Lockfile",
+  "description": "Validated user profile written to .recipe/lock.yaml inside the user's generated app repository.",
+  "type": "object",
+  "required": [
+    "recipe",
+    "specVersion",
+    "createdAt",
+    "project",
+    "profile",
+    "environment",
+    "stack",
+    "harnesses",
+    "modules",
+    "phases"
+  ],
+  "properties": {
+    "recipe": {
+      "type": "string",
+      "const": "build-recipe"
+    },
+    "specVersion": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "project": {
+      "type": "object",
+      "required": ["name", "targetDir", "defaultWorkspaceRoot"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "targetDir": { "type": "string", "minLength": 1 },
+        "defaultWorkspaceRoot": { "type": "string", "minLength": 1 },
+        "stateDir": { "type": "string", "default": "~/.build" }
+      }
+    },
+    "profile": {
+      "type": "string",
+      "enum": [
+        "01-local-single-harness",
+        "02-multi-harness-studio",
+        "03-multi-machine-and-mobile"
+      ]
+    },
+    "environment": {
+      "type": "object",
+      "required": ["os", "arch"],
+      "properties": {
+        "os": { "type": "string", "enum": ["macos", "linux", "windows-wsl", "windows"] },
+        "arch": { "type": "string" },
+        "hasTailscale": { "type": "boolean" },
+        "hasXcode": { "type": "boolean" }
+      }
+    },
+    "stack": {
+      "type": "object",
+      "required": ["shell", "frontend", "daemon", "theme"],
+      "properties": {
+        "shell": { "type": "string", "enum": ["tauri-v2", "web-browser", "electron", "wails", "custom"] },
+        "frontend": { "type": "string" },
+        "daemon": { "type": "string", "enum": ["go", "node-ts", "rust", "python", "custom"] },
+        "mobile": { "type": "string", "enum": ["none", "responsive-web", "swiftui-ios", "custom"] },
+        "theme": { "type": "string", "enum": ["obsidian-dark", "adaptive", "custom"] }
+      }
+    },
+    "harnesses": {
+      "type": "object",
+      "required": ["primary", "enabled"],
+      "properties": {
+        "primary": { "type": "string", "enum": ["claude", "codex", "antigravity", "opencode", "local"] },
+        "enabled": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["id"],
+            "properties": {
+              "id": { "type": "string", "enum": ["claude", "codex", "antigravity", "opencode", "local", "openrouter"] },
+              "detectedVersion": { "type": "string" },
+              "binaryPath": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "modules": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "harness-claude",
+          "harness-codex",
+          "harness-antigravity",
+          "harness-opencode-and-local",
+          "self-hosting-and-mods",
+          "handoff-and-workflows",
+          "a2ui-and-media",
+          "plugins-and-companion",
+          "remote-and-mobile"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "deviations": {
+      "type": "array",
+      "items": { "type": "string" },
+      "default": []
+    },
+    "phases": {
+      "type": "object",
+      "required": ["P0", "P1", "P2", "P3"],
+      "properties": {
+        "P0": { "type": "string", "enum": ["pending", "in_progress", "passed"] },
+        "P1": { "type": "string", "enum": ["pending", "in_progress", "passed"] },
+        "P2": { "type": "string", "enum": ["pending", "in_progress", "passed"] },
+        "P3": { "type": "string", "enum": ["pending", "in_progress", "passed", "skipped"] }
+      }
+    }
+  }
+}

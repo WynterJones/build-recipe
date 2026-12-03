@@ -1,0 +1,58 @@
+{
+  "description": "Synthetic failure, rate-limit, disconnect, and daemon-reload refusal fixtures for verifying P1 and self-hosting recovery invariants.",
+  "cases": [
+    {
+      "id": "rate-limit-auto-resume",
+      "event": {
+        "id": "evt_err_rl",
+        "seq": 9,
+        "type": "system",
+        "status": "error",
+        "errorKind": "rate_limit",
+        "text": "Usage window reached. Ready to resume automatically when reset completes.",
+        "retryPrompt": "Continue refactoring the router tests.",
+        "resumeAt": 1796268000000,
+        "ts": "2026-12-01T12:10:00Z"
+      },
+      "expectedSessionStatus": "error"
+    },
+    {
+      "id": "harness-crash-expires-approval",
+      "before": {
+        "sessionStatus": "needs_approval",
+        "pendingRequestId": "req_crash_01"
+      },
+      "trigger": "subprocess_exit_code_137",
+      "expected": {
+        "approvalStatus": "expired",
+        "sessionStatus": "error",
+        "providerSessionIdPreserved": true
+      }
+    },
+    {
+      "id": "daemon-reload-refused-while-busy",
+      "healthBefore": {
+        "ok": true,
+        "version": "0.1.0",
+        "activeTurns": 1,
+        "uptimeSec": 180
+      },
+      "request": "POST /api/daemon/reload",
+      "expectedHttpStatus": 409,
+      "expectedDaemonRestarted": false
+    },
+    {
+      "id": "daemon-startup-reconciles-orphans",
+      "persistedBeforeCrash": [
+        { "id": "sess_orphan_01", "status": "running" },
+        { "id": "sess_orphan_02", "status": "needs_approval" },
+        { "id": "sess_done_03", "status": "done" }
+      ],
+      "expectedAfterStartup": [
+        { "id": "sess_orphan_01", "status": "error" },
+        { "id": "sess_orphan_02", "status": "error" },
+        { "id": "sess_done_03", "status": "done" }
+      ]
+    }
+  ]
+}

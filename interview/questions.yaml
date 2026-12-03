@@ -1,0 +1,96 @@
+# Conditional Interview Questions
+# Agents: auto-detect first, skip resolved questions, ask at most 7 total.
+
+version: "1.0.0"
+
+autodetect:
+  - id: os
+    cmd: "uname -sm"
+  - id: harnesses
+    cmd: "for b in claude codex agy opencode; do command -v $b && $b --version 2>/dev/null | head -n1; done"
+  - id: toolchains
+    cmd: "for b in node pnpm go cargo rustc tailscale xcodebuild; do command -v $b >/dev/null && echo $b; done"
+  - id: workspace_roots
+    cmd: "for d in ~/Work ~/Projects ~/Code ~/dev; do [ -d \"$d\" ] && echo \"$d\"; done"
+
+questions:
+  - id: target_dir
+    ask: "Where should I create your new studio repository, and what do you want to name your app?"
+    default: "~/Work/my-build (app name: Build)"
+    affects: ["project.name", "project.targetDir"]
+
+  - id: scope_profile
+    ask: "Which starting profile fits how you actually work?"
+    default: "02-multi-harness-studio"
+    options:
+      - value: "01-local-single-harness"
+        label: "Fast Local Single-Harness — 1 machine, 1 CLI harness, fastest path to daily driver"
+        enables: ["core"]
+      - value: "02-multi-harness-studio"
+        label: "Full Local Studio (Recommended) — multiple harnesses, handoff, live UI mods, workbench, workflows"
+        enables: ["core", "self-hosting-and-mods", "handoff-and-workflows", "a2ui-and-media"]
+      - value: "03-multi-machine-and-mobile"
+        label: "Multi-Machine + Mobile — everything above + remote Tailscale daemons and mobile companion"
+        enables: ["core", "self-hosting-and-mods", "handoff-and-workflows", "a2ui-and-media", "remote-and-mobile"]
+
+  - id: harnesses
+    ask: "Which native coding harnesses do you want wired up, and which is your primary daily driver?"
+    default: "Detected installed harnesses (first detected as primary)"
+    options:
+      - value: "claude"
+        label: "Claude Code (`claude` stream-json)"
+        enables: ["harness-claude"]
+      - value: "codex"
+        label: "OpenAI Codex CLI (`codex app-server`)"
+        enables: ["harness-codex"]
+      - value: "antigravity"
+        label: "Antigravity CLI (`agy acp`)"
+        enables: ["harness-antigravity"]
+      - value: "opencode_local"
+        label: "OpenCode / Generic ACP / Local models (LM Studio / Ollama) + optional OpenRouter"
+        enables: ["harness-opencode-and-local"]
+
+  - id: stack
+    ask: "Do you want the reference stack (Tauri v2 + React/Tailwind + Go daemon), or a different stack?"
+    default: "reference (Tauri v2 + React 19/TypeScript/Tailwind v4 + Go daemon)"
+    options:
+      - value: "reference"
+        label: "Tauri v2 + React/TS/Tailwind + Go daemon (Recommended — fast, tiny, native macOS/Linux feel)"
+      - value: "web-plus-go"
+        label: "Local Web App (React/TS/Tailwind) + Go daemon (no Rust required, runs in browser/PWA)"
+      - value: "web-plus-node"
+        label: "Local Web App + TypeScript/Node daemon (single-language codebase)"
+      - value: "custom"
+        label: "Custom stack (specify desktop shell & daemon language)"
+
+  - id: default_workspace_root
+    ask: "What default workspace root should new chats open in automatically (zero folder-picker ceremony)?"
+    default: "First detected root (~/Work, ~/Projects, or ~/Code)"
+    affects: ["workspace.defaultRoot"]
+
+  - id: extras
+    ask: "Which optional studio modules do you want included now? (You can always add more later.)"
+    multi: true
+    default: ["self-hosting-and-mods", "handoff-and-workflows", "a2ui-and-media"]
+    options:
+      - value: "self-hosting-and-mods"
+        label: "Self-Hosting & Live UI Mods (HMR self-editing, atomic daemon swap, ~/.build/mods/)"
+      - value: "handoff-and-workflows"
+        label: "Deterministic Handoff, /btw Side Questions & Multi-Agent Workflows"
+      - value: "a2ui-and-media"
+        label: "Interactive A2UI Decision Cards & Inline Media / Demo Recording MCP"
+      - value: "plugins-and-companion"
+        label: "Opt-In UI Plugin Slots, Personal Companion Chat & Scheduled Routines"
+      - value: "remote-and-mobile"
+        label: "Multi-Machine Tailscale Mesh & Mobile Companion (Web or SwiftUI iOS + Push)"
+
+  - id: visual_taste
+    ask: "Keep the reference Obsidian Dark aesthetic (`#09090b`, hairline borders, monochrome chrome), or customize look & feel?"
+    default: "obsidian-dark"
+    options:
+      - value: "obsidian-dark"
+        label: "Obsidian Dark (Recommended — calm, razor-sharp, zero badge soup)"
+      - value: "adaptive"
+        label: "Obsidian Dark + Clean Light Mode toggle"
+      - value: "custom"
+        label: "Custom palette / density / typography"

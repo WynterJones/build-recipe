@@ -1,0 +1,171 @@
+<div align="center">
+
+# Build
+
+### **Not open source. Open recipe.**
+
+*Zero lines of app code. Point your AI coding agent at this repo — it interviews you about your machine, harnesses, and workflow, then builds **your** personal AI coding studio from scratch.*
+
+[![Open Recipe](https://img.shields.io/badge/Open_Recipe-v1.0.0-818cf8?style=flat-square)](./SPEC_VERSION)
+[![App Code](https://img.shields.io/badge/App_Code-0_Lines-34d399?style=flat-square)](./OPEN_RECIPE.md)
+[![Harnesses](https://img.shields.io/badge/Harnesses-Claude_%C2%B7_Codex_%C2%B7_Antigravity_%C2%B7_OpenCode-e59560?style=flat-square)](#modules)
+[![License: MIT](https://img.shields.io/badge/License-MIT-71717a?style=flat-square)](./LICENSE)
+
+<br />
+
+<img src="./assets/wireframe.png" alt="Build — Concept wireframe showing Sessions rail, Unified Studio with inline approvals, collapsible Workbench drawer, persistent Daemon, live UI Mods, Mobile companion, and native Claude, Codex, and Antigravity harnesses" width="100%" />
+
+<sub><em>Concept wireframe — your coding agent shapes the final UI, stack, and enabled modules to your interview answers.</em></sub>
+
+</div>
+
+---
+
+## Start in 10 Seconds
+
+Clone this recipe and point **Claude Code**, **Codex**, **Antigravity**, **Cursor**, or **OpenCode** at it:
+
+```bash
+git clone https://github.com/WynterJones/build-recipe.git
+cd build-recipe
+```
+
+Then give your coding agent one prompt:
+
+```text
+Read AGENTS.md and interview me to build my own version of Build.
+```
+
+Your agent will:
+1. **Auto-detect** your OS, installed coding CLIs (`claude`, `codex`, `agy`, `opencode`), and local toolchains.
+2. **Interview you** in ≤ 7 focused questions to pick your stack, harnesses, and optional modules.
+3. **Create a fresh repo** for *your* app with a validated `.recipe/lock.yaml` and `.recipe/decisions.md`.
+4. **Build in verified vertical slices** — starting with a working persistent daemon + real native harness in Phase 0 before layering visual polish and extensions.
+
+> **No Build source code lives here.** You own 100% of the code your agent writes, in the stack you choose, with zero upstream lock-in.
+
+---
+
+## What Is an Open Recipe?
+
+Traditional open-source apps hand you someone else's codebase — packed with their OS choices, personal integrations, and opinions you have to work around.
+
+An **Open Recipe** shares the **distilled architecture, contracts, lifecycles, design tokens, interview protocol, and black-box acceptance checks** instead of finished code. Your AI agent compiles the recipe into *your* personal tool — and once it's running, you point your new studio at its own folder and keep evolving it yourself.
+
+Read [`OPEN_RECIPE.md`](./OPEN_RECIPE.md) for the full philosophy behind the format.
+
+---
+
+## Why Build Is Architected This Way
+
+Most coding GUIs break down in one of three ways: terminals fight visual workflows (broken screenshot pasting, noisy tool logs), AI orchestrator middlemen degrade quality, and thin desktop wrappers die whenever the window closes or reloads.
+
+This recipe encodes the six core tenets that make Build work daily:
+
+- **Native stateful harnesses only** — speaks directly to `claude` bidirectional `stream-json`, `codex app-server`, `agy acp`, and generic ACP. No `-p` one-shot chat loops and no LLM middleman.
+- **Persistent background daemon** — all agent processes, PTYs, approvals, and streams live in a headless OS-supervised daemon. Close the window, hot-reload the UI, or close your laptop lid without killing active turns.
+- **Default workspace root, zero ceremony** — press `Cmd/Ctrl+N` and start typing immediately in `~/Work` (or your root of choice); scope to a repo or create a new folder in one click.
+- **One identical interaction model** — `Cmd/Ctrl+V` screenshot paste, `@file` mentions, `/` slash commands, collapsible tool/diff cards, `Y/A/N` inline approvals, and mid-turn steering behave uniformly across every harness.
+- **Self-hosting by design** — live UI hot-reload, guarded atomic daemon swaps (`buildd.next` only swaps when zero turns are active), and agent-authored live UI Mods (`~/.build/mods/`) with unbrickable safe mode (`Cmd+Alt+Shift+M`).
+- **Hard security & ToS boundaries** — loopback + `0600` bearer token by default, strict CORS/Origin checks, zero OAuth token scraping or ACP `clientInfo` spoofing, and opt-in Tailscale remote access.
+
+---
+
+## Choose Your Starting Profile
+
+During the interview, your agent recommends one of three curated profiles:
+
+| Profile | Best For | Includes |
+|---|---|---|
+| **[`01-local-single-harness`](./profiles/01-local-single-harness.yaml)** | Fastest path to a daily driver (1 session) | Persistent daemon, 1 native harness, streaming obsidian UI, approvals, workbench & terminal drawers |
+| **[`02-multi-harness-studio`](./profiles/02-multi-harness-studio.yaml)** *(Recommended)* | Full personal coding studio | Multi-harness (`claude`, `codex`, `agy`, `opencode`), deterministic handoff, live UI mods, HMR self-hosting, interactive A2UI cards & media |
+| **[`03-multi-machine-and-mobile`](./profiles/03-multi-machine-and-mobile.yaml)** | Multi-machine & away-from-desk flow | Everything above + multi-machine Tailscale daemon mesh, remote PTY/uploads, and mobile companion (responsive web or SwiftUI iOS + push) |
+
+*Reference stack: Tauri v2 + React 19 / TypeScript / Tailwind v4 + Go daemon (`buildd`) — or swap to a local browser UI + Go/Node/Rust daemon during the interview.*
+
+---
+
+## Modules
+
+Only the modules you choose during the interview get built into your studio:
+
+| Module | What It Adds |
+|---|---|
+| [`harness-claude`](./modules/harness-claude/SPEC.md) | Bidirectional `stream-json`, native `--resume`, stdin mid-turn steering, MCP mounting |
+| [`harness-codex`](./modules/harness-codex/SPEC.md) | `codex app-server` JSON-RPC 2.0, `thread/resume`, `turn/steer`, usage limits |
+| [`harness-antigravity`](./modules/harness-antigravity/SPEC.md) | `agy acp` JSON-RPC 2.0, cached `agy usage --json` quota readout, strict ToS guardrails |
+| [`harness-opencode-and-local`](./modules/harness-opencode-and-local/SPEC.md) | Generic ACP CLIs, local LM Studio / Ollama models, optional BYOK OpenRouter/Replicate sidecar |
+| [`self-hosting-and-mods`](./modules/self-hosting-and-mods/SPEC.md) | Live HMR UI self-editing, guarded atomic daemon swap, `~/.build/mods/` live mods + safe mode |
+| [`handoff-and-workflows`](./modules/handoff-and-workflows/SPEC.md) | Zero-loss deterministic cross-harness handoff (`Cmd+Shift+H`), `/btw` aside, hover summaries, Best-of-N & Council presets |
+| [`a2ui-and-media`](./modules/a2ui-and-media/SPEC.md) | Built-in `build_ui` MCP server for interactive decision/data cards, inline media stacks, and on-demand browser demo capture |
+| [`plugins-and-companion`](./modules/plugins-and-companion/SPEC.md) | Opt-in UI plugin slots (`headerAction`, `composerAction`, `settingsPanel`, `background`), companion chat & scheduled routines |
+| [`remote-and-mobile`](./modules/remote-and-mobile/SPEC.md) | Private Tailscale multi-machine mesh, bearer pairing, remote image paste/PTY, and responsive web or SwiftUI iOS companion |
+
+---
+
+## Phased Build Gates (Why It Actually Works)
+
+Spec-only repos fail when an agent paints a pretty UI first and fakes process management underneath. `AGENTS.md` enforces four strict vertical slices backed by declarative acceptance scenarios:
+
+1. **[Phase 0 — Real-Harness Vertical Slice](./phases/P0-vertical-slice.md):** Boot persistent daemon + launch 1 real native harness + stream output + prove a running turn survives closing and reopening the UI.
+2. **[Phase 1 — Persistence & Recovery](./phases/P1-persistence-and-recovery.md):** Ordered reconnect snapshots, `~35ms` delta coalescing, idempotent turn submission, disconnect ≠ cancel, approval survival across reload, crash reconciliation, and Origin/path hardening.
+3. **[Phase 2 — Studio UX & Workbench](./phases/P2-studio-ux.md):** Obsidian dark UI, default workspace root, `Cmd+V` image paste, `@mentions`, `/` commands, collapsible tool/diff cards, Files/Git drawer (`Cmd+\`), Terminal drawer (`Cmd+J`), and `Cmd+K` palette.
+4. **[Phase 3 — Modular Extensions](./phases/P3-extensions.md):** Layer only the optional modules recorded in `.recipe/lock.yaml`.
+
+<details>
+<summary><strong>Repository Map</strong></summary>
+
+```text
+build-recipe/
+├── README.md                     # Overview, quick start, concept wireframe
+├── AGENTS.md                     # Agent entry point & strict execution protocol (<2k tokens)
+├── CLAUDE.md / GEMINI.md         # 1-line pointers -> AGENTS.md
+├── OPEN_RECIPE.md                # The Open Recipe format standard
+├── SPEC_VERSION                  # Semver (1.0.0)
+├── assets/
+│   └── wireframe.png             # Concept architectural wireframe
+├── interview/
+│   ├── protocol.md               # Auto-detect + <=7 questions + lockfile generation
+│   ├── questions.yaml            # Conditional interview graph
+│   └── profile.schema.json       # JSON Schema for the user's .recipe/lock.yaml
+├── profiles/
+│   ├── 01-local-single-harness.yaml
+│   ├── 02-multi-harness-studio.yaml
+│   └── 03-multi-machine-and-mobile.yaml
+├── spec/
+│   ├── principles.md             # Six tenets & explicit non-goals
+│   ├── architecture.md           # Two-process split, storage layout, trust boundaries
+│   ├── lifecycle.md              # State machines & 7 non-negotiable recovery invariants
+│   ├── design-system.md          # Obsidian tokens, layout hierarchy, keyboard shortcuts
+│   └── contracts/
+│       ├── api.openapi.yaml      # Daemon HTTP & WebSocket API contract
+│       └── events.schema.json    # Normalized timeline, delta, approval & session schema
+├── decisions/                    # 1-page ADRs explaining non-obvious design choices
+│   ├── 01-persistent-daemon.md
+│   ├── 02-native-harnesses-only.md
+│   ├── 03-atomic-staged-swap.md
+│   └── 04-security-and-tos-guardrails.md
+├── phases/                       # Bounded vertical slices with explicit exit gates
+│   ├── P0-vertical-slice.md
+│   ├── P1-persistence-and-recovery.md
+│   ├── P2-studio-ux.md
+│   └── P3-extensions.md
+├── modules/                      # 9 self-contained opt-in capability specs
+└── acceptance/
+    ├── scenarios.yaml            # Declarative Given/When/Then checks per phase & module
+    └── fixtures/                 # Synthetic stream, approval, crash & reload fixtures
+```
+
+</details>
+
+---
+
+## License
+
+MIT — use this recipe freely to build personal or private studios. Your generated application and source code belong completely to you.
+
+---
+
+<div align="center">
+<sub>Open Recipe distilled from <a href="https://build.wynter.ai">Build</a>, a private personal coding studio by <a href="https://wynter.ai">Wynter Jones</a>.</sub>
+</div>

@@ -1,0 +1,336 @@
+openapi: 3.1.0
+info:
+  title: Build Daemon Local & Mesh API
+  version: 1.0.0
+  description: >
+    Normative HTTP + WebSocket contract between the Build UI shell (or mobile companion)
+    and the persistent background daemon (`buildd`). All endpoints except `GET /health`
+    require Bearer token authentication (`Authorization: Bearer <token>` from `~/.build/auth.token`).
+    Every JSON array field MUST serialize as `[]`, never `null`.
+
+servers:
+  - url: http://127.0.0.1:7420
+    description: Local loopback daemon (default)
+
+security:
+  - bearerAuth: []
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+
+  schemas:
+    HealthResponse:
+      type: object
+      required: [ok, version, activeTurns, uptimeSec]
+      properties:
+        ok: { type: boolean }
+        version: { type: string }
+        activeTurns: { type: integer, minimum: 0 }
+        uptimeSec: { type: integer, minimum: 0 }
+
+    CreateSessionRequest:
+      type: object
+      required: [harness]
+      properties:
+        title: { type: string }
+        cwd: { type: string, description: "Defaults to machine defaultWorkspaceRoot when omitted" }
+        harness: { type: string, enum: [claude, codex, antigravity, opencode, local, openrouter] }
+        model: { type: string }
+        effort: { type: string, enum: [low, medium, high, xhigh] }
+        permissionMode: { type: string, enum: [ask, accept_edits, plan, auto], default: ask }
+        chatMode: { type: string, enum: [build, discussion], default: build }
+
+    SendTurnRequest:
+      type: object
+      required: [text]
+      properties:
+        idempotencyKey: { type: string, format: uuid }
+        text: { type: string }
+        steer:
+          type: boolean
+          default: false
+          description: "If true and a turn is running, inject into active turn via native steering; return 409 if unsupported."
+        attachments:
+          type: array
+          items:
+            type: object
+            required: [id, name, mimeType]
+            properties:
+              id: { type: string }
+              name: { type: string }
+              mimeType: { type: string }
+              dataUrl: { type: string }
+              localPath: { type: string }
+        quotes:
+          type: array
+          items:
+            type: object
+            required: [id, text]
+            properties:
+              id: { type: string }
+              text: { type: string }
+              sourceMsg: { type: string }
+        mentions:
+          type: array
+          items: { type: string }
+
+    ResolveApprovalRequest:
+      type: object
+      required: [requestId, decision]
+      properties:
+        requestId: { type: string }
+        decision: { type: string, enum: [allow_once, allow_session, deny] }
+
+    HandoffRequest:
+      type: object
+      required: [targetHarness]
+      properties:
+        targetHarness: { type: string, enum: [claude, codex, antigravity, opencode, local] }
+        targetModel: { type: string }
+        note: { type: string }
+        includeTranscriptTurns: { type: integer, default: 6, minimum: 0, maximum: 25 }
+
+    AsideRequest:
+      type: object
+      required: [question]
+      properties:
+        question: { type: string }
+
+paths:
+  /health:
+    get:
+      summary: Minimal daemon liveness check (no auth required, returns no sensitive data)
+      security: []
+      responses:
+        "200":
+          description: Daemon alive
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+
+  /api/bootstrap:
+    get:
+      summary: Full initial state (config, detected harnesses, machines, sessions summary)
+      responses:
+        "200":
+          description: Bootstrap snapshot
+
+  /api/harnesses:
+    get:
+      summary: List installed harnesses, auth state, models, slash commands, and cached usage quotas
+      responses:
+        "200":
+          description: Harness catalog
+
+  /api/sessions:
+    get:
+      summary: List sessions (ordered by attention/updatedAt; empty array if none)
+      responses:
+        "200":
+          description: Session list
+    post:
+      summary: Create a new session (defaults to machine defaultWorkspaceRoot)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateSessionRequest"
+      responses:
+        "201":
+          description: Created session
+
+  /api/sessions/{id}:
+    get:
+      summary: Get full session with normalized timeline events, touchedFiles, diffs, and seq
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Full session object
+    patch:
+      summary: Update session metadata (title, cwd, model, effort, permissionMode, pinned, archived)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Updated session
+    delete:
+      summary: Cancel if active and delete session
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "204":
+          description: Deleted
+
+  /api/sessions/{id}/turns:
+    post:
+      summary: Send a user turn or steer an active turn (idempotent via idempotencyKey)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SendTurnRequest"
+      responses:
+        "202":
+          description: Turn accepted and streaming on /ws
+        "409":
+          description: Turn already active and harness/mode cannot steer mid-turn
+
+  /api/sessions/{id}/cancel:
+    post:
+      summary: Explicitly interrupt/cancel the active turn on this session
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Cancel initiated; terminal state emitted on /ws
+
+  /api/sessions/{id}/approvals:
+    post:
+      summary: Resolve a pending interactive permission approval
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ResolveApprovalRequest"
+      responses:
+        "200":
+          description: Approval resolved
+        "404":
+          description: Approval requestId not found or already resolved/expired
+
+  /api/sessions/{id}/handoff:
+    post:
+      summary: Deterministic cross-harness handoff on the same workspace (module handoff-and-workflows)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/HandoffRequest"
+      responses:
+        "201":
+          description: Linked target session created with deterministic handoff context
+
+  /api/sessions/{id}/aside:
+    post:
+      summary: Ask a side question (/btw) seeded with recent transcript without derailing main turn
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AsideRequest"
+      responses:
+        "200":
+          description: Ephemeral side answer
+
+  /api/workspace/folders:
+    get:
+      summary: List/fuzzy-search folders under defaultWorkspaceRoot
+      responses:
+        "200":
+          description: Folder list
+    post:
+      summary: Create a new project folder directly under defaultWorkspaceRoot (zero Finder modal)
+      responses:
+        "201":
+          description: Created folder
+
+  /api/workspace/files:
+    get:
+      summary: Read workspace tree or single file preview (path-contained)
+      responses:
+        "200":
+          description: File list or content
+
+  /api/workspace/git:
+    get:
+      summary: Return branch, status, and unified diffs for a workspace cwd
+      responses:
+        "200":
+          description: Git status and diffs
+
+  /api/mods:
+    get:
+      summary: List live UI mods under ~/.build/mods/ with version hash (module self-hosting-and-mods)
+      responses:
+        "200":
+          description: Mods manifest
+
+  /api/mods/{modId}:
+    patch:
+      summary: Enable/disable or update folder scope of a UI mod
+      parameters:
+        - name: modId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Updated mod
+
+  /api/daemon/reload:
+    post:
+      summary: Atomically swap staged buildd.next binary when activeTurns == 0 (409 if busy)
+      responses:
+        "202":
+          description: Atomic swap initiated
+        "409":
+          description: Refused — active turns running
+
+  /ws:
+    get:
+      summary: >
+        Multiplexed real-time event WebSocket (auth via Sec-WebSocket-Protocol or Authorization header;
+        strict Origin validation; emits snapshot on connect, then ordered WSEnvelope frames with
+        ~35ms delta coalescing and 25s ping/70s pong heartbeats).
+      responses:
+        "101":
+          description: Switching Protocols
+
+  /ws/terminal:
+    get:
+      summary: Interactive PTY WebSocket scoped to a session cwd (resize + stdin/stdout frames)
+      responses:
+        "101":
+          description: Switching Protocols

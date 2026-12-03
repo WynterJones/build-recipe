@@ -1,0 +1,24 @@
+# What Is an Open Recipe?
+
+**Not open source. Open recipe.**
+
+Traditional open-source software ships one author's finished codebase and asks every user to live inside the author's exact trade-offs, OS choices, plugins, and maintenance schedule.
+
+An **Open Recipe** ships **zero lines of application source code**. Instead, it ships the complete, battle-tested architectural specification of a real personal application — distilled into:
+
+1. **An Agent Entry Point (`AGENTS.md`)** — exact reading order, execution rules, and hard invariants.
+2. **An Interactive Interview (`interview/`)** — auto-detects the builder's environment, asks a handful of high-leverage questions, and generates a validated `.recipe/lock.yaml` tailored to their machine, stack, and goals.
+3. **Curated Profiles (`profiles/`)** — sensible starting combinations so users don't accidentally assemble an untested Frankenstein stack.
+4. **A Strict Normative Spec (`spec/` & `decisions/`)** — principles, architecture, state-machine lifecycles, machine-readable API/event contracts, design tokens, and short ADRs explaining *why* non-obvious decisions exist.
+5. **Phased Vertical Slices (`phases/` & `modules/`)** — bounded build stages and opt-in capability modules so an AI coding agent builds something real and working in one session before layering extras.
+6. **Black-Box Acceptance Criteria (`acceptance/`)** — declarative scenarios and synthetic fixtures that prove each phase actually works.
+
+## Why Build Software This Way?
+
+- **You own 100% of the code.** Your AI builds your version in your stack, shaped around your exact workflow — and you can evolve it forever without waiting on an upstream roadmap or fighting merge conflicts.
+- **No bloat, no vendor lock-in.** Skip every module you don't need. Swap the desktop shell, backend language, or styling system during the interview while preserving the battle-tested lifecycle contracts underneath.
+- **Knowledge travels cleaner than code.** Code carries one person's machine assumptions, personal integrations, and historical patches. An Open Recipe strips all of that out and shares only the architecture that actually works.
+
+---
+
+*Open Recipe is a format for sharing personal, agent-buildable software blueprints created by [Wynter Jones](https://wynter.ai). This repository is the Open Recipe for [Build](https://build.wynter.ai).*

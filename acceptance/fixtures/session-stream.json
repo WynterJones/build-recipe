@@ -1,0 +1,115 @@
+{
+  "description": "Synthetic normalized WebSocket stream covering session creation, coalesced thinking/assistant deltas, tool execution, interactive approval, and clean reconnect snapshot.",
+  "frames": [
+    {
+      "type": "snapshot",
+      "payload": {
+        "sessions": [
+          {
+            "id": "sess_demo_01",
+            "seq": 1,
+            "title": "Add health endpoint",
+            "machineId": "local",
+            "cwd": "/tmp/demo-project",
+            "folderLabel": "demo-project",
+            "isDefaultRoot": false,
+            "harness": "claude",
+            "model": "sonnet",
+            "effort": "medium",
+            "permissionMode": "ask",
+            "status": "idle",
+            "gitBranch": "main",
+            "events": [
+              {
+                "id": "evt_01",
+                "seq": 1,
+                "type": "user",
+                "text": "Add a /health endpoint and run tests.",
+                "attachments": [],
+                "quotes": [],
+                "mentions": ["server.go"],
+                "ts": "2026-12-01T12:00:00Z"
+              }
+            ],
+            "touchedFiles": [],
+            "diffs": [],
+            "mediaAssets": [],
+            "backgroundAgents": [],
+            "createdAt": "2026-12-01T12:00:00Z",
+            "updatedAt": "2026-12-01T12:00:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "type": "session_delta",
+      "sessionId": "sess_demo_01",
+      "seq": 2,
+      "payload": {
+        "sessionId": "sess_demo_01",
+        "eventId": "evt_02",
+        "seq": 2,
+        "eventType": "thinking",
+        "delta": "Inspecting server routes before editing.",
+        "durationMs": 420,
+        "status": "running",
+        "updatedAt": "2026-12-01T12:00:01Z"
+      }
+    },
+    {
+      "type": "session_event",
+      "sessionId": "sess_demo_01",
+      "seq": 3,
+      "payload": {
+        "id": "evt_03",
+        "seq": 3,
+        "type": "tool",
+        "toolName": "Edit",
+        "kind": "edit",
+        "summary": "Edited server.go (+14 -0)",
+        "status": "done",
+        "ts": "2026-12-01T12:00:02Z"
+      }
+    },
+    {
+      "type": "approval_requested",
+      "sessionId": "sess_demo_01",
+      "seq": 4,
+      "payload": {
+        "id": "evt_04",
+        "seq": 4,
+        "type": "approval",
+        "requestId": "req_test_01",
+        "title": "Run test suite",
+        "commandOrPath": "go test ./...",
+        "risk": "low",
+        "status": "pending",
+        "ts": "2026-12-01T12:00:03Z"
+      }
+    },
+    {
+      "type": "approval_resolved",
+      "sessionId": "sess_demo_01",
+      "seq": 5,
+      "payload": {
+        "requestId": "req_test_01",
+        "decision": "allow_once",
+        "status": "running"
+      }
+    },
+    {
+      "type": "session_delta",
+      "sessionId": "sess_demo_01",
+      "seq": 6,
+      "payload": {
+        "sessionId": "sess_demo_01",
+        "eventId": "evt_05",
+        "seq": 6,
+        "eventType": "assistant",
+        "delta": "Added GET /health and verified all tests pass.",
+        "status": "done",
+        "updatedAt": "2026-12-01T12:00:05Z"
+      }
+    }
+  ]
+}

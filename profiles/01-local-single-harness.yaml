@@ -1,0 +1,30 @@
+id: 01-local-single-harness
+name: Fast Local Single-Harness Studio
+maturity: recommended-starter
+summary: >
+  One machine, one native coding harness, persistent background daemon, and calm dark-mode studio UI.
+  Shortest path to a working daily driver in a single agent session.
+
+defaults:
+  shell: tauri-v2          # Fallback: web-browser if Rust is not installed
+  frontend: react-ts-tailwind
+  daemon: go               # Fallback: node-ts
+  mobile: none
+  theme: obsidian-dark
+
+required_phases:
+  - P0-vertical-slice
+  - P1-persistence-and-recovery
+  - P2-studio-ux
+
+default_modules:
+  - harness-claude         # Replaced by whichever single harness the user selected in interview
+
+optional_upgrades:
+  - self-hosting-and-mods
+  - a2ui-and-media
+  - handoff-and-workflows
+
+first_milestone: >
+  Persistent local daemon launches your chosen native harness CLI, streams thinking/assistant/tool events
+  to the UI, supports cancellation and interactive approvals, and survives closing and reopening the UI.
