@@ -6,7 +6,7 @@
 
 *An [Open Recipe](https://openrecipe.wynter.ai) — not open source. Zero lines of app code. Point your AI coding agent at this repo: it asks a few quick questions about your machine, tools, and workflow, then builds your own desktop app, background engine, and mobile companion from scratch.*
 
-[![Open Recipe](https://img.shields.io/badge/Open_Recipe-v1.2.0-818cf8?style=flat-square)](./SPEC_VERSION)
+[![Open Recipe](https://img.shields.io/badge/Open_Recipe-v1.3.0-818cf8?style=flat-square)](./SPEC_VERSION)
 [![App Code](https://img.shields.io/badge/App_Code-0_Lines-34d399?style=flat-square)](./OPEN_RECIPE.md)
 [![Harnesses](https://img.shields.io/badge/Harnesses-Claude_%C2%B7_Codex_%C2%B7_Antigravity_%C2%B7_OpenCode-e59560?style=flat-square)](#modules)
 [![License: MIT](https://img.shields.io/badge/License-MIT-71717a?style=flat-square)](./LICENSE)
@@ -38,9 +38,10 @@ Read AGENTS.md and interview me to build my own version of Build.
 
 Your agent will:
 1. **Auto-detect** your OS, installed coding CLIs (`claude`, `codex`, `agy`, `opencode`), and local toolchains.
-2. **Interview you** in ≤ 7 focused questions to pick your stack, harnesses, and optional modules.
-3. **Create a fresh repo** for *your* app with a validated `.recipe/lock.yaml` and `.recipe/decisions.md`.
-4. **Build in verified vertical slices** — starting with a working persistent daemon + real native harness in Phase 0 before layering visual polish and extensions.
+2. **Confirm `IKIGAI.md` first** — start from this repo's [`IKIGAI.md`](./IKIGAI.md) to settle *why* your version should exist (and what it will refuse to become) before writing a single line of code.
+3. **Interview you** in ≤ 7 focused questions to pick your stack, harnesses, and optional modules.
+4. **Create a fresh repo** for *your* app with your root `IKIGAI.md`, validated `.recipe/lock.yaml`, and `.recipe/decisions.md`.
+5. **Build in verified vertical slices** — starting with a working persistent daemon + real native harness in Phase 0 before layering visual polish and extensions.
 
 > **No Build source code lives here.** You own 100% of the code your agent writes, in the stack you choose, with zero upstream lock-in.
 
@@ -118,10 +119,11 @@ Spec-only repos fail when an agent paints a pretty UI first and fakes process ma
 ```text
 build-recipe/
 ├── README.md                     # Overview, quick start, concept wireframe
+├── IKIGAI.md                     # Reason for being — read & confirmed before specs or code
 ├── AGENTS.md                     # Agent entry point & strict execution protocol (<2k tokens)
 ├── CLAUDE.md / GEMINI.md         # 1-line pointers -> AGENTS.md
 ├── OPEN_RECIPE.md                # The Open Recipe format standard
-├── SPEC_VERSION                  # Semver (1.2.0)
+├── SPEC_VERSION                  # Semver (1.3.0)
 ├── assets/
 │   └── wireframe.png             # Concept architectural wireframe
 ├── interview/

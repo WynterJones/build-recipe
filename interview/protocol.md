@@ -1,6 +1,6 @@
 # Interactive Interview Protocol
 
-The interview exists for one purpose: **produce a clean, validated `.recipe/lock.yaml` and `.recipe/decisions.md` in the user's new project directory** so you build *their* version of Build rather than guessing.
+The interview exists for two purposes: **confirm the user's own `IKIGAI.md` (why their version should exist)** and **produce a clean, validated `.recipe/lock.yaml` and `.recipe/decisions.md` in the user's new project directory** so you build *their* version of Build rather than guessing.
 
 Keep the interview fast, sharp, and low-ceremony. Never turn it into a 30-question form.
 
@@ -19,7 +19,18 @@ Present a compact 4–6 line summary of what you detected so the user sees you a
 
 ---
 
-## Step 2 — Ask At Most 7 Questions
+## Step 2 — Confirm `IKIGAI.md` First (Before Stack & Modules)
+
+Before choosing profiles or modules, settle *why* the user is building this (following [ikigai.wynter.ai](https://ikigai.wynter.ai)):
+
+1. Share this recipe's root `IKIGAI.md` (`Reason`, `For`, `Without it`, `Never`, `Enough`, `Verdict`) as a starting draft.
+2. Ask if that reason fits them as-is or if they want to sharpen it for their own workflow. Push back on vague answers or buzzwords, and enforce the one-sentence `Reason` rule (`This exists so that [who] can [action] without [pain]` — **no `"and"`**).
+3. If the user realizes they don't actually need to build their own version (`Verdict: Don't do this project.`), respect that verdict and stop cleanly without scaffolding code.
+4. Once `Verdict: Build it.` is confirmed, use `IKIGAI.md` as the scope filter for every module choice below.
+
+---
+
+## Step 3 — Ask At Most 7 Questions
 
 Use `interview/questions.yaml` as your guide. Follow these rules:
 
@@ -31,7 +42,7 @@ Use `interview/questions.yaml` as your guide. Follow these rules:
 
 ---
 
-## Step 3 — Resolve Conflicts & Confirm the Plan
+## Step 4 — Resolve Conflicts & Confirm the Plan
 
 Before writing any code:
 
@@ -51,15 +62,16 @@ Wait for a simple confirmation ("looks good" / tweaks) before scaffolding.
 
 ---
 
-## Step 4 — Initialize the User's Repo & Lockfile
+## Step 5 — Initialize the User's Repo, `IKIGAI.md` & Lockfile
 
 Inside the **user's new target directory** (never inside this recipe repo):
 
 1. Initialize git (`git init -b main`).
-2. Create `.recipe/lock.yaml` conforming to `interview/profile.schema.json`.
-3. Create `.recipe/decisions.md` summarizing:
+2. Write the confirmed `IKIGAI.md` at the root of their new repository (6 headings, fits on one screen).
+3. Create `.recipe/lock.yaml` conforming to `interview/profile.schema.json`.
+4. Create `.recipe/decisions.md` summarizing:
    - The user's answers and workspace root
    - Chosen stack (and any intentional deviations from the reference Tauri + React + Go stack)
    - Enabled modules and explicit non-goals
    - Detected CLI versions at build time
-4. Proceed directly into `phases/P0-vertical-slice.md`.
+5. Proceed directly into `phases/P0-vertical-slice.md`.
