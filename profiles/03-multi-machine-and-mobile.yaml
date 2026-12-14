@@ -3,14 +3,14 @@ name: Multi-Machine Mesh & Mobile Companion
 maturity: advanced
 summary: >
   Unites multiple machines (e.g. laptop + always-on desktop/Linux server) over a private Tailscale
-  mesh under one desktop window, plus a mobile companion (responsive web or native SwiftUI iOS with
-  push notifications) so closing your laptop never interrupts running agents.
+  mesh under one desktop window, plus an optional mobile companion (responsive web or native SwiftUI iOS with
+  push notifications) so an awake remote host can keep working while your laptop sleeps.
 
 defaults:
   shell: tauri-v2
   frontend: react-ts-tailwind
   daemon: go
-  mobile: responsive-web   # Upgrade to swiftui-ios on macOS with Xcode + Apple Developer account
+  mobile: none   # Offer responsive-web or swiftui-ios only for selected screens
   theme: obsidian-dark
 
 prerequisites:
@@ -34,6 +34,9 @@ default_modules:
   - plugins-and-companion
   - remote-and-mobile
 
+optional_upgrades:
+  - daily-use
+
 first_milestone: >
   Proves local P0–P2 first, then adds Tailscale peer binding, bearer-token pairing, remote PTY and
-  image upload, and the mobile companion client.
+  image upload, and any selected companion screens.

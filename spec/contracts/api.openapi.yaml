@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Build Daemon Local & Mesh API
-  version: 1.2.0
+  version: 1.4.0
   description: >
     Normative HTTP + WebSocket contract between the Build UI shell (or mobile companion)
     and the persistent background daemon (`buildd`). All endpoints except `GET /health`
@@ -149,6 +149,11 @@ paths:
 
   /api/sessions:
     get:
+      parameters:
+        - in: query
+          name: summary
+          schema: { type: string, enum: ["1", "true", "0", "false"], default: "false" }
+          description: Return lightweight records with turnCount, eventCount and totalDurationMs instead of transcript bodies. Treat omitted counters as zero.
       summary: List sessions (ordered by attention/updatedAt; empty array if none)
       responses:
         "200":
@@ -425,3 +430,36 @@ paths:
       responses:
         "101":
           description: Switching Protocols
+
+  /api/telemetry/summary:
+    get:
+      summary: Optional local activity history for the daily-use module
+      parameters:
+        - { in: query, name: range, schema: { type: string, enum: [all] } }
+        - { in: query, name: platform, schema: { type: string, enum: [all, desktop, ios] } }
+      responses:
+        "200":
+          description: Counts within the retained window, independent of saved session totals
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [totals, dailySeries]
+                properties:
+                  totals:
+                    type: object
+                    required: [activeMs, promptsSent, chatsCreated, totalTurns]
+                    properties:
+                      activeMs: { type: integer, minimum: 0 }
+                      promptsSent: { type: integer, minimum: 0 }
+                      chatsCreated: { type: integer, minimum: 0 }
+                      totalTurns: { type: integer, minimum: 0 }
+                  dailySeries:
+                    type: array
+                    items:
+                      type: object
+                      required: [date, prompts, activeMs]
+                      properties:
+                        date: { type: string, format: date }
+                        prompts: { type: integer, minimum: 0 }
+                        activeMs: { type: integer, minimum: 0 }

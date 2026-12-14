@@ -28,9 +28,13 @@ Implement enabled modules in dependency order, verifying each module's acceptanc
    - *Verify:* Slot-based plugin registry defaults all plugins to `off`; toggling a plugin mounts/unmounts cleanly; optional Companion chat & scheduled routines run on native harnesses.
 6. **Multi-Machine Tailscale Mesh & Mobile Companion (`remote-and-mobile`):**
    - `modules/remote-and-mobile/SPEC.md`
-   - *Verify:* Remote daemon binds loopback + Tailscale IP only, authenticates via bearer pairing, streams turns + remote PTY + remote image uploads cleanly, and notifies the mobile client on turn done / approval needed.
+   - *Verify:* Remote daemon binds loopback + Tailscale IP only, authenticates via bearer pairing, streams turns + remote PTY + remote image uploads cleanly, and notifies a paired client only when notifications are enabled.
 
 ---
+
+## Apply the interview choices
+
+For `remote-and-mobile`, run AC-MOD-REMOTE plus only the AC-SCREEN checks named by `screens`. For `daily-use`, follow [the daily use spec](../modules/daily-use/SPEC.md) after its P2 prerequisites. Run the AC-DAILY checks matching `dailyWorkflows`. A scenario with a `when` field applies only to the corresponding selection. Mark other checks skipped. Never claim a physical device was tested from a desktop preview.
 
 ## Completion Gate
 

@@ -35,3 +35,13 @@ Choose one implementation path based on `.recipe/lock.yaml`:
 - **Path B — Native SwiftUI iOS App (macOS + Xcode + Apple Developer Account):**
   - Connects directly to any `buildd` node on the user's tailnet, renders the live timeline + A2UI cards + approval actions, and registers an APNs device token with the daemon.
   - **Push Notifications:** Daemon fires direct APNs notifications (using the user's own `.p8` key stored locally with `0600` permissions, or a tiny self-hosted relay) exclusively for high-signal events: `needs_approval`, `turn_done`, and `error`.
+
+## 4. One job per screen
+
+Pick only the surfaces named in `screens`. A web client can implement any of these jobs. For native apps, check the relevant SDK, hardware and signing setup before committing to a device. Pair each client or use an already paired phone relay. Store credentials in platform secure storage. Revocation takes effect on reconnect and should invalidate pending decisions.
+
+- **Phone / continue.** List attention first. Resume by session ID and sequence. Show pending approvals, completed reports and the option to reply by voice. Push wakes the client, then authenticated sync supplies the actual state. Never put a full chat in a notification by default.
+- **Tablet / review.** Keep Inbox and Verify separate. Open a report or web preview, freeze an image, annotate with a stylus or touch, and preview before returning it to the exact machine and session. Keep unsent strokes if offline. Hide or dismiss a review locally without settling the agent. Optional readers, usage, calendar, maps and glanceable widgets come later.
+- **Watch / capture.** One tap starts dictation for a prompt note. Show queued, saved or failed. An acknowledgement means the host stored the note. Reconnect with the same request ID to prevent duplicate notes. A spoken reply is optional. Recording a note must never start a coding task by itself.
+
+Use the matching AC-SCREEN scenarios on the chosen devices. If the host goes to sleep, show the last sync time and preserve the draft. Closing a window and sleeping a laptop are different events.

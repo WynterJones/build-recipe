@@ -12,6 +12,7 @@ Follow these steps in order. Do not skip directly to writing UI code.
 
 1. **Read `IKIGAI.md` and core framing (now):**
    - `IKIGAI.md` *(reason for being — the filter and tie-breaker for every scope decision)*
+   - `spec/field-guide.md` (examples to adapt, never a mandatory checklist)
    - `spec/principles.md`
    - `spec/architecture.md`
    - `spec/lifecycle.md`

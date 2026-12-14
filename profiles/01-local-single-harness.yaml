@@ -21,6 +21,7 @@ default_modules:
   - harness-claude         # Replaced by whichever single harness the user selected in interview
 
 optional_upgrades:
+  - daily-use
   - self-hosting-and-mods
   - a2ui-and-media
   - handoff-and-workflows

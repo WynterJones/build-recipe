@@ -38,7 +38,7 @@ Use `interview/questions.yaml` as your guide. Follow these rules:
 2. **Ask only questions that change an architectural decision.** Every question must map to a profile, stack choice, workspace path, or enabled module.
 3. **Offer a crisp recommended default** for every question so the user can reply with "defaults" or tweak just 1–2 answers.
 4. **Group questions cleanly** (1–2 tight batches, never 7 separate back-and-forth turns).
-5. **Default to starting lean:** Recommend Profile `01-local-single-harness` or `02-multi-harness-studio` for the initial build unless the user specifically asks for multi-machine Tailscale or mobile on day one.
+5. **Default to starting lean:** Recommend `01-local-single-harness` first. Move to `02-multi-harness-studio` for an explicit handoff need or `03-multi-machine-and-mobile` for remote work. Leave companion screens off unless selected.
 
 ---
 
@@ -61,6 +61,8 @@ Before writing any code:
 Wait for a simple confirmation ("looks good" / tweaks) before scaffolding.
 
 ---
+
+For the extras question, offer one repeated task from the field guide. Store chosen `dailyWorkflows` with the `daily-use` module and chosen `screens` with `remote-and-mobile`. Omit unselected arrays. A mesh without mobile clients needs no screens. Explicit choices override profile defaults. Use the current SPEC_VERSION. Never replace a working lock during an upgrade. Show the diff and confirm first.
 
 ## Step 5 — Initialize the User's Repo, `IKIGAI.md` & Lockfile
 

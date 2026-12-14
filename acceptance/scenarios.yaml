@@ -2,7 +2,7 @@
 # Agents: verify each phase gate against these scenarios using both synthetic fixtures
 # (acceptance/fixtures/) and real local harness integration checks.
 
-version: "1.0.0"
+version: "1.4.0"
 
 phases:
   P0:
@@ -160,3 +160,43 @@ phases:
       then:
         - Daemon binds loopback + validated Tailscale IPv4 only (never 0.0.0.0)
         - Remote requests without valid paired bearer token return 401
+
+    - id: AC-DAILY-CAPTURE
+      module: daily-use
+      when: capture
+      then:
+        - Deny capture permission and paste text successfully. Cancel a selection and verify no message or attachment remains.
+        - Send a second selection and reopen the destination thread. Exactly one image survives and the inferred URL has no query or credentials.
+
+    - id: AC-DAILY-ASIDE
+      module: daily-use
+      when: aside
+      then:
+        - Select a reply during an active task and ask a side question. The original task and unsent draft survive.
+        - Reopen background task details after reconnect and verify the correct parent and status.
+
+    - id: AC-DAILY-HISTORY
+      module: daily-use
+      when: history
+      then:
+        - Record starting counts. Complete one prompt in a new chat. Reconnect twice and verify one increment with no text or paths in the rollup.
+        - Pause tracking and send another prompt in a second new chat. Clear telemetry and verify both chats remain readable after reload.
+
+    - id: AC-SCREEN-PHONE
+      module: remote-and-mobile
+      when: phone
+      then:
+        - Deny a waiting approval on the phone. Reopen desktop and confirm a single denial in that same thread.
+
+    - id: AC-SCREEN-TABLET
+      module: remote-and-mobile
+      when: tablet
+      then:
+        - Annotate a frozen preview, disconnect, reconnect and send once. Reopen both clients and verify the image in only the intended thread.
+        - Dismiss a different review and verify the agent is still running.
+
+    - id: AC-SCREEN-WATCH
+      module: remote-and-mobile
+      when: watch
+      then:
+        - Dictate a note offline. Retry on reconnect and confirm one saved note on the host with no new agent turn.

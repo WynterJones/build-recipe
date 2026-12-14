@@ -4,9 +4,9 @@
 
 ### **Build your own personal AI coding studio — shaped around how you actually work.**
 
-*An [Open Recipe](https://openrecipe.wynter.ai) — not open source. Zero lines of app code. Point your AI coding agent at this repo: it asks a few quick questions about your machine, tools, and workflow, then builds your own desktop app, background engine, and mobile companion from scratch.*
+*An [Open Recipe](https://openrecipe.wynter.ai) — not open source. Zero lines of app code. Point your AI coding agent at this repo: it asks a few quick questions about your machine, tools, and workflow, then builds your own workspace and background engine from scratch. Add companion screens if you need them.*
 
-[![Open Recipe](https://img.shields.io/badge/Open_Recipe-v1.3.0-818cf8?style=flat-square)](./SPEC_VERSION)
+[![Open Recipe](https://img.shields.io/badge/Open_Recipe-v1.4.0-818cf8?style=flat-square)](./SPEC_VERSION)
 [![App Code](https://img.shields.io/badge/App_Code-0_Lines-34d399?style=flat-square)](./OPEN_RECIPE.md)
 [![Harnesses](https://img.shields.io/badge/Harnesses-Claude_%C2%B7_Codex_%C2%B7_Antigravity_%C2%B7_OpenCode-e59560?style=flat-square)](#modules)
 [![License: MIT](https://img.shields.io/badge/License-MIT-71717a?style=flat-square)](./LICENSE)
@@ -21,7 +21,15 @@
 
 ---
 
-## Start in 10 Seconds
+## Start with the part you keep doing by hand
+
+Read [what I kept in Build](spec/field-guide.md). The Mac runs my coding sessions. I reply from my phone, mark up a page on my iPad and dictate a note to Pip on my watch. Your first version might need one window.
+
+## Send this to your agent
+
+> Read https://github.com/WynterJones/build-recipe starting at AGENTS.md. Ask what slows me down, check which tools I already use and propose the smallest version of my own coding workspace. Confirm the folder and scope with me before writing anything. Start with one real agent. Prove that I can close the window and reconnect to the same task. Leave optional screens out until I ask.
+
+## Working from a local checkout
 
 Clone this recipe and point **Claude Code**, **Codex**, **Antigravity**, **Cursor**, or **OpenCode** at it:
 
@@ -64,7 +72,7 @@ Most coding GUIs break down in one of three ways: terminals fight visual workflo
 This recipe encodes the six core tenets that make Build work daily:
 
 - **Native stateful harnesses only** — speaks directly to `claude` bidirectional `stream-json`, `codex app-server`, `agy acp`, and generic ACP. No `-p` one-shot chat loops and no LLM middleman.
-- **Persistent background daemon** — all agent processes, PTYs, approvals, and streams live in a headless OS-supervised daemon. Close the window, hot-reload the UI, or close your laptop lid without killing active turns.
+- **Persistent background daemon** — all agent processes, PTYs, approvals, and streams live in a headless OS-supervised daemon. Close or reload the window while the host is awake. To keep working while a laptop sleeps, run the task on another machine that stays awake.
 - **Default workspace root, zero ceremony** — press `Cmd/Ctrl+N` and start typing immediately in `~/Work` (or your root of choice); scope to a repo or create a new folder in one click.
 - **One identical interaction model** — `Cmd/Ctrl+V` screenshot paste, `@file` mentions, `/` slash commands, collapsible tool/diff cards, `Y/A/N` inline approvals, and mid-turn steering behave uniformly across every harness.
 - **Self-hosting by design** — live UI hot-reload, guarded atomic daemon swaps (`buildd.next` only swaps when zero turns are active), and agent-authored live UI Mods (`~/.build/mods/`) with unbrickable safe mode (`Cmd+Alt+Shift+M`).
@@ -79,8 +87,8 @@ During the interview, your agent recommends one of three curated profiles:
 | Profile | Best For | Includes |
 |---|---|---|
 | **[`01-local-single-harness`](./profiles/01-local-single-harness.yaml)** | Fastest path to a daily driver (1 session) | Persistent daemon, 1 native harness, streaming obsidian UI, approvals, workbench & terminal drawers |
-| **[`02-multi-harness-studio`](./profiles/02-multi-harness-studio.yaml)** *(Recommended)* | Full personal coding studio | Multi-harness (`claude`, `codex`, `agy`, `opencode`), deterministic handoff, live UI mods, HMR self-hosting, interactive A2UI cards & media |
-| **[`03-multi-machine-and-mobile`](./profiles/03-multi-machine-and-mobile.yaml)** | Multi-machine & away-from-desk flow | Everything above + multi-machine Tailscale daemon mesh, remote PTY/uploads, and mobile companion (responsive web or SwiftUI iOS + push) |
+| **[`02-multi-harness-studio`](./profiles/02-multi-harness-studio.yaml)** | Full personal coding studio | Multi-harness (`claude`, `codex`, `agy`, `opencode`), deterministic handoff, live UI mods, HMR self-hosting, interactive A2UI cards & media |
+| **[`03-multi-machine-and-mobile`](./profiles/03-multi-machine-and-mobile.yaml)** | Multi-machine & away-from-desk flow | Everything above + multi-machine Tailscale daemon mesh, remote PTY/uploads, and optional mobile companion (responsive web or SwiftUI iOS + push) |
 
 *Reference stack: Tauri v2 + React 19 / TypeScript / Tailwind v4 + Go daemon (`buildd`) — or swap to a local browser UI + Go/Node/Rust daemon during the interview.*
 
@@ -100,7 +108,8 @@ Only the modules you choose during the interview get built into your studio:
 | [`handoff-and-workflows`](./modules/handoff-and-workflows/SPEC.md) | Zero-loss deterministic cross-harness handoff (`Cmd+Shift+H`), native `session/fork` `/btw` & chat branching, thread settlement + safe worktree cleanup, honest hover summaries, Best-of-N & Council presets |
 | [`a2ui-and-media`](./modules/a2ui-and-media/SPEC.md) | Built-in `build_ui` MCP server for interactive A2UI cards, sandboxed generative HTML widgets (`render_widget`), on-demand voice summaries (`speak` + Listen TTS), inline visual/audio stacks, and browser demo capture |
 | [`plugins-and-companion`](./modules/plugins-and-companion/SPEC.md) | Opt-in UI plugin slots (`headerAction`, `composerAction`, `settingsPanel`, `background`), companion chat & scheduled routines |
-| [`remote-and-mobile`](./modules/remote-and-mobile/SPEC.md) | Private Tailscale multi-machine mesh, bearer pairing, remote image paste/PTY, and responsive web or SwiftUI iOS companion |
+| [`daily-use`](./modules/daily-use/SPEC.md) | Quick Capture, selected-text side questions, background task inspection and private activity history |
+| [`remote-and-mobile`](./modules/remote-and-mobile/SPEC.md) | Private Tailscale multi-machine mesh, bearer pairing, remote image paste/PTY, and optional phone, tablet review and watch capture surfaces |
 
 ---
 
@@ -123,7 +132,7 @@ build-recipe/
 ├── AGENTS.md                     # Agent entry point & strict execution protocol (<2k tokens)
 ├── CLAUDE.md / GEMINI.md         # 1-line pointers -> AGENTS.md
 ├── OPEN_RECIPE.md                # The Open Recipe format standard
-├── SPEC_VERSION                  # Semver (1.3.0)
+├── SPEC_VERSION                  # Semver (1.4.0)
 ├── assets/
 │   └── wireframe.png             # Concept architectural wireframe
 ├── interview/
@@ -135,6 +144,7 @@ build-recipe/
 │   ├── 02-multi-harness-studio.yaml
 │   └── 03-multi-machine-and-mobile.yaml
 ├── spec/
+│   ├── field-guide.md            # The daily workflows behind the spec
 │   ├── principles.md             # Six tenets & explicit non-goals
 │   ├── architecture.md           # Two-process split, storage layout, trust boundaries
 │   ├── lifecycle.md              # State machines & 7 non-negotiable recovery invariants
@@ -154,7 +164,7 @@ build-recipe/
 │   ├── P1-persistence-and-recovery.md
 │   ├── P2-studio-ux.md
 │   └── P3-extensions.md
-├── modules/                      # 9 self-contained opt-in capability specs
+├── modules/                      # 10 self-contained opt-in capability specs
 └── acceptance/
     ├── scenarios.yaml            # Declarative Given/When/Then checks per phase & module
     └── fixtures/                 # Synthetic stream, approval, crash & reload fixtures

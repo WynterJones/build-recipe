@@ -16,6 +16,12 @@
     "modules",
     "phases"
   ],
+  "dependentSchemas": {
+    "screens": {"properties": {"modules": {"contains": {"const": "remote-and-mobile"}}}},
+    "dailyWorkflows": {"properties": {"modules": {"contains": {"const": "daily-use"}}}}
+  },
+  "if": {"properties": {"modules": {"contains": {"const": "daily-use"}}}},
+  "then": {"required": ["dailyWorkflows"]},
   "properties": {
     "recipe": {
       "type": "string",
@@ -101,11 +107,14 @@
           "handoff-and-workflows",
           "a2ui-and-media",
           "plugins-and-companion",
-          "remote-and-mobile"
+          "remote-and-mobile",
+          "daily-use"
         ]
       },
       "uniqueItems": true
     },
+    "screens": {"type": "array", "uniqueItems": true, "minItems": 1, "items": {"enum": ["phone", "tablet", "watch"]}},
+    "dailyWorkflows": {"type": "array", "uniqueItems": true, "minItems": 1, "items": {"enum": ["capture", "aside", "history"]}},
     "deviations": {
       "type": "array",
       "items": { "type": "string" },

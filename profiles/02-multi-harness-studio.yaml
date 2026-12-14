@@ -28,6 +28,7 @@ default_modules:
   - a2ui-and-media
 
 optional_upgrades:
+  - daily-use
   - harness-opencode-and-local
   - plugins-and-companion
   - remote-and-mobile
