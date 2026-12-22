@@ -35,3 +35,11 @@ Map Claude Code NDJSON events into `spec/contracts/events.schema.json`:
 - **MCP Mounting:** Attach enabled local MCP servers (such as `a2ui-and-media`) via Claude Code's supported `--mcp-config` flag.
 - **Utility Caveat:** Anthropic documents `--bare` (requiring `ANTHROPIC_API_KEY` instead of OAuth) becoming the future default for one-shot `-p` invocations. Keep optional BYOK API keys (e.g., OpenRouter) supported for stateless UI utilities like session auto-titling.
 - **Hard Guardrail:** Never read, copy, or proxy Claude OAuth/Keychain credentials outside the unmodified `claude` CLI.
+
+---
+
+## 4. Extra Folders & a Smaller Tool Set
+
+- **Extra folders:** Let a session reach a few folders outside its own through the CLI's `--add-dir` flag. Cap the list (12 in the reference), resolve each path, skip any that don't exist and say which were skipped.
+- **Only these servers:** Offer a per-session setting that mounts exactly the MCP servers named for that session and ignores the global list. It's off by default. If the named configuration is missing or invalid, fail the turn with a clear message so nobody assumes the tools are there.
+- This narrows tools. It doesn't limit files or the shell, so never call it a sandbox.

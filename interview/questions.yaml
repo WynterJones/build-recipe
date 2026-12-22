@@ -1,7 +1,7 @@
 # Conditional Interview Questions
 # Agents: auto-detect first, skip resolved questions, ask at most 7 total.
 
-version: "1.4.0"
+version: "1.5.0"
 
 autodetect:
   - id: os
@@ -46,8 +46,14 @@ questions:
       - value: "antigravity"
         label: "Antigravity CLI (`agy acp`)"
         enables: ["harness-antigravity"]
-      - value: "opencode_local"
-        label: "OpenCode / Generic ACP / Local models (LM Studio / Ollama) + optional OpenRouter"
+      - value: "openrouter"
+        label: "OpenRouter with your own key, billed per token (runs on the OpenCode engine)"
+        enables: ["harness-opencode-and-local"]
+      - value: "local"
+        label: "Local models through LM Studio or Ollama (runs on the OpenCode engine)"
+        enables: ["harness-opencode-and-local"]
+      - value: "opencode"
+        label: "OpenCode with its own configuration, or another ACP CLI"
         enables: ["harness-opencode-and-local"]
 
   - id: stack
@@ -77,16 +83,17 @@ questions:
         label: "Self-Hosting & Live UI Mods (HMR self-editing, atomic daemon swap, ~/.build/mods/)"
       - value: "handoff-and-workflows"
         label: "Deterministic Handoff, /btw Side Questions & Multi-Agent Workflows"
+        workflowModes: [best-of-n, builder-verifier, council, command-chat]
       - value: "a2ui-and-media"
         label: "Interactive A2UI Decision Cards & Inline Media / Demo Recording MCP"
       - value: "plugins-and-companion"
         label: "Opt-In UI Plugin Slots, Personal Companion Chat & Scheduled Routines"
       - value: "remote-and-mobile"
-        label: "Private machine mesh. Select any screens you want for continuing a chat, marking up a preview or dictating a note."
-        screens: [phone, tablet, watch]
+        label: "Private machine mesh. Select any screens you want for continuing a chat, marking up a preview, dictating a note or viewing another computer you own."
+        screens: [phone, tablet, watch, host]
       - value: "daily-use"
         label: "Which repeated action should your studio handle for you?"
-        dailyWorkflows: [capture, aside, history]
+        dailyWorkflows: [capture, aside, history, preview, usage, queue, follow, recording]
 
   - id: visual_taste
     ask: "Keep the reference Obsidian Dark aesthetic (`#09090b`, hairline borders, monochrome chrome), or customize look & feel?"

@@ -30,7 +30,7 @@ These tenets govern every architectural and UX trade-off in **Build**. If a prop
 ## Explicit Non-Goals (Do Not Build)
 
 - **Not a multi-tenant SaaS or cloud relay.** Local-first and private-network-first by default.
-- **Not an autonomous "AI CEO" or middleman orchestrator.** Keep the builder's hands directly on the native harness.
+- **Not an autonomous "AI CEO" or middleman orchestrator.** Keep the builder's hands directly on the native harness. An optional command chat can open other chats under the limits in `decisions/07-command-chat-without-a-middleman.md`.
 - **Not a full manual IDE.** Don't reinvent VS Code/Cursor for multi-hour manual editing; provide fast file viewing, inline diffs, and a quick terminal drawer instead.
 - **Not a credential/token proxy or quota pooler.** 100% Bring Your Own Subscription / CLI login + optional BYOK API keys stored locally.
 - **Not a sluggish Electron monolith** (unless the user explicitly selects Electron as a recorded stack deviation).

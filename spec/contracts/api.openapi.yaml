@@ -1,11 +1,12 @@
 openapi: 3.1.0
 info:
   title: Build Daemon Local & Mesh API
-  version: 1.4.0
+  version: 1.5.0
   description: >
     Normative HTTP + WebSocket contract between the Build UI shell (or mobile companion)
     and the persistent background daemon (`buildd`). All endpoints except `GET /health`
     require Bearer token authentication (`Authorization: Bearer <token>` from `~/.build/auth.token`).
+    `GET /api/preview/page` takes a short-lived preview token instead and rejects the daemon token.
     Every JSON array field MUST serialize as `[]`, never `null`.
 
 servers:
@@ -20,6 +21,10 @@ components:
     bearerAuth:
       type: http
       scheme: bearer
+    previewToken:
+      type: apiKey
+      in: query
+      name: token
 
   schemas:
     HealthResponse:
@@ -28,7 +33,7 @@ components:
       properties:
         ok: { type: boolean }
         version: { type: string }
-        activeTurns: { type: integer, minimum: 0 }
+        activeTurns: { type: integer, minimum: 0, description: "Running turns, turns waiting for approval and queued prompts being sent" }
         uptimeSec: { type: integer, minimum: 0 }
 
     CreateSessionRequest:
@@ -81,6 +86,34 @@ components:
           type: array
           items: { type: string }
 
+    QueuePromptRequest:
+      type: object
+      required: [idempotencyKey, text]
+      properties:
+        idempotencyKey: { type: string, format: uuid }
+        text: { type: string }
+        attachments:
+          type: array
+          items:
+            type: object
+            required: [id, name, mimeType]
+            properties:
+              id: { type: string }
+              name: { type: string }
+              mimeType: { type: string }
+              dataUrl: { type: string }
+              localPath: { type: string }
+
+    UpdateQueuedPromptRequest:
+      type: object
+      minProperties: 1
+      additionalProperties: false
+      properties:
+        text: { type: string }
+        attachments: { type: array, items: { type: object } }
+        position: { type: integer, minimum: 0, description: "0 is next" }
+        sendNow: { type: boolean, description: "Steer when the harness can, otherwise move to the front" }
+
     ResolveApprovalRequest:
       type: object
       required: [requestId, decision]
@@ -92,7 +125,7 @@ components:
       type: object
       required: [targetHarness]
       properties:
-        targetHarness: { type: string, enum: [claude, codex, antigravity, opencode, local] }
+        targetHarness: { type: string, enum: [claude, codex, antigravity, opencode, local, openrouter] }
         targetModel: { type: string }
         note: { type: string }
         includeTranscriptTurns: { type: integer, default: 10, minimum: 0, maximum: 25 }
@@ -182,7 +215,7 @@ paths:
         "200":
           description: Full session object
     patch:
-      summary: Update session metadata (title, cwd, additionalDirs, model, effort, permissionMode, pinned, settled, archived)
+      summary: Update session metadata (title, cwd, additionalDirs, model, effort, permissionMode, pinned, settled, archived, visibility)
       parameters:
         - name: id
           in: path
@@ -221,6 +254,47 @@ paths:
           description: Turn accepted and streaming on /ws
         "409":
           description: Turn already active and harness/mode cannot steer mid-turn
+
+  /api/sessions/{id}/queue:
+    post:
+      summary: Queue a prompt behind the running turn (idempotent via idempotencyKey)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/QueuePromptRequest"
+      responses:
+        "201":
+          description: Queued prompt, held by the daemon so it survives a reload
+
+  /api/sessions/{id}/queue/{promptId}:
+    patch:
+      summary: Edit a queued prompt, move it to the front or send it now
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+        - { name: promptId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateQueuedPromptRequest"
+      responses:
+        "200":
+          description: Updated queued prompt
+        "409":
+          description: It's already being sent
+    delete:
+      summary: Remove a queued prompt that hasn't been sent
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+        - { name: promptId, in: path, required: true, schema: { type: string } }
+      responses:
+        "204":
+          description: Removed
 
   /api/sessions/{id}/cancel:
     post:
@@ -430,6 +504,93 @@ paths:
       responses:
         "101":
           description: Switching Protocols
+
+  /api/usage:
+    get:
+      summary: Current quota windows per harness for the usage workflow (module daily-use)
+      responses:
+        "200":
+          description: One entry per known window. Empty array when nothing has been reported yet
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  required: [harness, window, percentUsed, observedAt]
+                  properties:
+                    harness: { type: string }
+                    window: { type: string, enum: [short, long] }
+                    windowSeconds: { type: integer, minimum: 1 }
+                    percentUsed: { type: number, minimum: 0, maximum: 100 }
+                    resetsAt: { type: string, format: date-time }
+                    resetCredits: { type: integer, minimum: 0, description: Display only }
+                    observedAt: { type: string, format: date-time }
+
+  /api/preview/probe:
+    post:
+      summary: Check whether a page allows framing and suggest a view (module daily-use, preview workflow)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [url]
+              properties:
+                url: { type: string, format: uri }
+      responses:
+        "200":
+          description: Suggested view, plus a short-lived preview token when the fetched copy is needed
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [view]
+                properties:
+                  view: { type: string, enum: [direct, copy] }
+                  previewToken: { type: string, description: Works for /api/preview/page only and expires }
+        "400":
+          description: Not an http or https address, or it carries a username or password
+
+  /api/preview/page:
+    get:
+      summary: Read-only fetched copy of a page for a sandboxed frame (GET only, limited in time, size and redirects)
+      security:
+        - previewToken: []
+      parameters:
+        - { in: query, name: url, required: true, schema: { type: string, format: uri } }
+      responses:
+        "200":
+          description: Fetched page, sent with a Content-Security-Policy sandbox header that turns off scripts and forms
+        "401":
+          description: Missing or expired preview token
+        "403":
+          description: The address, or a redirect, points at a private network
+
+  /api/remote-screens:
+    get:
+      summary: Hosts found on the private mesh or added by hand (module remote-and-mobile, host screen)
+      responses:
+        "200":
+          description: Host list with name, address and whether a login is saved. Never includes the login
+
+  /api/remote-screens/{hostId}/connect:
+    post:
+      summary: Sign in from the daemon and return a single-use viewer token
+      parameters:
+        - { name: hostId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Viewer token that expires in seconds
+        "401":
+          description: Login needed or rejected (reason says which)
+        "403":
+          description: Address is outside loopback, the local network and the private mesh
+        "422":
+          description: The host's sign-in method isn't supported
+        "504":
+          description: Host didn't answer
 
   /api/telemetry/summary:
     get:

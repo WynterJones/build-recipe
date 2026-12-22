@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/WynterJones/build-recipe/spec/contracts/events.schema.json",
   "title": "Build Normalized Session & Timeline Event Contract",
-  "description": "Every harness adapter maps its native protocol onto these normalized structures so the UI behaves identically across Claude Code, Codex, Antigravity, and OpenCode.",
+  "description": "Every harness adapter maps its native protocol onto these normalized structures so the UI behaves identically across Claude Code, Codex, Antigravity, OpenRouter and local models.",
   "$defs": {
     "SessionStatus": {
       "type": "string",
@@ -35,6 +35,17 @@
         "id": { "type": "string" },
         "text": { "type": "string" },
         "sourceMsg": { "type": "string" }
+      }
+    },
+    "QueuedPrompt": {
+      "type": "object",
+      "required": ["id", "idempotencyKey", "text", "attachments", "status"],
+      "properties": {
+        "id": { "type": "string" },
+        "idempotencyKey": { "type": "string" },
+        "text": { "type": "string" },
+        "attachments": { "type": "array", "items": { "$ref": "#/$defs/Attachment" } },
+        "status": { "type": "string", "enum": ["queued", "editing", "sending", "sent", "removed"] }
       }
     },
     "BackgroundAgent": {
@@ -169,6 +180,10 @@
         "settledAt": { "type": "string", "format": "date-time" },
         "settledReason": { "type": "string" },
         "autoSettleDisabled": { "type": "boolean" },
+        "visibility": { "type": "string", "enum": ["private", "public"], "default": "private", "description": "Only read in recording mode. A missing value means private (module daily-use)" },
+        "role": { "type": "string", "enum": ["workspace", "command", "field"], "default": "workspace", "description": "command is the one permanent command chat, field is a chat it opened (module handoff-and-workflows)" },
+        "folderSource": { "type": "string", "enum": ["default", "picked", "followed"], "description": "How cwd was last set. A folder picked during a turn holds until that turn ends" },
+        "queuedPrompts": { "type": "array", "items": { "$ref": "#/$defs/QueuedPrompt" } },
         "isDefaultRoot": { "type": "boolean" },
         "harness": { "type": "string" },
         "model": { "type": "string" },

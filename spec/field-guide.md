@@ -1,6 +1,6 @@
 # What I kept in Build
 
-December 2026 · Reference edition 1.4
+December 2026 · Reference edition 1.5
 
 I kept closing the wrong window. I wanted to walk away, open my phone, and see the same conversation. That one annoyance chose the architecture. Find yours before borrowing mine.
 
@@ -20,6 +20,24 @@ The window is a client. The background service owns the conversation. Sleep, shu
 | Think of something on a walk | Pip on Apple Watch | Dictate a prompt note, get a short acknowledgement and find it on the Mac later. |
 
 Start with **one** of these. You might only need a web page on your phone. Building four native apps on day one would be a very strange way to save time.
+
+## What I added next
+
+The first four came from leaving my desk. These came from staying at it all day.
+
+| When I… | I reach for… | Smallest experiment |
+| --- | --- | --- |
+| Ask “how's it look on a phone?” | Mini Browser | Open your local page at 390×844 beside the chat. Leave everything else out. |
+| Wonder how much I've got left | Usage bar | Show one number and one reset time for the agent you use most. Add pacing hints once you trust the number. |
+| Line up the next three things | Prompt queue | Queue one prompt with a screenshot. Can you still tell which screenshot it is? |
+| Let an agent wander into another project | Folder following | Update the folder button when a file changes somewhere else. |
+| Want to record what I'm doing | Streamer Mode | Hide every chat, then show one. Doing it the other way around is how something gets missed. |
+| Lose track of six chats | Command chat | Ask one chat to open one other chat. Read the prompt it wrote before you give it more. |
+| Need the other computer's screen | Remote Screens | Look first. Add the mouse and keyboard later. |
+
+You don't need this list. Most of it only makes sense once you've got several agents going for hours. Skip anything you wouldn't miss next week.
+
+I also took things out. The workflow menu had more modes than I used, so five went and three stayed: several attempts at once, a second model checking the first, and a council for decisions.
 
 ## How Build changes Build
 

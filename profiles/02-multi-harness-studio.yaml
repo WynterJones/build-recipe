@@ -3,7 +3,7 @@ name: Full Local Multi-Harness Studio
 maturity: recommended-full
 summary: >
   The complete single-machine Build experience: multiple native stateful harnesses (Claude Code, Codex,
-  Antigravity, OpenCode/local), deterministic handoff, live UI mods, HMR self-hosting with atomic daemon
+  Antigravity, optional OpenRouter and local models), deterministic handoff, live UI mods, HMR self-hosting with atomic daemon
   swaps, interactive A2UI cards, workbench drawer, and integrated terminal.
 
 defaults:

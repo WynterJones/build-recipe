@@ -19,7 +19,8 @@ For all interactive coding and companion sessions, Build speaks directly to each
 - **Claude Code:** bidirectional `stream-json`
 - **Codex CLI:** `codex app-server` (JSON-RPC 2.0 over stdio)
 - **Antigravity CLI:** `agy acp` (Agent Client Protocol JSON-RPC 2.0 over stdio)
-- **OpenCode / Generic:** ACP over stdio
+- **OpenRouter and local models:** ACP over stdio, with OpenCode as the engine underneath
+- **Any other ACP CLI:** ACP over stdio
 
 ## Narrow Utility Exception
 Small, stateless, tool-less UI utilities (auto-titling a thread after Turn 1, drafting a commit message, optional prompt polishing) may use pay-per-token API keys (e.g., OpenRouter) or `claude -p --tools "" --no-session-persistence` / `codex exec --ephemeral` — **never `agy -p`**. Keep BYOK API keys supported as the long-term zero-friction fallback.

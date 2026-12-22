@@ -15,7 +15,7 @@ Introduce a first-class **`settled`** thread state between `active` and `archive
 2. **Low-Friction Triggers + Undo:**
    - Single-chat settle (`Cmd/Ctrl+Shift+E` or hover/menu action) with an immediate **Undo** toast.
    - Drag-sweep multi-settle across sidebar rows.
-   - Optional conservative auto-settle rules (after `N` idle days or when a branch's PR merges) with a per-chat **Never auto-settle** opt-out.
+   - Optional conservative auto-settle rules (after 7 idle days, or once a branch's pull request merges or closes) with a per-chat **Never auto-settle** opt-out.
 3. **Zero-Data-Loss Resource Cleanup on Settle:**
    - **Terminals:** Close ONLY idle PTY shells owned by the settled session; never kill terminals running active foreground commands.
    - **Worktrees:** Remove a session's managed Git worktree ONLY when ALL safety checks pass: (a) managed under Build's worktree root, (b) zero uncommitted/untracked changes (`dirty == 0`), (c) zero unmerged commits (or PR confirmed merged), and (d) no other active session shares that worktree path. If any guard fails, keep the worktree untouched and surface a clear status note (`kept_dirty`, `kept_unmerged`, `kept_shared`) in the toast and chat header.

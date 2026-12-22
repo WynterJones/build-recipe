@@ -52,6 +52,16 @@ Separate organizational state from execution status via one canonical enum: `act
 - Settling a thread MUST close only **idle** session terminals (never interrupting active foreground processes) and MUST remove a managed Git worktree ONLY when clean (`dirty == 0`), merged (or PR merged), and unshared by any other active session.
 - **Honest Progress Readouts:** Hover cards and session summaries MUST NOT report `"100% done"` while a session is running, awaiting user input/approval, or open-ended (`progress` is nullable; omit percentage bars when no bounded completion ratio exists).
 
+### 3.2 Queued Prompts
+
+A prompt sent during a running turn that can't be steered becomes a queued prompt. The daemon holds it. Allowed states: `queued | editing | sending | sent | removed`.
+
+- Keep the order, text and attachments across a reload.
+- Send the next one only after the turn ahead of it reaches a terminal state and no approval is pending. Reuse its `idempotencyKey` on every retry so it goes out once.
+- A failed or cancelled turn holds the queue and says why. Never send a stack of follow-ups to a turn that broke.
+- **Send now** steers when the harness can. Otherwise the prompt moves to the front and waits.
+- Count a prompt that's `sending` as an active turn, so a daemon swap waits for it. A held queue is saved with the session and survives a swap.
+
 ---
 
 ## 4. Seven Non-Negotiable Recovery Invariants

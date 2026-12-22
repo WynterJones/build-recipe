@@ -38,5 +38,7 @@ Verify every P2 scenario in `acceptance/scenarios.yaml`:
 - [ ] `AC-P2-02`: `Cmd+V` screenshot paste displays thumbnail, persists attachment, and delivers image to the active harness.
 - [ ] `AC-P2-03`: Keyboard shortcuts (`Cmd+B`, `Cmd+\`, `Cmd+J`, `Cmd+K`, `Y/A/N`, `Esc`) work reliably without stealing focus inside text inputs.
 - [ ] `AC-P2-04`: Workbench drawer displays real touched files and git diffs for the active session's `cwd`; Terminal drawer runs interactive shell commands in the same `cwd`.
+- [ ] `AC-P2-05`: A copied reply pastes as clean HTML and Markdown.
+- [ ] `AC-P2-06`: Queued prompts survive a reload and go out once, in order.
 
 Update `.recipe/lock.yaml` (`phases.P2: passed`) before starting Phase 3.

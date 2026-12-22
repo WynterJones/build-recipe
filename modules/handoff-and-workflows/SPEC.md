@@ -52,14 +52,37 @@ The exact same packet builder, on-disk transcript writer, and persisted `pending
 ## 3. Session Hover Summaries, Thread Settlement & Rate-Limit Auto-Resume
 
 - **Honest Hover Summaries:** Maintain a compact `SessionSummary` (`state`, nullable `progress`, `progressLabel`, 1-sentence `direction`, 1-sentence `latest`) updated heuristically (or via lightweight BYOK utility). Omit percentage progress on new/open-ended chats and never show `"100% done"` while a session is running, awaiting approval, or waiting for user input.
-- **Thread Settlement:** Provide a `settled` drawer between `active` and `archived` (`Cmd/Ctrl+Shift+E`, drag-sweep batch settle, optional idle/PR-merged auto-settle with per-chat opt-out) paired with zero-data-loss idle terminal and clean/merged worktree cleanup (`decisions/05-thread-settlement-and-safe-cleanup.md`).
+- **Thread Settlement:** Provide a `settled` drawer between `active` and `archived` (`Cmd/Ctrl+Shift+E`, drag-sweep batch settle, optional auto-settle after 7 idle days or once a pull request merges or closes, with a per-chat opt-out) paired with zero-data-loss idle terminal and clean/merged worktree cleanup (`decisions/05-thread-settlement-and-safe-cleanup.md`).
 - **Rate-Limit Auto-Resume:** When a harness fails with `errorKind: "rate_limit"` and a parseable reset timestamp, capture `retryPrompt` and offer an opt-in countdown timer (`resumeAt`) that automatically re-submits the turn once the window resets — zero frantic retry loops.
 
 ---
 
-## 4. Multi-Agent Workflow Presets (Composer Dropdown)
+## 4. Workflow Modes (Composer Menu)
 
-Expose clean, opt-in workflow recipes from a compact composer dropdown:
-- **Best of N:** Launch `N` isolated sessions (optionally on git worktrees) with the same prompt across different harnesses or models and compare diffs side by side.
-- **Council of Models / Second Opinion:** Run a primary harness to implement and a second harness (e.g., Codex or Antigravity) to perform a read-only architectural/security review of the diff.
-- **Preset Prompts:** User-defined reusable prompt templates docked cleanly above the composer.
+Three modes, each off until picked. Every participant is a normal native session the person can open. Store the ones they want in `workflowModes`.
+
+- **Best of N (`best-of-n`):** The same prompt in 2 to 5 sessions (3 by default), each in its own Git worktree, across any mix of harnesses and models. Compare the diffs side by side and keep one. The others stay untouched until the person removes them.
+- **Builder + Verifier (`builder-verifier`):** One session writes. A second one checks the result against the request and can't edit. Pick a different model family for the check when there is one. A failed check goes back to the builder with the reason.
+- **Council (`council`):** Two or more sessions answer the same question separately. Finish with a vote, or with a judge who sees the answers without names.
+
+Older presets that only reworded a prompt aren't modes. Keep those as saved prompts.
+
+### Context the person can insert
+
+A small panel beside the composer can list what the studio knows: machines, projects, personal notes from a memory server, saved prompts and quality checks. Clicking an item puts text in the draft. Nothing is sent on its own, and the agent sees only what was inserted.
+
+---
+
+## 5. Command Chat (`command-chat`, optional)
+
+One permanent chat that opens, watches and closes other chats. It's a native harness session with a few app tools, and every chat it opens is a native session too. Read [ADR 07](../../decisions/07-command-chat-without-a-middleman.md) first. Skip this until running several chats by hand has become the annoying part.
+
+- The studio opens in the normal workspace. A visible switch swaps between that and the command view.
+- The command chat can't be settled, archived or deleted.
+- Its app tools open a chat with a folder, harness, model and prompt, read a chat's status and last reply, send a follow-up and settle a finished chat. That's the whole list.
+- The board has four groups: running, needs input, ready and settled. Waiting approvals, questions and errors all count as needs input.
+- A new chat never takes focus unless the person asked to see it.
+- Each command message carries a short brief with quota left, known folders and the current chats. Cap every list (the reference stops at 40 folders and 18 recent dispatches) and let the person read the brief.
+- Chats open on the same machine as the command chat. Sending work to another machine is a separate design.
+
+Splitting a job, choosing a harness by quota and tidying up are instructions to a model, so expect misses. Put the parts that have to hold in code: the tool list, the folder limits, a maximum number of running chats and the approval rule from the ADR.

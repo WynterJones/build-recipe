@@ -2,7 +2,7 @@
 # Agents: verify each phase gate against these scenarios using both synthetic fixtures
 # (acceptance/fixtures/) and real local harness integration checks.
 
-version: "1.4.0"
+version: "1.5.0"
 
 phases:
   P0:
@@ -122,7 +122,40 @@ phases:
         - Files tab lists touched files; Git tab renders accurate unified diffs
         - Terminal executes commands in the active session's exact cwd
 
+    - id: AC-P2-05
+      title: Copy without the app
+      given: A finished reply with a heading, a list, a table, a link and an indented code block
+      when: User copies it with Cmd/Ctrl+C and with the Copy button, then pastes into a white document and a plain text field
+      then:
+        - The document keeps the structure and uses its own text color, with no studio buttons or timestamps
+        - The plain text field gets readable Markdown with the code indentation intact
+
+    - id: AC-P2-06
+      title: Queued prompts go out once and in order
+      given: A turn is running and two prompts are queued, one with an image
+      when: The UI reloads, the turn finishes, and the network drops while the first prompt is being sent
+      then:
+        - Both prompts, the image and the order survive the reload
+        - Each prompt is sent once, and the second waits for the first to finish
+        - If the first turn fails, the second stays queued with a reason
+
   modules:
+    - id: AC-MOD-LOCAL
+      module: harness-opencode-and-local
+      title: OpenRouter and local models behave like every other harness
+      then:
+        - The picker names the provider and model, and the timeline, approvals and cancel work as they do elsewhere
+        - The person's own OpenCode configuration is unchanged afterwards
+        - If a local model is enabled, it edits one file in a scratch project
+        - If OpenRouter is enabled, a turn never starts without the person's key and choice
+
+    - id: AC-MOD-TOOLS
+      module: harness-claude
+      title: Extra folders and a smaller tool set
+      then:
+        - A session with one valid and one missing extra folder starts with the valid one and names the skipped one
+        - A session limited to one MCP server lists only that server. A broken configuration stops the turn with a clear message
+
     - id: AC-MOD-SELFHOST
       module: self-hosting-and-mods
       title: Guarded atomic daemon swap & unbrickable mod safe mode
@@ -139,6 +172,43 @@ phases:
         - Full lossless Markdown transcript is written atomically (0600) under <dataDir>/handoffs/ and linked in Turn 1 context
         - Recent persisted user image attachments are carried in pendingHandoffAttachments, hydrated on Turn 1 of the target harness, and cleared after consumption
         - Target session records handedOffFrom provenance and honors optional targetModel
+
+    - id: AC-WORKFLOW-BEST-OF-N
+      module: handoff-and-workflows
+      when: best-of-n
+      then:
+        - Run one prompt in three sessions. Each has its own worktree, and the original folder has no changes.
+        - Keep one result. The other two worktrees are still there until the person removes them.
+
+    - id: AC-WORKFLOW-VERIFIER
+      module: handoff-and-workflows
+      when: builder-verifier
+      then:
+        - Plant a bug in the builder's result. The verifier reports it and has no way to edit the file.
+
+    - id: AC-WORKFLOW-COUNCIL
+      module: handoff-and-workflows
+      when: council
+      then:
+        - Ask two seats the same question. Neither sees the other's answer.
+        - With a judge, the judge sees both answers without names. With a vote, each seat votes once.
+
+    - id: AC-WORKFLOW-COMMAND
+      module: handoff-and-workflows
+      when: command-chat
+      then:
+        - Ask for two small jobs in two scratch folders. Two native sessions open without taking focus, and each shows the exact prompt it was given.
+        - Leave one waiting for approval and make the other fail. Both appear under needs input.
+        - Ask for more chats than the limit allows. The daemon refuses the extra one and says why.
+        - Try to settle, archive and delete the command chat. All three are refused.
+
+    - id: AC-MOD-STAMP
+      module: plugins-and-companion
+      title: Approval stamps need a person and an unchanged file
+      then:
+        - A reply with the exact command shows a card. The same command with extra text stays as code.
+        - Approve, then edit the file. The stamp no longer counts.
+        - A click dispatched from a script approves nothing.
 
     - id: AC-MOD-A2UI
       module: a2ui-and-media
@@ -182,11 +252,60 @@ phases:
         - Record starting counts. Complete one prompt in a new chat. Reconnect twice and verify one increment with no text or paths in the rollup.
         - Pause tracking and send another prompt in a second new chat. Clear telemetry and verify both chats remain readable after reload.
 
+    - id: AC-DAILY-PREVIEW
+      module: daily-use
+      when: preview
+      then:
+        - Open a local development page at 390x844 and at desktop size without leaving the chat. A running turn and the draft survive.
+        - Open a site that refuses framing. The view says it's a fetched copy, and its scripts and forms do nothing. Opening the copy's address in a separate tab changes neither.
+        - Ask for a loopback or private address through the fetched copy, directly, through a public redirect, and through a test name that resolves to a public address first and a private one second. All three are refused.
+        - Search the frame address and page for the daemon token. It isn't there.
+
+    - id: AC-DAILY-USAGE
+      module: daily-use
+      when: usage
+      then:
+        - Feed fixed readings for a five-hour window through the pacing rules. 86% used with 20 minutes left says Resets soon, 91% with 3 hours left says Near cap, and 40% used halfway through says nothing.
+        - Stop the readings. The bar shows its last update time and never shows zero for unknown.
+        - Reach Near cap and send a prompt. The chosen harness still gets it.
+
+    - id: AC-DAILY-QUEUE
+      module: daily-use
+      when: queue
+      then:
+        - Queue a prompt with six images. Four thumbnails and a count appear, and a larger preview stays on screen near every window edge.
+        - Reach edit, remove and send now with the keyboard. Edit one and confirm the new text is what gets sent.
+
+    - id: AC-DAILY-FOLLOW
+      module: daily-use
+      when: follow
+      then:
+        - Have the agent edit a file in a second project. The folder button and branch change during the turn. One read in a third project changes nothing.
+        - Pick a folder by hand during a turn. It holds until the turn ends, and the permission mode never changed.
+
+    - id: AC-DAILY-RECORDING
+      module: daily-use
+      when: recording
+      then:
+        - Turn recording on with three chats and mark one public. Titles, drafts and notifications from the other two appear nowhere, including after a hard reload.
+        - Send a synthetic key in the public chat. The screen shows Redacted and the saved prompt has the original.
+        - Corrupt the saved setting and reload. Everything is covered.
+
+    - id: AC-SCREEN-HOST
+      module: remote-and-mobile
+      when: host
+      then:
+        - Connect to a second computer you own, click once and type one line. The password never appears in the page, its storage or its network traffic.
+        - Reuse the viewer token. It's refused. Hide the window and confirm the host shows no connection.
+        - Try a public address. The daemon refuses it. A wrong password and a sleeping host show different messages.
+
     - id: AC-SCREEN-PHONE
       module: remote-and-mobile
       when: phone
       then:
         - Deny a waiting approval on the phone. Reopen desktop and confirm a single denial in that same thread.
+        - Lock the phone during a running turn, switch networks and unlock. The missed output appears once and in order.
+        - Turn the network off. Saved chats open, and sending waits instead of failing silently.
 
     - id: AC-SCREEN-TABLET
       module: remote-and-mobile

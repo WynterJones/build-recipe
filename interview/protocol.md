@@ -47,8 +47,9 @@ Use `interview/questions.yaml` as your guide. Follow these rules:
 Before writing any code:
 
 - Check for conflicts:
-  - `mobile-companion` requires `remote-and-mobile` (networked daemon + bearer pairing).
+  - Every entry in `screens` requires `remote-and-mobile` (networked daemon + bearer pairing).
   - `handoff-and-workflows` requires at least 2 harnesses (or 1 harness for `/btw` aside & workflows only).
+  - `command-chat` needs a limit on running chats and an approval choice for its app tools. Write both in `.recipe/decisions.md` (`decisions/07-command-chat-without-a-middleman.md`).
   - `tauri` desktop shell requires Rust; if Rust is absent and the user doesn't want to install it, offer a browser-served local web UI (`http://127.0.0.1:<port>`) or Electron/Wails as a recorded stack deviation.
   - Native iOS companion requires macOS + Xcode + Apple Developer account (for APNs); otherwise recommend responsive mobile web over Tailscale.
 - Show a short **Build Plan Summary**:
@@ -60,9 +61,9 @@ Before writing any code:
 
 Wait for a simple confirmation ("looks good" / tweaks) before scaffolding.
 
----
+For the extras question, offer one repeated task from the field guide. Store chosen `dailyWorkflows` with the `daily-use` module, chosen `workflowModes` with `handoff-and-workflows` and chosen `screens` with `remote-and-mobile`. Suggest one or two. Eight daily workflows on day one is somebody else's studio. Omit unselected arrays. A mesh without mobile clients needs no screens. Explicit choices override profile defaults. Use the current SPEC_VERSION. Never replace a working lock during an upgrade. Show the diff and confirm first.
 
-For the extras question, offer one repeated task from the field guide. Store chosen `dailyWorkflows` with the `daily-use` module and chosen `screens` with `remote-and-mobile`. Omit unselected arrays. A mesh without mobile clients needs no screens. Explicit choices override profile defaults. Use the current SPEC_VERSION. Never replace a working lock during an upgrade. Show the diff and confirm first.
+---
 
 ## Step 5 — Initialize the User's Repo, `IKIGAI.md` & Lockfile
 

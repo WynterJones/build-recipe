@@ -29,7 +29,7 @@ Build is an **obsidian dark-mode studio** designed to disappear beneath your fin
     "claude": "#e59560",
     "codex": "#34d399",
     "antigravity": "#818cf8",
-    "opencode": "#38bdf8",
+    "openrouter": "#38bdf8",
     "local": "#c084fc"
   },
   "status": {
@@ -51,7 +51,7 @@ Build is an **obsidian dark-mode studio** designed to disappear beneath your fin
 1. **Left Rail (Session Inbox, ~260px, toggle `Cmd+B`):**
    - Clean single-line session rows: monochrome idle icon or crisp spinner when busy (never pulsing dots that look like unread notifications), subtle harness color dot, concise title, tiny folder tag, relative time.
    - Attention-sorted: sessions in `needs_approval` float visibly with a subtle amber cue.
-   - Optional hover summary card showing 1-sentence direction + latest status without clicking into the session.
+   - Optional hover summary card showing 1-sentence direction + latest status without clicking into the session. Wait about a quarter second before opening it, so moving the pointer across the list stays quiet.
    - Zero-friction `+ New Build` (`Cmd+N`) directly at the top.
 
 2. **Center Canvas (Unified Harness Studio):**
@@ -62,12 +62,14 @@ Build is an **obsidian dark-mode studio** designed to disappear beneath your fin
      - Tool executions (`Read`, `Edit`, `Write`, `Bash`, `MCP`, `Subagent`) collapse into single-line hairline rows with expandable input/output and inline `+/-` diffs.
      - Interactive Approval cards appear inline with exact command/file preview and `Allow Once (Y)` · `Allow Session (A)` · `Deny (N)`.
      - Selecting text in any assistant response offers a 1-click **Quote into Composer** action.
+     - **Copy without the app:** `Cmd+C` and the Copy button write clean HTML and Markdown. Keep headings, lists, tables, links and code indentation. Leave out studio colors, buttons, timestamps and unsafe links, so it pastes properly into a document or an email.
    - **Zero-Friction Composer:**
      - Auto-expanding dark card with generous input padding and crisp focus halo.
      - Universal `Cmd+V` image paste & drag-drop thumbnail strip (works identically locally and remotely).
      - `@` fuzzy file/folder picker (surfaces subdirectories of the default root in two keystrokes).
      - `/` slash command popover (harness-native commands, skills, and `/btw`).
      - Compact bottom control strip: Harness/Model/Effort pill, Folder pill (`Default root` pinned + fuzzy search + `+ New folder`), Permission Mode pill (`Ask | Accept Edits | Plan | Auto`), and Send / Steer / Stop action.
+     - Queued prompts stack directly above the card when the `queue` workflow is enabled.
      - All popovers open cleanly anchored to their trigger without clipping over headers.
 
 3. **Collapsible Right Drawer — Workbench (`Cmd+\`, closed by default):**

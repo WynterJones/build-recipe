@@ -19,7 +19,7 @@ Implement enabled modules in dependency order, verifying each module's acceptanc
    - *Verify:* Vite HMR edits reload the UI without dropping a running turn; `scripts/reload-daemon.sh` refuses to swap while `activeTurns > 0`; a test mod in `~/.build/mods/` mounts live and disables cleanly under `Cmd+Alt+Shift+M` safe mode.
 3. **Deterministic Handoff & Workflows (`handoff-and-workflows`):**
    - `modules/handoff-and-workflows/SPEC.md`
-   - *Verify:* `Cmd+Shift+H` packages exact workspace/branch/diff/transcript context into a linked target session with zero LLM summarization loss; `/btw` runs without disturbing the main session.
+   - *Verify:* `Cmd+Shift+H` packages exact workspace/branch/diff/transcript context into a linked target session with zero LLM summarization loss; `/btw` runs without disturbing the main session. Build only the modes named in `workflowModes`.
 4. **Interactive A2UI & Visual Media (`a2ui-and-media`):**
    - `modules/a2ui-and-media/SPEC.md`
    - *Verify:* Built-in local MCP server renders interactive A2UI cards inline and sends structured user selections back on the next turn; local media attachments render as tappable stacks.
@@ -34,7 +34,7 @@ Implement enabled modules in dependency order, verifying each module's acceptanc
 
 ## Apply the interview choices
 
-For `remote-and-mobile`, run AC-MOD-REMOTE plus only the AC-SCREEN checks named by `screens`. For `daily-use`, follow [the daily use spec](../modules/daily-use/SPEC.md) after its P2 prerequisites. Run the AC-DAILY checks matching `dailyWorkflows`. A scenario with a `when` field applies only to the corresponding selection. Mark other checks skipped. Never claim a physical device was tested from a desktop preview.
+For `remote-and-mobile`, run AC-MOD-REMOTE plus only the AC-SCREEN checks named by `screens`. For `handoff-and-workflows`, run AC-MOD-HANDOFF plus the AC-WORKFLOW checks named by `workflowModes`. For `daily-use`, follow [the daily use spec](../modules/daily-use/SPEC.md) after its P2 prerequisites. Run the AC-DAILY checks matching `dailyWorkflows`. A scenario with a `when` field applies only to the corresponding selection. Mark other checks skipped. Never claim a physical device was tested from a desktop preview.
 
 ## Completion Gate
 

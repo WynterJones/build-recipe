@@ -32,7 +32,7 @@ Build splits cleanly into **two runtime layers** (plus an optional mobile client
 |---|---|---|
 | **Desktop Shell** (`src-tauri/` + `src/`) | Window chrome, overlay titlebar, native clipboard/image paste, rendering timeline/drawers/mods, WebSocket reconnect loop, keyboard shortcuts | Harness child processes, long-lived PTYs, session persistence, secrets decryption |
 | **Persistent Daemon** (`daemon/`) | Harness subprocesses, normalized event stream, delta coalescing (`~35ms`), interactive approval broker, durable session state, workspace file/git queries, PTYs, mod serving, built-in local MCP server | UI rendering, browser DOM state |
-| **Native Harnesses** (`claude`, `codex`, `agy`, `opencode`) | Model inference, prompt caching, compaction, native tool execution, native OAuth/login & quota management, native session persistence (`providerSessionId`) | Daemon auth tokens, cross-harness routing |
+| **Native Harnesses** (`claude`, `codex`, `agy`, and `opencode` as the engine for OpenRouter and local models) | Model inference, prompt caching, compaction, native tool execution, native OAuth/login & quota management, native session persistence (`providerSessionId`) | Daemon auth tokens, cross-harness routing |
 
 ---
 
@@ -69,8 +69,11 @@ Every JSON API response and WebSocket payload MUST serialize empty collections a
 ## 4. Security & Trust Boundaries
 
 1. **Loopback-Only by Default:** Bind strictly to `127.0.0.1:7420`. Never bind `0.0.0.0`. If `remote-and-mobile` is enabled, additionally bind ONLY to the detected private Tailscale/WireGuard IPv4 address.
-2. **Mandatory Bearer Authentication:** Every HTTP endpoint (except `GET /health`, which returns minimal liveness metadata only) and `/ws` requires the `0600` bearer token from `~/.build/auth.token`. Tailscale network membership alone is NEVER sufficient authorization.
+2. **Mandatory Bearer Authentication:** Every HTTP endpoint (except `GET /health`, which returns minimal liveness metadata only, and `GET /api/preview/page`, which takes a short-lived preview token) and `/ws` requires the `0600` bearer token from `~/.build/auth.token`. Tailscale network membership alone is NEVER sufficient authorization.
 3. **Strict CORS & WebSocket `Origin` Validation:** Only allow explicit trusted origins (`tauri://localhost`, `http://localhost:1420`, `http://127.0.0.1:7420`, and explicitly paired remote hosts). Reject arbitrary web origins so malicious browser tabs cannot talk to the local daemon.
 4. **Desktop CSP:** Enforce a strict Content Security Policy in the desktop shell; never expose raw filesystem shell execution directly to untrusted remote content.
 5. **Filesystem Path Containment:** Workspace file read/diff endpoints must canonicalize paths (`filepath.Clean` + symlink resolution) and reject directory traversal outside allowed roots.
 6. **Vendor Credential Isolation:** Never inspect, copy, proxy, or export `claude`, `codex`, or `agy` OAuth tokens or OS Keychain entries. Let each unmodified vendor CLI manage its own authentication locally.
+7. **Embedded Pages Are Guests:** A page preview gets a sandboxed frame and no studio credentials. The optional fetched copy is GET only, limited in time and size, and refuses private addresses on every redirect (`decisions/09-embedded-pages-and-remote-screens.md`).
+8. **Remote Screens Stay Private:** Connect only over loopback, the local network or the private mesh. The daemon signs in, and the viewer never receives the password.
+9. **Unknown Means Hidden:** In recording mode, a setting that can't be read covers the screen (`decisions/08-private-by-default-recording.md`).
