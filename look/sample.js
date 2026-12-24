@@ -1,9 +1,9 @@
 // Made-up work, for pictures only. Never copy this into an app.
 // It also shows how each part of page.html gets filled.
 //   look-check look/page.html out --run look/sample.js --craft video
-import { part, permissionCard, wave } from './parts.js';
+import { lastChat, part, permissionCard, remember, stepLine, wave } from './parts.js';
 const craft = window.lookCraft ?? 'video', $ = (id) => document.getElementById(id);
-const accents = { video: '#b26a12', music: '#b8304f', code: '#225692', writing: '#2f4b8f', people: '#1f6b45', business: '#0b5f7a' };
+const accents = { video: '#f2a444', music: '#b8304f', code: '#225692', writing: '#2f4b8f', people: '#1f6b45', business: '#0b5f7a' };
 document.documentElement.style.setProperty('--pick', accents[craft]);
 const clone = (id, texts = {}) => { const n = part(id); for (const [s, t] of Object.entries(texts)) n.querySelector(s).textContent = t; return n; };
 
@@ -22,22 +22,22 @@ function still(n) {
 
 const work = {
   video: { folder: 'harbour-film', heading: 'What are we cutting today?', starters: ['Turn my notes into a shot list', 'Go through harbour-01.mp4 and the rest, and suggest an order', 'Write three titles for this from my notes'],
-    chats: ['Open on the boat', 'Trim the voiceover so it ends before the gulls', 'Captions for the short cut', 'What to shoot Sunday'], ask: 'Open on harbour-03.mp4 from 0:42 and move the other shots around it.', did: ['Changed shots.md', '3 lines moved'],
+    chats: ['Open on the boat', 'Trim the voiceover so it ends before the gulls', 'Captions for the short cut', 'What to shoot Sunday'], ask: 'Open on harbour-03.mp4 from 0:42 and move the other shots around it.', did: ['edit', 'shots.md', '3 lines moved'],
     reply: '<p>The boat opens the film now, and the pier walk drops to shot 4.</p><p>One snag. The voiceover says “before sunrise” and your note on this clip says the sun’s up. Want me to change that line?</p>', chip: 'harbour-03.mp4 at 0:42', next: 'Hold on this until the boat passes the light', card: { command: 'mv shots.md shots-old.md && cp cut-2.md shots.md', why: 'Swap in the new shot order' } },
   music: { folder: 'slow-ferry', heading: 'What are we working on tonight?', starters: ['Turn my notes into a list for tonight', 'Give me three plainer second verses', 'Put these songs in an order'],
-    chats: ['Tonight’s mix list', 'Second verse, plainer', 'Track order for the EP', 'Notes for the drummer'], ask: 'Turn my notes on v3 into a list for tonight, quickest first.', did: ['Added to notes.md', '3 to do'],
+    chats: ['Tonight’s mix list', 'Second verse, plainer', 'Track order for the EP', 'Notes for the drummer'], ask: 'Turn my notes on v3 into a list for tonight, quickest first.', did: ['edit', 'notes.md', '3 to do'],
     reply: '<p>I can’t hear the track, so this comes from your notes. Quickest first:</p><ol><li>0:48 Kick is sitting on the vocal</li><li>2:41 Keep this take, just mark it</li><li>1:32 Bridge drags. Try it two bars shorter</li></ol>', chip: 'slow-ferry-v3.wav, 1:32 to 1:48', next: 'Give me three ways to shorten this bridge', card: { file: 'notes.md', was: '1:32 Bridge drags', now: '1:32 Bridge drags. Try two bars shorter' } },
   code: { folder: 'seed-swap', heading: 'What are we fixing in seed-swap?', starters: ['Why is search slow?', 'Add a test for the pickup page', 'Explain src/pickups.js to me'],
-    chats: ['Reminder goes out twice', 'Add a waiting list', 'Why is search slow?', 'Tidy the pickup page'], ask: 'People get two reminders when they change their pickup time. Find out why and fix it.', did: ['Changed pickups.js', '+2 −1'],
+    chats: ['Reminder goes out twice', 'Add a waiting list', 'Why is search slow?', 'Tidy the pickup page'], ask: 'People get two reminders when they change their pickup time. Find out why and fix it.', did: ['edit', 'src/pickups.js', '+2 −1'],
     reply: '<p>Changing the time booked a new reminder and never cancelled the old one. Fixed in <code>pickups.js</code>, with a test that changes the time twice.</p>', chip: 'pickups.js, line 42', next: 'What happens here if there was no reminder yet?', card: { command: 'npm test', why: 'Run the project’s tests' } },
   writing: { folder: 'the-night-baker', heading: 'What are we working on in the-night-baker?', starters: ['Read chapter-04.md and tell me where it drags', 'Check the ages and dates in my notes', 'Give me two plainer versions of a sentence'],
-    chats: ['The missing loaf', 'Does chapter 3 drag?', 'Ages and dates', 'Back cover, 80 words'], ask: 'This sentence is doing too much. Two plainer versions, same facts.', did: ['Read chapter-04.md', ''],
+    chats: ['The missing loaf', 'Does chapter 3 drag?', 'Ages and dates', 'Back cover, 80 words'], ask: 'This sentence is doing too much. Two plainer versions, same facts.', did: ['read', 'chapter-04.md', ''],
     reply: '<ol><li>Tonight a fifth loaf was missing. Nobody had knocked, and the door was still locked.</li><li>Nobody had knocked. The door was still locked. A fifth loaf was gone.</li></ol><p>The first is closer to how the rest of the page sounds. I haven’t touched the file.</p>', chip: 'chapter-04.md, 1 sentence', next: 'Use the first one, but keep the word odd', card: { file: 'chapter-04.md', was: 'Tonight there was a fifth loaf missing, which was odd because nobody had knocked.', now: 'Tonight a fifth loaf was missing. Nobody had knocked.' } },
   people: { folder: 'team-notes', heading: 'Who are you talking to next?', starters: ['What did I say I’d do for Tobin?', 'Who haven’t I talked to this month?', 'Help me plan a first week for someone new'],
-    chats: ['Before Tobin at 2', 'Who haven’t I talked to?', 'Plan for the new starter', 'Say no to the extra work'], ask: 'I’m talking to Tobin at 2. What did I say I’d do last time?', did: ['Read tobin-achebe.md', ''],
+    chats: ['Before Tobin at 2', 'Who haven’t I talked to?', 'Plan for the new starter', 'Say no to the extra work'], ask: 'I’m talking to Tobin at 2. What did I say I’d do last time?', did: ['read', 'tobin-achebe.md', ''],
     reply: '<p>Two things, from your note on 9 December:</p><ol><li>Send him the release checklist. Still open.</li><li>Move his Friday call. Done.</li></ol><p>He also asked to run the spring release, and there’s no answer in your notes.</p>', chip: 'tobin-achebe.md', next: 'Help me say yes, with one condition', card: { file: 'meetings/tobin.md', isNew: true, now: 'Say yes to the spring release, if June covers support that week' } },
   business: { folder: 'bike-workshop', heading: 'What do you need to know about the shop?', starters: ['Which weeks did parts cost the most?', 'Write a quote for the school', 'What did we decide on Monday?'],
-    chats: ['Parts over a third?', 'Quote for the school', 'The late wheel reply', 'Winter opening hours'], ask: 'Which weeks did parts cost more than a third of what we took in?', did: ['Read november.csv', '4 rows'],
+    chats: ['Parts over a third?', 'Quote for the school', 'The late wheel reply', 'Winter opening hours'], ask: 'Which weeks did parts cost more than a third of what we took in?', did: ['read', 'november.csv', '4 rows'],
     reply: '<ol><li>10 Nov: 910 of 2,170, so 42%</li><li>24 Nov: 720 of 2,050, so 35%</li></ol><p>Those two. The file doesn’t say why. Was there a big order around the 10th?</p>', chip: 'november.csv, week of 10 Nov', next: 'Yes, wheels for the school. Leave that order out', card: { file: 'week.md', was: 'Waiting on', now: 'Waiting on: the school’s answer about wheels' } },
 }[craft];
 
@@ -46,17 +46,18 @@ $('welcome').querySelector('h2').textContent = work.heading;
 for (const s of work.starters) $('welcome').append(clone('t-starter', { button: s }));
 $('folder').innerHTML = `<option>${work.folder}</option>`; $('mode').innerHTML = '<option>Asks first</option>'; $('tool').lastElementChild.textContent = 'Claude';
 const chat = (n) => {
+  remember(n >= 0 ? String(n) : '');
   $('welcome').hidden = n >= 0; $('log').hidden = n < 0; $('title').textContent = n < 0 ? 'New chat' : work.chats[n]; $('log').replaceChildren(); $('chips').replaceChildren(); $('message').value = '';
   $('chats').querySelectorAll('.chat').forEach((c, i) => c.classList.toggle('on', i === n));
   if (n < 0) return;
   $('log').append(clone('t-mine', { div: work.ask }));
   if (n === 1) { $('log').lastElementChild.textContent = 'Go ahead and save it.'; $('log').append(permissionCard({ folderName: work.folder, ...work.card }, () => {})); return; }
-  $('log').append(clone('t-step', { '.what': work.did[0], '.more': work.did[1], '.exact': '' }));
+  const [kind, commandOrPath, more] = work.did, step = stepLine({ type: 'tool', kind, commandOrPath, status: 'done' }); step.querySelector('.more').textContent = more; $('log').append(step);
   $('log').append(part('t-reply')); $('log').lastElementChild.innerHTML = work.reply;
   $('chips').append(clone('t-chip', { 'span span': work.chip })); $('message').value = work.next;
 };
 work.chats.forEach((c, n) => { const li = clone('t-chat', { span: c }); const b = li.querySelector('button'); if (n === 1) { b.classList.add('needs'); b.querySelector('.state').hidden = false; } b.onclick = () => chat(n); $('chats').append(li); });
-$('new-chat').onclick = () => chat(-1); chat(0);
+$('new-chat').onclick = () => chat(-1); chat(+(lastChat(['0', '1', '2', '3']) ?? 0));
 
 /* The panel */
 const name = { video: 'Clips', music: 'Tracks', code: 'Changes', writing: 'Draft', people: 'People', business: 'Numbers' }[craft];
@@ -77,7 +78,7 @@ if (craft === 'music') {
 if (craft === 'code') {
   [['src/pickups.js', 2, 1], ['src/reminders.js', 6, 0], ['test/pickups.test.js', 5, 0]].forEach(([a, p, m], n) => { const li = clone('t-file', { '.name': a }); li.querySelector('.end').innerHTML = `<span style="color:var(--green)">+${p}</span>&ensp;<span class="red">−${m}</span>`; if (!n) li.querySelector('.row').classList.add('on'); f('.files').append(li); });
   const diff = (title, lines) => { const d = clone('t-diff', { h3: title }); for (const [n, s, t, on] of lines) { const l = part('t-line'), b = l.firstElementChild; [n, s, t].forEach((v, i) => (b.children[i].textContent = v)); b.className = on ? 'on' : { '+': 'plus', '−': 'minus' }[s] ?? ''; d.querySelector('.diff').append(l); } f('.scroll').append(d); };
-  diff('src/pickups.js', [[39, '', 'export async function movePickup(id, when) {'], [40, '', '  const pickup = await find(id);'], [41, '', '  const moved = { ...pickup, when };'], [42, '−', '  remind(moved);'], [42, '+', '  await cancelReminder(pickup.id);', 1], [43, '+', '  await remind(moved);'], [44, '', '  return save(moved);'], [45, '', '}']]);
+  diff('src/pickups.js', [[39, '', 'export async function movePickup(id, when) {'], [40, '', '  const pickup = await find(id);'], [41, '', '  const moved = { ...pickup, when };'], [42, '−', '  remind(moved);'], [42, '+', '  await cancelReminder(pickup.id);', 1], [43, '+', '  await remind(moved);'], [44, '', '  return save({ ...moved, changedAt: Date.now(), changedBy: pickup.member });'], [45, '', '}']]);
   diff('test/pickups.test.js', [[12, '+', "test('moving twice sends one', async () => {"], [13, '+', "  await movePickup(7, 'Sat 10:00');"], [14, '+', "  await movePickup(7, 'Sun 14:00');"], [15, '+', '  assert.equal(outbox.length, 1);'], [16, '+', '});']]);
 }
 if (craft === 'writing') {

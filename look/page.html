@@ -84,6 +84,7 @@
 <template id="t-quoted"><div class="quoted"></div></template>
 <template id="t-mine"><div class="mine"></div></template>
 <template id="t-reply"><div class="reply"></div></template>
+<!-- Fill this one with stepLine() from parts.js. It picks the words and the icon. -->
 <template id="t-step"><details class="step"><summary><svg class="i"><use href="#i-check"/></svg><span class="what"></span><span class="quiet more"></span></summary><pre class="exact"></pre></details></template>
 <template id="t-chip"><span class="chip"><svg class="i"><use href="#i-file"/></svg><span></span><button type="button" aria-label="Remove"><svg class="i"><use href="#i-x"/></svg></button></span></template>
 <!-- Fill this one with permissionCard() from parts.js. -->
@@ -129,7 +130,7 @@
 
 <template id="p-changes">
   <ul class="rows whole files"></ul>
-  <div class="scroll" style="overflow-y:auto;display:flex;flex-direction:column;gap:12px"></div>
+  <div class="scroll"></div>
   <p class="quiet" style="font-size:14px">Click a line to ask about it</p>
 </template>
 <template id="t-diff"><h3></h3><div class="diff"></div></template>

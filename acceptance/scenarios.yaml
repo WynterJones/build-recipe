@@ -55,8 +55,9 @@ phases:
       given: The app is installed in Applications (or the app menu on Linux) and its service was started by the computer, not by the chat that built it
       then:
         - Open it from there. Their name and icon show in the Dock and the menu bar, and the page is signed in without anyone doing anything
-        - Ask for a reply that takes a minute or more, like the numbers 1 to 2500 as words. A short one can finish before the window has closed. Close the window with its own button while it's growing, wait 10 seconds and open the app again. The same reply is further along, and it ends with nothing missing or repeated
+        - Ask for a reply that takes a minute or more, like the numbers 1 to 2500 as words. A short one can finish before the window has closed. Close the window with its own button while it's growing, wait 10 seconds and open the app again. It opens on that same chat, not on New chat. The same reply is further along, and it ends with nothing missing or repeated
         - Do it again with Cmd+Q
+        - Open an older chat, close the window and open the app again. It opens on the older one
         - Stop the service, then open the app. It starts the service itself and shows the chats
         - Drag the window by its top strip. From the page, try any other native command. It's refused
         - If you can't click a window, end its program during the long reply and open the app again instead. Put the red button, Cmd+Q and dragging under untested in the lock, and ask the person to try those three
@@ -71,7 +72,7 @@ phases:
         - If this computer can't take them, the person sends one and you open it. Until then this check stays open
         - Change the computer from light to dark with the app open. It follows without a reload
         - Make the window 900 wide. The chat is still at least 480, and nothing in the message box has wrapped or been cut off
-        - Swap the accent for a very different color. Nothing becomes hard to read, and no old color is left behind
+        - Swap the accent for a very different color. Nothing becomes hard to read, and no old color is left behind. Try a strong red in the dark. The main button is that red, not pink, and the backgrounds still look grey
 
     - id: AC-P0-08
       title: It talks like a person
@@ -83,6 +84,7 @@ phases:
         - Ask for a command that deletes a scratch file. The card says it can delete files without the command being opened, and doesn't offer to allow it for the whole chat. Say no. The file is still there
         - Ask it to read a file from another folder. The card says read, not command, and says the file is outside this folder. Allow that folder and ask for a second file from it. It doesn't ask again. A file one folder deeper does
         - Look at the steps after a yes, a no and a command that failed. Each one says which it was
+        - Ask for two edits to one file with permission set to ask first. Before the first yes, nothing says Changing. After both, there's one line and it names one file. Then have it use a skill. The line names the skill
         - Read every word on screen. No tool names, full paths, raw Markdown or session ids
 
   P1:

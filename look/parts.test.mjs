@@ -1,7 +1,7 @@
 // node --test look/parts.test.mjs
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { cardWords, nameFrom, warnings } from './parts.js';
+import { cardWords, nameFrom, sameStep, stepWords, warnings } from './parts.js';
 
 test('a chat name reads like a person wrote it and never stops mid-sentence', () => {
   for (const [typed, name] of [
@@ -45,4 +45,40 @@ test('reading, changing and other requests get true words, not a command warning
   assert.deepEqual([change.risks.length, change.session], [1, '']);
   assert.equal(cardWords({ ...near, does: 'open a web page', exact: 'https://example.com' }).title, 'Let Claude open a web page?');
   assert.equal(cardWords({ ...near, command: 'rm a' }).session, '');
+});
+
+const step = (kind, commandOrPath, more = {}) => ({ type: 'tool', id: Math.random().toString(36), kind, commandOrPath, status: 'done', ...more });
+const says = (steps, options) => { const { what, more } = stepWords(steps, options); return more ? `${what}, ${more}` : what; };
+const yes = { decision: 'allow_once', status: 'done' }, no = { decision: 'deny', status: 'done' }, card = { status: 'pending' };
+test('one file changed twice is one file', () => {
+  const a = step('edit', '/work/darts/league.py'), b = step('edit', '/work/darts/league.py');
+  assert.ok(sameStep(a, b));
+  assert.equal(says([a, b]), 'Changed league.py');
+  assert.equal(says([a, b, step('edit', '/work/darts/test_league.py')]), 'Changed 2 files');
+  assert.equal(says([step('edit', '/a/index.js'), step('edit', '/b/index.js')]), 'Changed 2 files');
+  assert.equal(says([step('bash', 'ls'), step('bash', 'ls')]), 'Ran 2 commands');
+  assert.equal(says([step('search', 'a'), step('search', 'b')]), 'Looked through the files');
+});
+test('a skill, a connected app and a tool nobody knows each get their own words', () => {
+  assert.equal(says(step('mcp', 'superpowers:brainstorming', { toolName: 'Skill' })), 'Used the brainstorming skill');
+  assert.equal(says(step('mcp', undefined, { toolName: 'Skill' })), 'Used a skill');
+  assert.equal(says(step('mcp', '', { toolName: 'mcp__google_drive__search' })), 'Used Google drive');
+  assert.equal(says(step('mcp', '', { toolName: 'SomethingNew' })), 'Did a step');
+  assert.equal(says(step('search', 'x', { toolName: 'WebSearch' })), 'Looked online');
+});
+test('a step that waits for a yes never reads as if it is happening', () => {
+  const asked = step('edit', '/work/league.py', { status: 'running', ask: card }), behind = step('edit', '/work/league.py', { status: 'running' });
+  for (const s of [asked, behind]) { const w = stepWords(s, { waiting: true }); assert.equal(w.what, 'Wants to change league.py'); assert.notEqual(w.icon, 'spin'); }
+  assert.ok(sameStep(asked, behind, { waiting: true }));
+  assert.equal(says(behind), 'Changing league.py');
+  assert.equal(says(step('bash', 'npm test', { status: 'running', ask: yes }), { waiting: true }), 'Running a command');
+});
+test('a yes, a no, a failure and no answer each say which it was', () => {
+  assert.equal(says(step('bash', 'npm test', { ask: yes })), 'Ran a command, you allowed it');
+  assert.equal(says(step('write', '/work/spare.txt', { status: 'error', ask: no })), 'Didn’t write spare.txt, you said no');
+  assert.equal(says(step('bash', 'npm test', { status: 'error', ask: yes })), 'Tried to run a command, it didn’t work');
+  assert.equal(says(step('read', '/work/a.md', { status: 'error', ask: { status: 'expired' } })), 'Didn’t read a.md, you hadn’t answered');
+  assert.ok(!sameStep(step('bash', 'a', { ask: yes }), step('bash', 'b')));
+  assert.equal(says({ type: 'thinking', durationMs: 900 }), 'Thought for 1 second');
+  assert.equal(says({ type: 'thinking' }), 'Thought about it');
 });

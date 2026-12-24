@@ -44,7 +44,7 @@ Why not bundle the page inside the window? Then there would be two copies to kee
 
 - **The service belongs to the computer, not to the window.** On a Mac it's a launchd agent with its own label, in `~/Library/LaunchAgents`. On Linux it's a `systemd --user` unit. It starts at sign-in and comes back if it crashes. Look at the labels already there first, and never reuse or touch one.
 - **Keep the service's program outside the app,** in `<stateDir>/bin`. Replacing the app then can't pull the program out from under a running chat.
-- **The red button and `Cmd+Q` only close the window.** Opening it again from the Dock shows the same chat, still going or finished.
+- **The red button and `Cmd+Q` only close the window.** Opening it again from the Dock goes straight back to the chat they were in, still going or finished. Landing on New chat makes a running reply look lost. Use `remember()` and `lastChat()` from `look/parts.js`.
 - **Opening the app when the service is off** starts it, waits a few seconds, and says so in plain words with a **Try again** button if it doesn't answer. Never an empty window.
 - Opening the app twice brings the first window forward.
 - The window comes back at the size and place they left it.
@@ -64,7 +64,7 @@ Why not bundle the page inside the window? Then there would be two copies to kee
 - **Draw a simple icon.** A rounded square in their accent with one plain shape that fits their work, such as a page, a waveform or a play triangle. Keep it readable at 32 pixels and leave a margin so it matches its neighbours in the Dock. Draw it as an SVG and let `tauri icon` make the sizes. Never use another company's mark.
 - **Install it** to `/Applications`, or `~/Applications` if they don't have admin rights. On Linux, make a `.deb` or an AppImage with a menu entry. Then open it from there, not from the build folder.
 - An app built on their own computer opens without a warning. It isn't signed with Apple, so a copy they send to somebody else won't.
-- **Give them three plain commands** in the README: update, stop, and uninstall. Uninstall asks once, closes the window, then removes the app, the service and the window's leftovers in `~/Library`. It asks before it deletes their chats, and it never touches their work.
+- **Give them three plain commands** in the README: update, stop, and uninstall. Uninstall asks once, closes the window, then removes the app, the service and the window's leftovers in `~/Library`. If the window uses Tauri's single-instance plugin, it also leaves a small `.sock` file in `/tmp` named after the app's identifier. Remove that one too. It asks before it deletes their chats, and it never touches their work.
 - **Close the window by its program's full path,** with an ordinary `pkill -f "^/Applications/<App>.app/Contents/MacOS/"`, and wait until it's gone before you delete anything. Asking it to quit through `osascript` can stop on a permission question and leave it running, and an open window can write its leftovers back. Test the script with the window open, then install again.
 
 ---

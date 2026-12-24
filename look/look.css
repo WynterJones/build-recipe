@@ -6,16 +6,22 @@
   --pick: #2f4b8f; /* THEIR COLOR. The only line most apps change. */
 
   color-scheme: light dark;
-  --canvas: light-dark(#fff, oklch(from var(--pick) 0.19 min(c, 0.012) h));
-  --side: light-dark(oklch(from var(--pick) 0.968 min(c, 0.007) h), oklch(from var(--pick) 0.225 min(c, 0.014) h));
-  --line: light-dark(oklch(from var(--pick) 0.89 min(c, 0.012) h), oklch(from var(--pick) 0.335 min(c, 0.02) h));
-  --text: light-dark(oklch(from var(--pick) 0.25 min(c, 0.02) h), oklch(from var(--pick) 0.95 min(c, 0.012) h));
-  --quiet: light-dark(oklch(from var(--pick) 0.48 min(c, 0.022) h), oklch(from var(--pick) 0.77 min(c, 0.02) h));
-  --picked: light-dark(oklch(from var(--pick) 0.925 min(c, 0.028) h), oklch(from var(--pick) 0.32 min(c, 0.04) h));
-  --bubble: light-dark(oklch(from var(--pick) 0.955 min(c, 0.016) h), oklch(from var(--pick) 0.29 min(c, 0.028) h));
-  --accent: light-dark(oklch(from var(--pick) 0.45 min(c, 0.15) h), oklch(from var(--pick) 0.79 min(c, 0.14) h));
-  --on-accent: light-dark(#fff, oklch(from var(--pick) 0.2 min(c, 0.04) h));
-  --soft: light-dark(oklch(from var(--pick) 0.76 min(c, 0.05) h), oklch(from var(--pick) 0.52 min(c, 0.05) h));
+  /* Backgrounds are greys with a hint of it, so the color itself does the talking. */
+  --canvas: light-dark(#fff, oklch(from var(--pick) 0.185 min(c, 0.003) h));
+  --side: light-dark(oklch(from var(--pick) 0.972 min(c, 0.003) h), oklch(from var(--pick) 0.22 min(c, 0.0035) h));
+  --line: light-dark(oklch(from var(--pick) 0.89 min(c, 0.006) h), oklch(from var(--pick) 0.335 min(c, 0.008) h));
+  --text: light-dark(oklch(from var(--pick) 0.25 min(c, 0.01) h), oklch(from var(--pick) 0.95 min(c, 0.004) h));
+  --quiet: light-dark(oklch(from var(--pick) 0.48 min(c, 0.012) h), oklch(from var(--pick) 0.77 min(c, 0.008) h));
+  --picked: light-dark(oklch(from var(--pick) 0.935 min(c, 0.016) h), oklch(from var(--pick) 0.3 min(c, 0.012) h));
+  --bubble: light-dark(oklch(from var(--pick) 0.957 min(c, 0.008) h), oklch(from var(--pick) 0.275 min(c, 0.008) h));
+  --soft: light-dark(oklch(from var(--pick) 0.76 min(c, 0.02) h), oklch(from var(--pick) 0.52 min(c, 0.02) h));
+
+  /* --solid is their color as they picked it, for buttons and anything filled in. It only moves when it's too dark
+     to see, or right in the middle where neither white nor black reads on it. --on-solid is whichever one does. */
+  --solid: light-dark(oklch(from var(--pick) clamp(0.3, 0.58 + clamp(-1, (l - 0.58) * 1000, 1) * max(l - 0.58, 0.58 - l, 0.05), 0.85) c h), oklch(from var(--pick) clamp(0.52, 0.58 + clamp(-1, (l - 0.58) * 1000, 1) * max(l - 0.58, 0.58 - l, 0.05), 0.85) c h));
+  --on-solid: oklch(from var(--pick) clamp(0.16, (0.58 - l) * 1000, 1) min(c, 0.02) h);
+  /* --accent is the same color, light or dark enough to read. For words, links and thin lines. */
+  --accent: light-dark(oklch(from var(--pick) min(l, 0.48) min(c, 0.18) h), oklch(from var(--pick) clamp(0.7, l, 0.85) min(c, 0.2) h));
   --amber: light-dark(oklch(0.5 0.11 70), oklch(0.82 0.13 75));
   --red: light-dark(oklch(0.5 0.18 27), oklch(0.77 0.13 25));
   --green: light-dark(oklch(0.46 0.12 150), oklch(0.8 0.13 150));
@@ -46,9 +52,10 @@ b, strong { font-weight: 600; }
 .red { color: var(--red); }
 .num { font-variant-numeric: tabular-nums; }
 
-/* A Mac with a mouse draws thick scrollbars all the time, so draw our own. */
+/* A Mac with a mouse draws thick scrollbars all the time, so draw our own. They take 10 pixels wherever something
+   scrolls, and the handle always shows there, or it looks like a gap. */
 ::-webkit-scrollbar { width: 10px; height: 10px; }
-::-webkit-scrollbar-thumb { background: transparent; border: 2px solid transparent; border-radius: 9px; background-clip: padding-box; }
+::-webkit-scrollbar-thumb { background: var(--line); border: 2px solid transparent; border-radius: 9px; background-clip: padding-box; }
 :hover::-webkit-scrollbar-thumb { background-color: var(--soft); }
 ::-webkit-scrollbar-corner { background: transparent; }
 
@@ -78,7 +85,7 @@ main > header h1 { flex: 1; min-width: 0; font-size: 15px; font-weight: 600; ove
 .btn:hover { background: var(--picked); }
 .btn:active { transform: translateY(1px); }
 .btn:disabled { opacity: 0.5; cursor: default; }
-.btn.main { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.btn.main { background: var(--solid); border-color: var(--solid); color: var(--on-solid); }
 .btn.main:hover { filter: brightness(1.07); }
 .btn.new { background: var(--canvas); flex: none; }
 .btn.plain { border-color: transparent; font-weight: 400; color: var(--accent); padding-inline: 8px; }
@@ -135,7 +142,7 @@ main > header h1 { flex: 1; min-width: 0; font-size: 15px; font-weight: 600; ove
 .chips:empty { display: none; }
 .chip { display: inline-flex; align-items: center; gap: 8px; padding: 4px 6px 4px 10px; border-radius: 7px; background: var(--picked); font-size: 13px; font-weight: 600; }
 .chip button { display: grid; color: var(--quiet); }
-.send { width: 32px; height: 32px; border-radius: 9px; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; flex: none; }
+.send { width: 32px; height: 32px; border-radius: 9px; background: var(--solid); color: var(--on-solid); display: grid; place-items: center; flex: none; }
 .send:disabled { opacity: 0.5; }
 
 /* ---------- The craft panel ---------- */
@@ -152,6 +159,9 @@ main > header h1 { flex: 1; min-width: 0; font-size: 15px; font-weight: 600; ove
 .act > span { min-width: 0; overflow-wrap: anywhere; }
 .empty { margin: auto; max-width: 34ch; text-align: center; color: var(--quiet); }
 
+/* Several boxes, one under the other. Its scrollbar sits in the panel's margin, so the boxes line up with the rest. */
+.scroll { min-height: 0; margin-right: -10px; overflow-y: scroll; display: flex; flex-direction: column; gap: 12px; }
+
 /* A list of files. It scrolls by itself, so it never pushes the player away. */
 .rows { list-style: none; padding: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--canvas); overflow-y: auto; min-height: 96px; }
 .rows.whole { min-height: 0; flex: none; }
@@ -165,28 +175,29 @@ main > header h1 { flex: 1; min-width: 0; font-size: 15px; font-weight: 600; ove
 .row .end b { color: var(--text); }
 .row .end small { display: block; font-size: 13px; }
 .row .still { width: 56px; height: 32px; border-radius: 5px; object-fit: cover; background: var(--picked); display: grid; place-items: center; color: var(--quiet); flex: none; }
-.row .who { width: 36px; height: 36px; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; font-size: 13px; font-weight: 600; flex: none; }
+.row .who { width: 36px; height: 36px; border-radius: 50%; background: var(--solid); color: var(--on-solid); display: grid; place-items: center; font-size: 13px; font-weight: 600; flex: none; }
 
 /* clips */
 .screen { flex: none; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--canvas); }
 .screen :is(video, img) { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: contain; background: #000; }
 .bar { display: flex; align-items: center; gap: 12px; padding: 9px 12px; font-size: 14px; font-variant-numeric: tabular-nums; }
-.play { width: 36px; height: 36px; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; flex: none; }
-input[type='range'] { --at: 0%; appearance: none; -webkit-appearance: none; flex: 1; min-width: 60px; height: 18px; margin: 0; background: linear-gradient(to right, var(--accent) var(--at), var(--line) var(--at)) center / 100% 4px no-repeat; }
+.play { width: 36px; height: 36px; border-radius: 50%; background: var(--solid); color: var(--on-solid); display: grid; place-items: center; flex: none; }
+input[type='range'] { --at: 0%; appearance: none; -webkit-appearance: none; flex: 1; min-width: 60px; height: 18px; margin: 0; background: linear-gradient(to right, var(--solid) var(--at), var(--line) var(--at)) center / 100% 4px no-repeat; }
 input[type='range']::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; border: 0; background: var(--text); }
 
 /* tracks */
 .wave { position: relative; flex: none; height: 130px; border: 1px solid var(--line); border-radius: 12px; background: var(--canvas); overflow: hidden; cursor: crosshair; }
 .wave svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .wave rect { fill: var(--soft); }
-.wave rect.past { fill: var(--accent); }
+.wave rect.past { fill: var(--solid); }
 .wave .loop { position: absolute; inset-block: 0; border-inline: 2px solid var(--accent); background: color-mix(in oklab, var(--accent) 28%, transparent); }
 .wave .pin { position: absolute; top: 8px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: var(--text); }
 .row time { font-weight: 600; font-variant-numeric: tabular-nums; min-width: 40px; }
 
 /* changes */
-.diff { flex: none; font: 13px/1.75 ui-monospace, Menlo, monospace; border: 1px solid var(--line); border-radius: 12px; background: var(--canvas); padding: 6px 0; overflow-x: auto; }
-.diff button { display: grid; grid-template-columns: 44px 22px max-content; min-width: 100%; white-space: pre; }
+.diff { flex: none; font: 13px/1.75 ui-monospace, Menlo, monospace; border: 1px solid var(--line); border-radius: 12px; background: var(--canvas); padding: 6px 0; overflow: hidden; }
+/* Long lines wrap. Nothing is cut off, and the green and red reach both edges. */
+.diff button { display: grid; grid-template-columns: 44px 22px minmax(0, 1fr); width: 100%; white-space: pre-wrap; overflow-wrap: anywhere; }
 .diff button > :first-child { color: var(--quiet); text-align: right; padding-right: 10px; }
 .diff .plus { background: var(--added); }
 .diff .minus { background: var(--removed); }
@@ -204,8 +215,8 @@ mark { background: var(--mark); color: inherit; }
 .note label { display: flex; align-items: flex-start; gap: 10px; }
 .note :checked + span { color: var(--quiet); text-decoration: line-through; }
 input[type='checkbox'] { appearance: none; -webkit-appearance: none; width: 18px; height: 18px; margin: 2px 0 0; border: 1.5px solid var(--quiet); border-radius: 5px; flex: none; }
-input[type='checkbox']:checked { border-color: var(--accent); background: var(--accent); }
-input[type='checkbox']:checked::before { content: ''; display: block; width: 5px; height: 9px; margin: 1px 0 0 5px; border: solid var(--on-accent); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+input[type='checkbox']:checked { border-color: var(--solid); background: var(--solid); }
+input[type='checkbox']:checked::before { content: ''; display: block; width: 5px; height: 9px; margin: 1px 0 0 5px; border: solid var(--on-solid); border-width: 0 2px 2px 0; transform: rotate(45deg); }
 
 /* numbers */
 .sheet-table { border: 1px solid var(--line); border-radius: 12px; background: var(--canvas); overflow: auto; }
@@ -219,7 +230,7 @@ input[type='checkbox']:checked::before { content: ''; display: block; width: 5px
 .bars { flex: none; height: 180px; border: 1px solid var(--line); border-radius: 12px; background: var(--canvas); padding: 12px 16px; display: flex; align-items: stretch; justify-content: space-around; gap: 12px; font-size: 13px; font-variant-numeric: tabular-nums; }
 .bars > div { flex: 1; max-width: 72px; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; justify-items: center; gap: 6px; }
 .bars i { align-self: end; width: 100%; height: calc(var(--v) * 100%); border-radius: 5px 5px 0 0; background: var(--soft); }
-.bars .on i { background: var(--accent); }
+.bars .on i { background: var(--solid); }
 
 /* ---------- Small windows. The chat keeps its 480. ---------- */
 

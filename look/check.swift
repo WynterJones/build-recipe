@@ -5,11 +5,13 @@
 //   swiftc look/check.swift -o .recipe/look/check          # about a minute, once
 //   .recipe/look/check "http://127.0.0.1:PORT/#code=ONE-TIME-CODE" .recipe/look
 //
-// Needs one chat with a reply and one that's waiting for permission. Exits 1 when something's wrong.
+// Needs one chat with a reply and one that's waiting for permission. It also opens the app again, to see that they
+// land in the chat they were in. If your page needs a new code each time, make two and add --again "<second address>".
+// Exits 1 when something's wrong.
 import WebKit
 
 let args = CommandLine.arguments
-guard args.count > 2 else { print("usage: check <address or page.html> <folder> [--run file.js] [--craft name]"); exit(2) }
+guard args.count > 2 else { print("usage: check <address or page.html> <folder> [--again address] [--run file.js] [--craft name]"); exit(2) }
 func option(_ n: String) -> String? { args.firstIndex(of: n).flatMap { $0 + 1 < args.count ? args[$0 + 1] : nil } }
 let out = URL(fileURLWithPath: args[2]); try? FileManager.default.createDirectory(at: out, withIntermediateDirectories: true)
 
@@ -27,11 +29,10 @@ setup.websiteDataStore = .nonPersistent()
 setup.preferences.setValue(true, forKey: "allowFileAccessFromFileURLs")
 let early = "window.lookErrors=[];addEventListener('error',e=>lookErrors.push(e.message||('Did not load: '+(e.target.currentSrc||e.target.src||e.target.href||'?').split('?')[0].slice(-60))),true);addEventListener('unhandledrejection',e=>lookErrors.push(String(e.reason)));window.lookCraft=\(option("--craft").map { "'\($0)'" } ?? "undefined");"
 setup.userContentController.addUserScript(WKUserScript(source: early, injectionTime: .atDocumentStart, forMainFrameOnly: true))
-let page = WKWebView(frame: NSRect(x: 0, y: 0, width: 1280, height: 820), configuration: setup), loaded = Loaded()
-page.navigationDelegate = loaded
 // A clip or a track only loads in a view that's in a window, so this one sits far off the screen.
 let window = NSWindow(contentRect: NSRect(x: -9000, y: -9000, width: 1280, height: 820), styleMask: [.borderless], backing: .buffered, defer: false)
-window.contentView = page; window.orderFrontRegardless()
+window.orderFrontRegardless()
+var page = WKWebView(), loaded = Loaded()
 
 func js(_ code: String) -> Any? {
   var answer: Any?, back = false
@@ -44,14 +45,20 @@ func until(_ code: String, _ s: Double) -> Bool { let end = Date().addingTimeInt
 var problems: [String] = [], pictures: [String] = []
 func wrong(_ s: String) { if !problems.contains(s) { problems.append(s) } }
 
-let address = args[1].contains("://") ? URL(string: args[1])! : URL(fileURLWithPath: args[1])
-if address.isFileURL { page.loadFileURL(address, allowingReadAccessTo: address.deletingLastPathComponent()) } else { page.load(URLRequest(url: address)) }
-for _ in 0..<150 where !loaded.done && loaded.failed == nil { wait(0.1) }
-if !loaded.done { print("The page didn't open: \(loaded.failed ?? "no answer in 15 seconds")"); exit(1) }
-if let run = option("--run") {
-  let name = URL(fileURLWithPath: run).lastPathComponent
-  _ = js("{const s=document.createElement('script');s.type='module';s.src='\(name)';document.head.append(s)};0")
+/// Opens the app in a view of its own, the way starting it again does. It keeps what the page saved on this computer.
+func open(_ address: URL) {
+  page = WKWebView(frame: NSRect(x: 0, y: 0, width: 1280, height: 820), configuration: setup); loaded = Loaded()
+  page.navigationDelegate = loaded; window.contentView = page
+  if address.isFileURL { page.loadFileURL(address, allowingReadAccessTo: address.deletingLastPathComponent()) } else { page.load(URLRequest(url: address)) }
+  for _ in 0..<150 where !loaded.done && loaded.failed == nil { wait(0.1) }
+  if !loaded.done { print("The page didn't open: \(loaded.failed ?? "no answer in 15 seconds")"); exit(1) }
+  if let run = option("--run") {
+    let name = URL(fileURLWithPath: run).lastPathComponent
+    _ = js("{const s=document.createElement('script');s.type='module';s.src='\(name)';document.head.append(s)};0")
+  }
 }
+let address = args[1].contains("://") ? URL(string: args[1])! : URL(fileURLWithPath: args[1])
+open(address)
 guard until("document.querySelector('.app') && document.querySelector('.chats .chat')", 10) else {
   print("The page opened, but there's no chat list in it.\nIt needs the class names from look/page.html, a fresh one-time code, and at least one chat.\nOn screen: \(js("document.body.innerText.slice(0,200)") ?? "")"); exit(1)
 }
@@ -80,6 +87,7 @@ let measure = #"""
     if (/(^|\s)1 (seconds|minutes|files|commands|lines)\b/.test(t)) bad.push(`Should be one, not many: ${short(t)}`);
   }
   if (document.documentElement.scrollWidth > innerWidth + 1) bad.push('The window scrolls sideways');
+  for (const r of all('.panel :is(.plus, .minus), .panel .row.on')) { const box = r.closest('.diff, .rows'); if (!box) continue; const edge = parseFloat(getComputedStyle(box).borderRightWidth), gap = Math.max(box.getBoundingClientRect().right - edge - r.getBoundingClientRect().right, box.offsetWidth - box.clientWidth - 2 * edge); if (gap > 2 && !(box.matches('.rows') && box.scrollHeight > box.clientHeight + 1)) { bad.push(`A colored row stops ${Math.round(gap)} pixels short of its box: ${short(r.textContent)}`); break; } }
   const names = all('.chat').map(c => c.firstElementChild.textContent.trim());
   for (const n of new Set(names)) { if (names.filter(m => m === n).length > 1) bad.push(`Two chats called ${short(n)}`); if (/^(new chat|untitled)/i.test(n)) bad.push('A chat called “New chat” in the list'); if (/\s(a|an|the|and|or|of|i|did)$/i.test(n)) bad.push(`A chat name cut off mid-sentence: ${short(n)}`); }
   for (const c of all('.chat')) { const n = c.firstElementChild; if (n.scrollHeight > n.clientHeight + 2 || n.scrollWidth > n.clientWidth + 1) bad.push(`A chat name doesn't fit in the list: ${short(n.textContent)}`); }
@@ -127,6 +135,7 @@ for (name, click, ready, what) in scenes {
   _ = js("(\(click))?.click();0")
   guard until(ready, 5) else { wrong("Couldn't find \(what)"); continue }
   if name == "3-permission" {
+    if js("[...document.querySelectorAll('.log .step')].some(s=>s.querySelector('.spin'))") as? Bool == true { wrong("A step reads as if it's happening while the card still needs an answer") }
     if js("[...document.querySelectorAll('.card details')].some(d=>d.open)") as? Bool == true { wrong("The exact command should start folded away") }
     if js("[...document.querySelectorAll('.card')].every(c=>c.querySelector('.change:not([hidden]), details:not([hidden]) .exact')?.textContent.trim())") as? Bool != true { wrong("The card doesn't hold the exact command or change") }
   }
@@ -136,6 +145,13 @@ for (name, click, ready, what) in scenes {
 _ = js("(\(scenes[1].1))?.click();0"); wait(0.5)
 picture("4-small-window", 960, 700, dark: true)
 for e in js("lookErrors") as? [String] ?? [] { wrong("Error in the page: \(e)") }
+
+// Open it again, the way the Dock does. They should land in the chat they were in.
+let inChat = "document.querySelector('.chats .chat.on')?.firstElementChild.textContent.trim() ?? 'New chat'", was = js(inChat) as? String ?? ""
+var again = URLComponents(url: address, resolvingAgainstBaseURL: false)!; again.fragment = nil
+open(option("--again").flatMap { URL(string: $0) } ?? again.url!)
+if !until("document.querySelector('.chats .chat')", 10) { wrong("Couldn't see which chat opens the second time, because the page wants a new code. Make a second one and add --again \"<address with it>\"") }
+else if !until("(\(inChat)) !== 'New chat'", 3) || js(inChat) as? String != was { wrong("Opening the app again lands on “\(js(inChat) as? String ?? "")”, not the chat they were in, “\(was)”") }
 
 let result = problems.isEmpty ? "PASS" : "FIX THESE"
 var report = "\(result)  \(ISO8601DateFormatter().string(from: Date()))\n" + problems.map { "- \($0)\n" }.joined()

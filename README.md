@@ -63,11 +63,13 @@ Everything here is optional except the look, the desktop app or its browser fall
 
 **What's been tried:** Claude Code built version 1.6 three times on a Mac from this recipe alone, with nobody helping during the builds.
 
-- **Video, as an installed desktop app.** This is the newest build and the first one to start from the [`look/`](./look/) files. The questions and the build took about 16 minutes, and about $2 of usage at API prices. The first version came out looking like its [sample picture](./look/pictures/video.png). The window was closed partway through a long reply, once with the red button and once with `Cmd+Q`. Both times the reply carried on with nothing missing. Play, pointing at a moment, saying no to a delete, light and dark, and uninstalling were all tried in the real window with real clicks and typing.
+- **Video, as an installed desktop app.** This was the first build to start from the [`look/`](./look/) files. The questions and the build took about 16 minutes, and about $2 of usage at API prices. The first version came out looking like its [sample picture](./look/pictures/video.png). The window was closed partway through a long reply, once with the red button and once with `Cmd+Q`. Both times the reply carried on with nothing missing. Play, pointing at a moment, saying no to a delete, light and dark, and uninstalling were all tried in the real window with real clicks and typing.
 - **Writing, as an installed desktop app.** About 15 minutes and $2, before the look was shipped as files. It passed the same kind of checks.
 - **Music, as a page in the browser.** Phase 0 and the Tracks panel, before this version's look was added.
 
-That Mac already had Rust, Go and Node on it, so expect a longer first build if yours doesn't. The recipe was fixed wherever a build got something wrong, and the last few fixes haven't been through a fresh build. Not tried yet: Linux, the code, people and business panels in a real build, Codex or Antigravity doing the building, and the always-on helper. Have your AI run the checks in `acceptance/scenarios.yaml` and tell you what passed on your computer.
+A code app has also been built by following a setup guide that uses this recipe. It worked, and it turned up four faults. They're fixed here, but no fresh build has tested those fixes yet.
+
+That Mac already had Rust, Go and Node on it, so expect a longer first build if yours doesn't. The recipe was fixed wherever a build got something wrong, and the last few fixes haven't been through a fresh build. Not tried yet: Linux, the people and business panels in a real build, Codex or Antigravity doing the building, and the always-on helper. Have your AI run the checks in `acceptance/scenarios.yaml` and tell you what passed on your computer.
 
 <img src="./assets/example-video.png" alt="The first version of the video app from that build. Chats on the left, a finished shot order in the middle, and a player with a list of clips at the right" width="100%" />
 

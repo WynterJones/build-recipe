@@ -32,7 +32,7 @@ swiftc .recipe/look/check.swift -o .recipe/look/check      # up to a minute, onc
 .recipe/look/check "http://127.0.0.1:<port>/#code=<one-time code>" .recipe/look
 ```
 
-First send one real message, and leave a second chat waiting on a permission card. The check opens a new chat, the reply and the card, in light and dark, then a small window. It measures what a script can measure, saves seven pictures and `report.txt`, and lists what's wrong.
+First send one real message, and leave a second chat waiting on a permission card. The check opens a new chat, the reply and the card, in light and dark. Then it tries a small window, and opens the app a second time to see which chat it lands on. It measures what a script can measure, saves seven pictures and `report.txt`, and lists what's wrong.
 
 1. Fix what it lists and run it again until the first line says `PASS`.
 2. **Open the pictures.** Put them beside `look/pictures/<craft>.png`. Fix the three things that look worst, then take them again.
@@ -48,7 +48,7 @@ It isn't ready if you can see a bare list where the picture has a player or a pa
 
 For anything you add or change.
 
-- **One color.** They pick one accent, or you use the `accent` in `profiles/crafts/<craft>.yaml`. `look.css` works out every other color from it, in light and dark, at 5 to 1 or better for text. The accent is for the main button in an area, the open tab, a playhead, a ticked box, links and the cursor. Waiting is amber and trouble is red, always with a word beside it.
+- **One color.** They pick one accent, or you use the `accent` in `profiles/crafts/<craft>.yaml`. `look.css` works out every other color from it, in light and dark, and words stay at 4.5 to 1 or better. Buttons and filled shapes use `--solid`, which is their color as they picked it, with white or near-black on top. Words, links and thin lines use `--accent`, a version that's easy to read. Backgrounds are almost grey. If somebody asks for dartboard red, the button is dartboard red in the dark too, never pink. The accent is for the main button in an area, the open tab, a playhead, a ticked box, links and the cursor. Waiting is amber and trouble is red, always with a word beside it.
 - **Light and dark both ship.** Follow the computer, with a switch at the bottom of the chat list. Give the window the right background before the page loads, so it never flashes white. `obsidian-dark` in an older lock means near-black neutrals with no tint.
 - **Type.** The computer's own font. Replies 15px, lists 14px, dates and sizes 13px, nothing under 12px. Two weights. Their own writing gets a serif at 17px. Monospace is for code and exact commands. Numbers line up.
 - **Space.** 4, 8, 12, 16, 24 and 32. Rows are 36 to 40 tall. One hairline around a group, never a box in a box in a box. Shadows are only for things that float.
@@ -77,7 +77,9 @@ Three parts: chats (232), the chat (480 or more) and their panel (40 to 45%). Wi
 ### Chat
 
 - Render Markdown and sanitize it. Keep single line breaks, or a poem runs together.
-- Steps fold into one quiet line each. While one's going it has a spinner and says “Running a command”. When it's done it has a tick and says “Ran a command”. The same step twice in a row is still one, “Ran 2 commands”. Their answer to a card folds into the step too: “Ran a command, you allowed it”, “Didn't delete spare.txt, you said no”. Something that ran and failed says “didn't work”, because “didn't happen” isn't true.
+- Steps fold into one quiet line each. **Use `stepLine()` from `look/parts.js` for all of them,** and `sameStep()` to decide which ones share a line. Don't write your own labels. “Changed league.py” is one file even when it changed twice. A yes or a no folds into the step, “Ran a command, you allowed it”.
+- **A step that's waiting never reads as if it's happening.** While a card needs an answer, the card stands in for its own step. Steps queued behind it say “Wants to change league.py” with a shield, not “Changing” with a spinner. Pass `waiting: true` for that.
+- For a skill, the service puts the skill's name in `commandOrPath`, so the line can say “Used the brainstorming skill”.
 - Follow the reply as it grows, and stop the moment they scroll up.
 - A chat with a reply they haven't seen opens with their last message at the top and the reply under it. A running chat or a waiting card opens at the end.
 - Selecting text in a reply offers **Quote**. Copying gives clean HTML and Markdown, without the app's colors or buttons.

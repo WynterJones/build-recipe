@@ -38,6 +38,81 @@ export function nameFrom(text) {
   return t ? t[0].toUpperCase() + t.slice(1) : 'New question';
 }
 
+/** Opening the app again lands on the chat they were in. Call this when a chat opens, when a new one gets its id, and with nothing for New chat. */
+export const remember = (id) => (id ? localStorage.setItem('chat', id) : localStorage.removeItem('chat'));
+/** Once the list has loaded, open this one. Nothing back means New chat. */
+export const lastChat = (ids) => ids.find((id) => id === localStorage.getItem('chat'));
+
+// Wants to ..., is ..., has ..., then one thing and several. No word for several means it isn't counted.
+const STEPS = {
+  read: ['read', 'Reading', 'Read', 'a file', 'files'],
+  edit: ['change', 'Changing', 'Changed', 'a file', 'files'],
+  write: ['write', 'Writing', 'Wrote', 'a file', 'files'],
+  bash: ['run', 'Running', 'Ran', 'a command', 'commands'],
+  search: ['look through', 'Looking through', 'Looked through', 'the files'],
+  web: ['look', 'Looking', 'Looked', 'online'],
+  todo: ['update', 'Updating', 'Updated', 'its to-do list'],
+  subagent: ['ask', 'Asking', 'Asked', 'a helper', 'helpers'],
+  skill: ['use', 'Using', 'Used', 'a skill', 'skills'],
+  mcp: ['use', 'Using', 'Used', 'a connected app', 'connected apps'],
+  other: ['do', 'Doing', 'Did', 'a step', 'steps'],
+};
+const TOOLS = { Skill: 'skill', WebSearch: 'web', WebFetch: 'web', TodoWrite: 'todo', Task: 'subagent', Agent: 'subagent', Glob: 'search', Grep: 'search', MultiEdit: 'edit', NotebookEdit: 'edit' };
+const connected = (s) => s.toolName?.match(/^(?:mcp__)?(.+?)(?:__|[./:])/)?.[1];
+const stepKind = (s) => TOOLS[s.toolName] ?? (s.kind === 'mcp' && !connected(s) ? 'other' : STEPS[s.kind] ? s.kind : 'other');
+// What it's about. Two edits to one file are one file.
+const about = (s, kind) => (['read', 'edit', 'write', 'skill'].includes(kind) ? s.commandOrPath : kind === 'mcp' ? connected(s) : s.id ?? s);
+const stepState = (s, waiting) => {
+  if (s.ask?.status === 'pending' || s.status === 'pending') return 'waiting';
+  if (s.ask?.decision === 'deny') return 'refused';
+  if (s.ask?.status === 'expired' || s.status === 'expired') return 'dropped';
+  if (s.status === 'error') return 'failed';
+  return s.status === 'running' ? (waiting && !s.ask ? 'waiting' : 'running') : 'done';
+};
+
+/**
+ * One line for one step, or for several in a row that sameStep() says belong together.
+ * steps: "tool" events from spec/contracts/events.schema.json. commandOrPath is the file, the command, or the skill's name.
+ *        ask is the "approval" event for that step, when there was one.
+ * waiting: true while any card in the chat needs an answer. The steps queued behind that card haven't started either.
+ */
+export function stepWords(steps, { waiting = false } = {}) {
+  const list = [steps].flat(), s = list[0];
+  if (s.type === 'thinking') {
+    const n = Math.max(1, Math.round((s.durationMs ?? 0) / 1000));
+    return s.streaming ? { icon: 'spin', what: 'Thinking', more: '' } : { icon: 'check', what: s.durationMs ? `Thought for ${n} second${n === 1 ? '' : 's'}` : 'Thought about it', more: '' };
+  }
+  const kind = stepKind(s), state = stepState(s, waiting), [want, doing, did, one, many] = STEPS[kind];
+  const names = [...new Set(list.map((x) => about(x, kind)))], name = typeof names[0] === 'string' && names[0];
+  let what = many && names.length > 1 ? `${names.length} ${many}` : one;
+  if (names.length === 1 && name) {
+    if (['read', 'edit', 'write'].includes(kind)) what = name.split('/').pop();
+    if (kind === 'skill') what = `the ${name.split(':').pop()} skill`;
+    if (kind === 'mcp') what = name[0].toUpperCase() + name.slice(1).replace(/[-_]+/g, ' ');
+  }
+  return {
+    waiting: { icon: 'shield', what: `Wants to ${want} ${what}`, more: '' },
+    running: { icon: 'spin', what: `${doing} ${what}`, more: '' },
+    refused: { icon: 'x', what: `Didn’t ${want} ${what}`, more: 'you said no' },
+    dropped: { icon: 'x', what: `Didn’t ${want} ${what}`, more: 'you hadn’t answered' },
+    failed: { icon: 'x', what: `Tried to ${want} ${what}`, more: 'it didn’t work' },
+    done: { icon: 'check', what: `${did} ${what}`, more: s.ask?.decision ? 'you allowed it' : '' },
+  }[state];
+}
+
+/** Do two steps in a row share a line? Only when they're the same kind and ended the same way. */
+export const sameStep = (a, b, { waiting = false } = {}) =>
+  a.type !== 'thinking' && b.type !== 'thinking' && stepKind(a) === stepKind(b) && stepState(a, waiting) === stepState(b, waiting) && !a.ask?.decision === !b.ask?.decision;
+
+/** The line itself, from t-step. Put the exact input and output in its .exact. */
+export function stepLine(steps, options) {
+  const line = part('t-step').firstElementChild, q = (s) => line.querySelector(s), { icon, what, more } = stepWords(steps, options);
+  q('.what').textContent = what; q('.more').textContent = more;
+  line.classList.toggle('thinking', [steps].flat()[0].type === 'thinking');
+  if (icon === 'spin') { const spin = document.createElement('span'); spin.className = 'spin'; q('svg').replaceWith(spin); } else q('use').setAttribute('href', `#i-${icon}`);
+  return line;
+}
+
 const RISKS = [
   [/(^|[\s;&|(`])(rm|rmdir|unlink|shred|trash)\s|-delete\b|git\s+(clean|reset\s+--hard|checkout\s+--|restore|branch\s+-D|stash\s+(drop|clear))|drop\s+(table|database)|rmtree|os\.(remove|unlink)|\.(unlink|rm)(Sync)?\(/i, 'It can delete files.'],
   [/(^|[\s;&|(`])(sudo|doas|su)\s|administrator privileges/i, 'It asks for control of your whole computer.'],

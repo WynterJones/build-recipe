@@ -26,6 +26,8 @@ Once so far. The same model built the video app again from these files, with no 
 
 Using that app also showed where the files fell short. The permission card had no way to say “read a file”, so the builder passed the request off as a command and the card gave the wrong warning. A shared file with a gap in it spreads the gap to everyone, so fix it here first.
 
+The same went for step labels, the chat that opens first and a strong accent in the dark. Each build wrote its own version and got a different one wrong. They're in `look/` now, with tests, and the picture check looks for two of them.
+
 ## Consequences
 
 - Apps will look related on the first day. Their color, name, panel and files make them different, and changing the rest is encouraged.

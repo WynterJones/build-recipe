@@ -61,7 +61,7 @@ The build takes a while, and a quiet screen looks broken.
 
 ## Exit Gate (Must All Pass Before Phase 1)
 
-Verify every P0 scenario in `acceptance/scenarios.yaml`. Keep your own test files in a temporary folder, not in their work or the app's state folder, so there's nothing to tidy up after:
+Verify every P0 scenario in `acceptance/scenarios.yaml`. Make one temporary folder of your own with `mktemp -d` before the first test. Every script, log, picture and made-up project you use for testing goes in it, never loose in `/tmp`, in their work or in the app's state folder:
 
 **Part A**
 
@@ -80,11 +80,12 @@ Verify every P0 scenario in `acceptance/scenarios.yaml`. Keep your own test file
 
 **What you can't click.** An agent usually can't press the red button, use `Cmd+Q` or drag a window, and that doesn't hold the phase open. End the window's own program during a long reply (`pkill -f`, the way [uninstall does it](../spec/desktop-app.md#4-name-icon-and-install)), wait, open the app again and check the reply carried on. That's the promise that matters. Then list those three under `untested` in the lock, and ask the person to try them in your last message.
 
-**Close it out.** These three get forgotten, and the next session relies on them:
+**Close it out.** These four get forgotten, and the next session relies on them:
 
 1. Commit at the end of Part A, and again when the checks above pass. Commit the pictures and `report.txt` with it, and leave out the compiled check. Without a commit there's no version to go back to.
 2. Set `phases.P0` to `passed` in `.recipe/lock.yaml`, in that second commit. If something else is still open, leave it at `in_progress` and tell them what's left. Take each thing off `untested` when they say it worked.
-3. Tell them what you checked, what you couldn't, and show them a picture.
+3. Delete that one temporary folder, by its full path, and nothing else. Stop anything you started just for testing first.
+4. Tell them what you checked, what you couldn't, and show them a picture.
 
 If they find something wrong when they try it, set it back to `in_progress`, fix it and take the pictures again.
 
