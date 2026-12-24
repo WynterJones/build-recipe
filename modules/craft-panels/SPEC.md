@@ -126,7 +126,9 @@ Totals are worked out by code, never by the model. Show how many rows were count
 ## 5. Layout
 
 - One panel at a time on the right, with small tabs for the others. `Cmd/Ctrl+\` closes it, and the app remembers that.
-- The chat keeps at least 480 pixels. On a narrow window the panel covers the chat, with a clear way back.
+- The chat keeps at least 480 pixels. On a narrow window the panel covers the chat, with a clear way back. It's never wider than the window, so check it at 390 pixels.
+- The file list scrolls on its own, so a long folder doesn't push the player off the screen.
+- When a file won't load, say which one and offer **Try again**. Don't leave an empty player.
 - Panels use the same type, borders and colors as the rest of the app. A craft doesn't get its own theme.
 - Everything works from the keyboard: move through the list, play, point, close.
 

@@ -7,7 +7,7 @@ info:
     and the persistent background daemon (`buildd`). All endpoints except `GET /health`
     require Bearer token authentication (`Authorization: Bearer <token>` from `~/.build/auth.token`).
     `GET /api/preview/page` and `GET /api/panels/media` take their own short-lived tokens instead
-    and reject the daemon token.
+    and reject the daemon token. `POST /api/pair/finish` takes a one-time code and gives a browser its own key.
     Every JSON array field MUST serialize as `[]`, never `null`.
 
 servers:
@@ -171,6 +171,48 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthResponse"
+
+  /api/pair:
+    post:
+      summary: Make a one-time code for a browser page. Only the daemon token can ask, never a browser's own key
+      responses:
+        "200":
+          description: A code that works once and expires after 5 minutes
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [code]
+                properties:
+                  code: { type: string }
+        "401":
+          description: Not the daemon token
+
+  /api/pair/finish:
+    post:
+      summary: Trade a one-time code for a key this browser keeps
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [code]
+              properties:
+                code: { type: string }
+      responses:
+        "200":
+          description: The browser's own bearer key. The daemon stores only a hash of it
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [key]
+                properties:
+                  key: { type: string }
+        "401":
+          description: Unknown, used or expired code
 
   /api/bootstrap:
     get:

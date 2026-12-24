@@ -11,7 +11,16 @@
 - **Native Resume:** Persist the returned `session_id` into `Session.providerSessionId` and pass `--resume <providerSessionId>` when restarting a session across daemon restarts.
 - **Model & Effort:** Pass user-selected model and effort flags natively; map `permissionMode` (`ask`, `accept_edits`, `plan`, `auto`) cleanly to Claude Code's native permission mode flags.
 - **Mid-Turn Steering:** When `steer: true` arrives during an active turn, write the new user message JSON envelope directly to the live `stdin` stream without killing the turn.
-- **Cancellation:** Send interrupt signal (`SIGINT`) to the child process and wait for clean exit before transitioning the session out of `running`.
+- **Cancellation:** Send the protocol's `interrupt` control request first, which keeps the process ready for the next message. If the turn is still going a few seconds later, send `SIGINT`, then a firmer signal. Move the session out of `running` once it has really stopped.
+
+### What a real build found
+
+Probed on Claude Code 2.1.356 in December 2026. Check again on theirs, because some of these aren't in `claude --help`.
+
+- **`-p` is right here.** With `--input-format stream-json` it's one long-lived process that takes message after message. The loop this recipe rules out starts a fresh `-p` for every message.
+- **Permission questions** only reach the daemon with `--permission-prompt-tool stdio`. Each arrives as a `control_request` with the subtype `can_use_tool` and waits for a matching `control_response`. Turn off the CLI's own multiple-choice question tool until the app can show it, or the turn waits on a question nobody sees.
+- **Thinking arrives empty** without `--thinking-display summarized`.
+- **Starting the app from inside Claude Code** hands the daemon that chat's session variables (`CLAUDECODE`, `CLAUDE_CODE_SESSION_ID` and similar). Remove them before starting `claude`, and keep the ones for sign-in and `CLAUDE_CONFIG_DIR`. For everyday use, the person starts the app from their own terminal so it uses their own sign-in.
 
 ---
 

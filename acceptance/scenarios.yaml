@@ -40,6 +40,16 @@ phases:
         - Daemon sends native interrupt/cancel to the harness
         - Session transitions cleanly out of running to idle/done with observable confirmation
 
+    - id: AC-P0-05
+      title: A browser page signs in without the daemon token
+      when: web-browser
+      given: The app runs as a browser page and its script makes a sign-in link
+      then:
+        - Open the link. The page signs in and the code is gone from the address bar
+        - Open the same link in a second browser profile. It says it isn't signed in
+        - Search the page, its storage and every request for the daemon token. It isn't there
+        - Send a request with the Host header evil.example and the right token. It gets 403
+
   P1:
     - id: AC-P1-01
       title: Coherent reconnect snapshot & ordered replay
@@ -241,6 +251,7 @@ phases:
         - The first file shows, the second is listed by name with a reason and Show in folder, and the empty folder says which file types belong there
         - Add a file and change a file from outside the app. Both show up within 3 seconds, without a reload and without losing the scroll position
         - Close the window, reopen it and pick the same chat. The panel comes back on the same folder
+        - Fill the folder with 40 files. The player or preview is still on screen. At 390 pixels wide, nothing in the panel is cut off
         - Compare fingerprints of every media, export and draft file from before and after. They match
 
     - id: AC-CRAFT-SAFE

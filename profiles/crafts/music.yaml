@@ -29,5 +29,5 @@ uses_if_present:
   - "ffmpeg: read exact length and sample rate, or make an MP3 copy to send someone"
 
 say_plainly:
-  - Assume the AI hasn't heard the track. It works from your notes, the times you mark and the lyrics.
+  - Assume the AI hasn't heard the track. It works from your notes, the times you mark and the lyrics. It may offer to measure levels with a small script. That's measuring, not listening.
   - This isn't a place to record or mix. That stays in the program they use now.

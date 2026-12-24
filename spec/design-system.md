@@ -60,7 +60,7 @@ Build is an **obsidian dark-mode studio** designed to disappear beneath your fin
      - Sticky-to-bottom auto-scroll that yields immediately when the user scrolls up.
      - Thinking blocks collapse into a compact hairline row showing elapsed time once finished.
      - Tool executions (`Read`, `Edit`, `Write`, `Bash`, `MCP`, `Subagent`) collapse into single-line hairline rows with expandable input/output and inline `+/-` diffs.
-     - Interactive Approval cards appear inline with exact command/file preview and `Allow Once (Y)` · `Allow Session (A)` · `Deny (N)`.
+     - Interactive Approval cards appear inline with exact command/file preview and `Allow Once (Y)` · `Allow Session (A)` · `Deny (N)`. Put the agent's own one-line description above the command when it sends one, marked as the agent's words. Someone who doesn't code can't judge a page of script by itself. The command stays in view either way, because the description could be wrong.
      - **Unread opens where reading starts.** A chat with a reply you haven't seen opens with the last line of your message at the top and the reply right under it. A running chat, a waiting approval or a reply that fits on screen opens at the end. Stop holding the position as soon as the person scrolls.
      - Selecting text in any assistant response offers a 1-click **Quote into Composer** action.
      - **Copy without the app:** `Cmd+C` and the Copy button write clean HTML and Markdown. Keep headings, lists, tables, links and code indentation. Leave out studio colors, buttons, timestamps and unsafe links, so it pastes properly into a document or an email.
