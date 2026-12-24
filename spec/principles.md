@@ -19,8 +19,8 @@ These tenets govern every architectural and UX trade-off in **Build**. If a prop
 4. **One Identical Interaction Model Across Every Harness**
    `Cmd+V` image paste (even to remote nodes), `@file` / `@folder` mentions, `/` slash commands, collapsible thinking/tool cards, 1-keystroke approvals (`Y` / `A` / `N`), and mid-turn steering behave uniformly regardless of which harness is active.
 
-5. **Calm Studio First, Deep Workbench On Demand**
-   The default workspace is a quiet two-pane studio (Session Rail + Unified Canvas). Files touched, inline git diffs, and integrated terminals live in collapsible drawers (`Cmd+\`, `Cmd+J`) closed by default so the interface disappears beneath your fingers.
+5. **Calm First, More On Demand**
+   The default window is quiet: the chats, one conversation and, with a craft, the panel for their files. Files touched, inline git diffs, and integrated terminals live in collapsible drawers (`Cmd+\`, `Cmd+J`) closed by default so the interface disappears beneath your fingers.
 
 6. **Deterministic Handoff, Human in Control**
    Switching harnesses mid-project packages a structured deterministic packet (Turn 1 original goal, branch/session commits + uncommitted git diffs, recent tool/test outcomes and failures, clean recent turns, carried image attachments, optional user note, and a full lossless `0600` on-disk transcript path) with zero lossy AI summarization.

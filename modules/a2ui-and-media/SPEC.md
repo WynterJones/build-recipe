@@ -18,7 +18,7 @@ Expose a lightweight local MCP server from the daemon (over stdio bridge or loop
   - `choices` (single-select or multi-select option list)
   - `form` (`text`, `textarea`, `number`, `select`, `checkbox`, `slider`)
   - `tabs`, `callout`, `text`, `divider`
-- Renders natively inside the timeline as a `TimelineEvent` (`type: "ui_surface"`) styled with the obsidian design system.
+- Renders natively inside the timeline as a `TimelineEvent` (`type: "ui_surface"`) in the app's own look (`spec/design-system.md`).
 - When the user clicks an action or submits a choice/form, the UI posts a structured response directly back into the active session (`[UI Response · <title> (surfaceId=...)]` + `Action:` + `Values:` JSON) so the agent carries on.
 - Reusing `surfaceId` updates an existing card in place.
 

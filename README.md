@@ -15,7 +15,7 @@
 
 <img src="./assets/wireframe.png" alt="Build — Concept wireframe showing Sessions rail, Unified Studio with inline approvals, collapsible Workbench drawer, persistent Daemon, live UI Mods, Mobile companion, and native Claude, Codex, and Antigravity harnesses" width="100%" />
 
-<sub><em>Concept wireframe — your coding agent shapes the final UI, stack, and enabled modules to your interview answers.</em></sub>
+<sub><em>How the parts connect. It's a diagram, so don't build this look. Yours comes from <a href="./spec/design-system.md">Look and Layout</a> and your own color.</em></sub>
 
 </div>
 
@@ -44,6 +44,7 @@ You don't need the app for the last column. Each of those works in the AI tool y
 
 ## New in 1.6
 
+- **A real app, from the first version:** your own name and icon, opened from Applications, in a color you pick, light and dark. [How it looks](./spec/design-system.md) and [how it's installed](./spec/desktop-app.md) are part of Phase 0 now.
 - **Six kinds of work:** [craft panels](./modules/craft-panels/SPEC.md) for video, music, code, writing, people and business. The first one comes right after Phase 0.
 - **Several chats, one project:** each gets [its own copy](./decisions/10-parallel-chats-get-their-own-copy.md) and the finished work comes back together. When your computer is full, a new chat can start on another one you own.
 - **Less tidying:** a chat can ask to be settled, you look once, and it files itself. Search and filters cover active, settled and archived chats.
@@ -52,13 +53,13 @@ You don't need the app for the last column. Each of those works in the AI tool y
 - **An always-on helper, if you want one:** [OpenClaw or Hermes](./modules/always-on-helper/SPEC.md), kept in its own account, with the risks spelled out and an off switch.
 - **Taken out:** recording mode and the dictation example.
 
-Everything here is optional except the unread rule and, if your app runs as a browser page, its one-time sign-in link. Each has one new check. Locks from 1.0 onwards still validate.
+Everything here is optional except the look, the desktop app or its browser fallback, the sign-in link and the unread rule. Each has its own checks. Locks from 1.0 onwards still validate.
 
 ## Send this to your agent
 
-> Read https://github.com/WynterJones/build-recipe starting at AGENTS.md. Ask what I make and what slows me down, check which tools I already use and propose the smallest version of my own workspace. Confirm the folder and scope with me before writing anything. Start with one real agent. Prove that I can close the window and reconnect to the same task. Then build the one panel that fits my work. Leave everything else out until I ask.
+> Read https://github.com/WynterJones/build-recipe starting at AGENTS.md. Ask what I make and what slows me down, check which tools I already use and propose the smallest version of my own workspace. Confirm the folder and scope with me before writing anything. Start with one real agent. Prove that I can close the window and reconnect to the same task. Then give me a desktop app in my own color, with the one panel that fits my work, and open it for me. Leave everything else out until I ask.
 
-**Before you start:** you need a Mac or a Linux computer, and at least one AI command-line tool that's installed and signed in. Your AI plan pays for the building, and Phase 0 is the biggest piece. Windows hasn't been tried.
+**Before you start:** you need a Mac or a Linux computer, and at least one AI command-line tool that's installed and signed in. Your AI plan pays for the building, and Phase 0 is the biggest piece. A desktop app also needs [some free tools](./spec/desktop-app.md#1-what-it-takes): about 2 GB on a Mac that already has Apple's Command Line Tools, and about 4 GB on one that doesn't. If you'd rather not, you get the same app as a page in your browser. Windows hasn't been tried.
 
 **What's been tried:** version 1.6 was built once from this recipe alone, by Claude Code on a Mac: Phase 0 and the music panel, as a page in the browser. Linux, the desktop window, the other five crafts and the always-on helper haven't had that test yet. Have your AI run the checks in `acceptance/scenarios.yaml` and tell you what passed on your computer.
 
@@ -119,7 +120,7 @@ A profile is about size: how many computers and AI tools. It goes with any kind 
 
 | Profile | Best For | Includes |
 |---|---|---|
-| **[`01-local-single-harness`](./profiles/01-local-single-harness.yaml)** | Fastest path to a daily driver (1 session) | Persistent daemon, 1 native harness, streaming obsidian UI, approvals, workbench & terminal drawers |
+| **[`01-local-single-harness`](./profiles/01-local-single-harness.yaml)** | Fastest path to a daily driver (1 session) | Persistent daemon, 1 native harness, a desktop app in your own color, approvals, your craft's panel |
 | **[`02-multi-harness-studio`](./profiles/02-multi-harness-studio.yaml)** | Full personal coding studio | Multi-harness (`claude`, `codex`, `agy`, plus OpenRouter or local models), deterministic handoff, live UI mods, HMR self-hosting, interactive A2UI cards & media |
 | **[`03-multi-machine-and-mobile`](./profiles/03-multi-machine-and-mobile.yaml)** | Multi-machine & away-from-desk flow | Everything above + multi-machine Tailscale daemon mesh, remote PTY/uploads, and optional mobile companion (responsive web or SwiftUI iOS + push) |
 
@@ -152,9 +153,9 @@ Only the modules you choose during the interview get built into your studio:
 
 Spec-only repos fail when an agent paints a pretty UI first and fakes process management underneath. `AGENTS.md` enforces four strict vertical slices backed by declarative acceptance scenarios:
 
-1. **[Phase 0 — Real-Harness Vertical Slice](./phases/P0-vertical-slice.md):** Boot persistent daemon + launch 1 real native harness + stream output + prove a running turn survives closing and reopening the UI.
+1. **[Phase 0 — A Real App, Proved First](./phases/P0-vertical-slice.md):** Boot the persistent daemon, launch 1 real native harness and prove a running turn survives a closed window. Then the look, your craft's first panel and an installed desktop app.
 2. **[Phase 1 — Persistence & Recovery](./phases/P1-persistence-and-recovery.md):** Ordered reconnect snapshots, `~35ms` delta coalescing, idempotent turn submission, disconnect ≠ cancel, approval survival across reload, crash reconciliation, and Origin/path hardening.
-3. **[Phase 2 — Studio UX & Workbench](./phases/P2-studio-ux.md):** Obsidian dark UI, default workspace root, `Cmd+V` image paste, `@mentions`, `/` commands, collapsible tool/diff cards, Files/Git drawer (`Cmd+\`), Terminal drawer (`Cmd+J`), and `Cmd+K` palette.
+3. **[Phase 2 — Daily Comfort & the Workbench](./phases/P2-studio-ux.md):** Default workspace root, `Cmd+V` image paste, `@mentions`, `/` commands, collapsible tool/diff cards, Files/Git drawer (`Cmd+\`), Terminal drawer (`Cmd+J`), and `Cmd+K` palette.
 4. **[Phase 3 — Modular Extensions](./phases/P3-extensions.md):** Layer only the optional modules recorded in `.recipe/lock.yaml`.
 
 <details>
@@ -162,14 +163,14 @@ Spec-only repos fail when an agent paints a pretty UI first and fakes process ma
 
 ```text
 build-recipe/
-├── README.md                     # Overview, quick start, concept wireframe
+├── README.md                     # Overview and quick start
 ├── IKIGAI.md                     # Reason for being — read & confirmed before specs or code
 ├── AGENTS.md                     # Agent entry point & strict execution protocol (<2k tokens)
 ├── CLAUDE.md / GEMINI.md         # 1-line pointers -> AGENTS.md
 ├── OPEN_RECIPE.md                # The Open Recipe format standard
 ├── SPEC_VERSION                  # Semver (1.6.0)
 ├── assets/
-│   └── wireframe.png             # Concept architectural wireframe
+│   └── wireframe.png             # Diagram of how the parts connect
 ├── interview/
 │   ├── protocol.md               # Auto-detect + <=7 questions + lockfile generation
 │   ├── questions.yaml            # Conditional interview graph
@@ -184,7 +185,8 @@ build-recipe/
 │   ├── principles.md             # Six tenets & explicit non-goals
 │   ├── architecture.md           # Two-process split, storage layout, trust boundaries
 │   ├── lifecycle.md              # State machines & 7 non-negotiable recovery invariants
-│   ├── design-system.md          # Obsidian tokens, layout hierarchy, keyboard shortcuts
+│   ├── design-system.md          # How it looks: one accent, light and dark, type, layout, words
+│   ├── desktop-app.md            # The window, the service, the icon, installing, and what it takes
 │   └── contracts/
 │       ├── api.openapi.yaml      # Daemon HTTP & WebSocket API contract
 │       └── events.schema.json    # Normalized timeline, delta, approval & session schema

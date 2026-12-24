@@ -10,6 +10,12 @@ first_task: >
 first_task_needs: One track and whatever you'd say about it out loud. No app needed.
 first_task_proof: Each line has a time inside the track's length, and the audio file didn't change.
 
+accent: "#b8304f"          # rose, unless they pick their own
+starters:                   # For the empty window. A click fills the message box and never sends
+  - "Turn my notes on {file} into a fix list"
+  - "Put these tracks in an order for a release"
+  - "Read my lyrics and mark the lines that don't scan"
+
 first_panel: tracks
 later_panels: [lyrics, compare]
 

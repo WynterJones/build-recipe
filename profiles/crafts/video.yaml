@@ -10,6 +10,12 @@ first_task: >
 first_task_needs: One page of notes or a transcript, and a folder of clips. No app needed.
 first_task_proof: Every clip named in shots.md exists in the folder, and no clip file changed.
 
+accent: "#b26a12"          # amber, unless they pick their own
+starters:                   # For the empty window. A click fills the message box and never sends
+  - "Turn my script into a shot list"
+  - "Go through {file} and sort the shots into an order"
+  - "Write three titles for this from my notes"
+
 first_panel: clips
 later_panels: [shot-list, captions]
 

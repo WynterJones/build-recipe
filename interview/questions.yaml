@@ -10,6 +10,8 @@ autodetect:
     cmd: "for b in claude codex agy opencode; do command -v $b && $b --version 2>/dev/null | head -n1; done"
   - id: toolchains
     cmd: "for b in node pnpm go cargo rustc tailscale xcodebuild; do command -v $b >/dev/null && echo $b; done"
+  - id: mac_build_tools
+    cmd: "[ \"$(uname)\" = Darwin ] && (xcode-select -p 2>/dev/null || echo 'no Command Line Tools yet'); df -h ~ | tail -1"
   - id: workspace_roots
     cmd: "for d in ~/Work ~/Projects ~/Code ~/dev; do [ -d \"$d\" ] && echo \"$d\"; done"
   - id: default_port_taken
@@ -102,11 +104,11 @@ questions:
         enables: ["core", "self-hosting-and-mods", "handoff-and-workflows", "a2ui-and-media", "remote-and-mobile"]
 
   - id: stack
-    ask: "A real desktop window, or a page in your browser? Same app either way."
-    default: "Desktop window when Rust is installed, otherwise the browser"
+    ask: "You'll get a real app that opens from Applications. For that I'd need to install <what's missing, with sizes>. OK, or would you rather have it as a page in your browser?"
+    default: "Desktop app. Sizes are in spec/desktop-app.md. The browser page is for someone who says no or can't install the tools"
     options:
       - value: "reference"
-        label: "Tauri v2 + React/TS/Tailwind + Go daemon (needs Rust and Go)"
+        label: "Desktop app: Tauri v2 + React/TS/Tailwind + Go daemon (needs Rust, Go, Node and, on a Mac, the Command Line Tools)"
       - value: "web-plus-go"
         label: "Browser page (React/TS/Tailwind) + Go daemon (needs Go)"
       - value: "web-plus-node"
@@ -143,12 +145,14 @@ questions:
         offer_if: "always_on=yes, or they ask for it"
 
   - id: visual_taste
-    ask: "Dark and quiet, or something else?"
-    default: "obsidian-dark"
+    ask: "What's one color you like? I'd use <the craft's color>, and it'll follow your computer's light or dark setting."
+    default: "adaptive, with the accent in profiles/crafts/<craft>.yaml"
+    note: "Turn a color name into a hex value and say which one you picked. One color is enough. The rest is worked out from it."
     options:
-      - value: "obsidian-dark"
-        label: "Obsidian Dark (`#09090b`, hairline borders, almost no color)"
       - value: "adaptive"
-        label: "Obsidian Dark with a light mode"
+        label: "Follows your computer, light and dark"
+      - value: "obsidian-dark"
+        label: "Always dark, almost black"
       - value: "custom"
-        label: "Your own palette, density or type"
+        label: "Something specific, like a font or tighter spacing"
+    affects: ["stack.theme", "stack.accent"]

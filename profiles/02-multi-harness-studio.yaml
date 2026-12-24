@@ -11,7 +11,7 @@ defaults:
   frontend: react-ts-tailwind
   daemon: go
   mobile: none
-  theme: obsidian-dark
+  theme: adaptive         # Follows the computer. One accent from the craft or their own
 
 required_phases:
   - P0-vertical-slice

@@ -94,7 +94,8 @@
         "frontend": { "type": "string" },
         "daemon": { "type": "string", "enum": ["go", "node-ts", "rust", "python", "custom"] },
         "mobile": { "type": "string", "enum": ["none", "responsive-web", "swiftui-ios", "custom"] },
-        "theme": { "type": "string", "enum": ["obsidian-dark", "adaptive", "custom"] }
+        "theme": { "type": "string", "enum": ["obsidian-dark", "adaptive", "custom"], "description": "adaptive follows the computer's light or dark setting and is the default from 1.6" },
+        "accent": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$", "description": "The one color they picked. Every other color is worked out from it (spec/design-system.md)" }
       }
     },
     "harnesses": {

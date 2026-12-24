@@ -9,6 +9,12 @@ first_task: >
 first_task_needs: One page of your own writing in a .md or .txt file. No app needed.
 first_task_proof: The original is untouched, the new one is shorter, and no fact, name or number was added.
 
+accent: "#2f4b8f"          # ink blue, unless they pick their own
+starters:                   # For the empty window. A click fills the message box and never sends
+  - "Tighten the first page of {file} and save it as a new file"
+  - "Read {file} and tell me where it drags"
+  - "List every name and date in {file}, so I can check them"
+
 first_panel: draft
 later_panels: [versions, sources]
 

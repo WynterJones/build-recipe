@@ -10,6 +10,12 @@ first_task: >
 first_task_needs: Notes on one person, in any plain text file. No app needed.
 first_task_proof: Everything on the page is in your notes. Anything the AI wasn't sure about is marked as a question.
 
+accent: "#1f6b45"          # green, unless they pick their own
+starters:                   # For the empty window. A click fills the message box and never sends
+  - "Get me ready to talk to the next person on my list"
+  - "Who haven't I talked to in a month?"
+  - "Turn my rough notes into a page for {file}"
+
 first_panel: people
 later_panels: [next-meeting, follow-ups]
 

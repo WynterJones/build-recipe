@@ -8,6 +8,12 @@ first_task: >
 first_task_needs: One git project with its changes committed. No app needed.
 first_task_proof: The check failed first, passes now, and the diff only touches what the fix needed.
 
+accent: "#225692"          # blue, unless they pick their own
+starters:                   # For the empty window. A click fills the message box and never sends
+  - "Explain what changed since my last commit"
+  - "Find out why one thing is broken, and fix it"
+  - "Read {file} and tell me what it's for"
+
 first_panel: changes
 later_panels: [preview, checks]
 

@@ -24,11 +24,12 @@ Follow these steps in order. Do not skip directly to writing UI code.
    - Confirm the target folder for the user's new app repository, then write `IKIGAI.md` at the repo root plus `.recipe/lock.yaml` (validated against `interview/profile.schema.json`) and `.recipe/decisions.md` inside **their** new app repo.
 3. **Read only the phases and modules enabled in `.recipe/lock.yaml`:**
    - Always execute `phases/P0-vertical-slice.md` → `phases/P1-persistence-and-recovery.md` → `phases/P2-studio-ux.md`.
-   - If `craft-panels` is on, build the craft's first panel straight after P0. The person can stop there and use it.
+   - Phase 0 ends with an app they can open: the look, their craft's first panel and the installed window. The person can stop there and use it.
    - Execute `phases/P3-extensions.md` only for modules listed in `.recipe/lock.yaml`.
    - Before implementing any architectural boundary, read the corresponding ADR in `decisions/`.
    - Before implementing the daemon API or timeline stream, read `spec/contracts/api.openapi.yaml` and `spec/contracts/events.schema.json`.
-   - Before implementing any UI, read `spec/design-system.md`.
+   - Before implementing any UI, read `spec/design-system.md`. Before the window and the service, read `spec/desktop-app.md`.
+   - `assets/wireframe.png` is a diagram of the parts. Don't copy its look.
 4. **Verify every phase gate against `acceptance/scenarios.yaml` and `acceptance/fixtures/`** before moving to the next phase.
 
 ---
@@ -36,7 +37,7 @@ Follow these steps in order. Do not skip directly to writing UI code.
 ## Non-Negotiable Rules (Never Violate)
 
 1. **`IKIGAI.md` comes first and governs scope.** Confirm the user's `IKIGAI.md` before writing `.recipe/lock.yaml` or any code. Every module, feature, and custom request must serve the `## Reason` sentence and respect `## Never` and `## Enough` (see [ikigai.wynter.ai](https://ikigai.wynter.ai)).
-2. **Never build the pretty UI first and fake the backend.** Phase 0 MUST launch one real native harness CLI from a persistent background daemon, stream output to the UI, accept user input, cancel cleanly, and survive a UI restart before any visual polish starts.
+2. **Never build the pretty UI first and fake the backend.** Phase 0 MUST launch one real native harness CLI from a persistent background daemon, stream output to the UI, accept user input, cancel cleanly, and survive a UI restart before any visual polish starts. Then the polish isn't optional. The first version they see is a desktop app with their name, icon and color, and it looks finished (Phase 0, Part B).
 3. **Persistent daemon owns agent processes.** Agents live in the background daemon, never inside the desktop window process. Closing the window or refreshing the UI must never terminate a running turn.
 4. **Native stateful harnesses only for main sessions.** Speak directly to native stateful protocols (`claude` bidirectional `stream-json`, `codex app-server`, `agy acp`, or generic ACP). Never replace a harness with an AI middleman or a one-shot `-p` loop for interactive chats.
 5. **Self-hosting safety.** Once the user's studio is running, never kill or restart the daemon process that is hosting your active turn. Compile a staged binary (`buildd.next`) and swap atomically only when zero turns are running.

@@ -8,11 +8,11 @@ Read [ADR 11](../../decisions/11-panels-are-views-of-files.md) and the person's 
 
 ## 1. When to build them
 
-The **first panel** of a craft can start as soon as P0 passes. It's what makes the app feel like theirs, so don't leave it until the end. It needs three things pulled forward from later phases, and nothing else:
+The **first panel** of a craft is part of Phase 0, Part B. It's what makes the app feel like theirs, so it's there the first time they open it. It needs three things pulled forward from later phases, and nothing else:
 
 - a folder choice on New chat, because a panel shows the chat's folder (`GET /api/workspace/folders`)
 - path containment and the `Origin` check from `AC-P1-06`
-- the right-hand drawer from `spec/design-system.md`, unstyled
+- the panel on the right, in the finished look from `spec/design-system.md`
 
 **Later panels** wait for P2. With two crafts, the first panel of each becomes a tab, and the first craft named is the one that opens.
 
@@ -22,7 +22,7 @@ The **first panel** of a craft can start as soon as P0 passes. It's what makes t
 
 1. **The files are the truth.** A panel shows what's in the chat's folder. Nothing lives only in the app, so someone could delete the app and still have all their work.
 2. **Read first.** A panel never changes, renames, moves or converts media, exports or drafts. The only files a panel may write are the small text files named in section 4, and only when the person clicks.
-3. **Point, don't send.** Every panel has one main action: put a plain reference in the message box. It adds to the draft and never sends. The person presses Send.
+3. **Point, don't send.** Every panel has one main action, and it's the panel's one filled button. It puts a reference in the message box as a chip, beside whatever they've already typed. It never sends. The person does.
 4. **Say what can't open.** List it by name, say why in one line and offer **Show in folder**. Don't launch the file from the app. A double-click in the wrong place can run a program.
 5. **Keep up.** When a file changes on disk, the panel shows it within about 3 seconds. Checking every 2 seconds while the panel is open is fine. Keep the scroll position and the playing track.
 6. **Nothing pretends to be connected.** No panel mentions a calendar, a bank, a music program or a video site. If someone wants that link, it's a separate decision with its own keys and risks.
@@ -30,13 +30,13 @@ The **first panel** of a craft can start as soon as P0 passes. It's what makes t
 
 ### References
 
-Use the file's name, relative to the chat's folder, so the agent can open it.
+The person sees a chip in plain words. The agent gets the file's name, relative to the chat's folder, so it can open it.
 
-| From | What lands in the message box |
+| From | What the agent gets |
 | --- | --- |
 | A moment in a clip or track | `@cuts/intro.mp4 at 0:42` |
 | A stretch of audio | `@mix-03.wav from 1:10 to 1:24` |
-| A line in a diff or draft | `@draft.md line 18: "the sentence"` |
+| A line in a diff or draft | `@draft.md line 18: "the sentence"`, shown as “draft.md, 1 sentence” |
 | Rows in a table | `@orders.csv rows 4 to 9` |
 
 ---
@@ -123,9 +123,26 @@ Totals are worked out by code, never by the model. Show how many rows were count
 
 ---
 
-## 5. Layout
+## 5. How Each One Looks
 
-- One panel at a time on the right, with small tabs for the others. `Cmd/Ctrl+\` closes it, and the app remembers that.
+A panel should look made for that work. Someone glancing over a shoulder should know what the person does. Everything uses the colors, type and spacing in [Look and Layout](../../spec/design-system.md).
+
+| Panel | The biggest thing in it | What makes it feel right |
+| --- | --- | --- |
+| `clips` | The player, full width, 16:9 | A round play button and a scrubber in the accent, with the time beside it. **Use this moment** right under it, then the clips with a small still from each one, its length and its size. |
+| `tracks` | The waveform, about 130 tall | What's played in the accent, the loop as a tinted band and a pin for each note. Notes read like a list: time, then words. Files last. |
+| `changes` | The diff | Files first, with `+` and `−` counts. Added and removed lines get a soft green and a soft red behind them, line numbers in `quiet`, and room to breathe. |
+| `draft` | A page | White or near-black paper with real margins, the serif at 17px and a heading that looks like one. The word count sits across from the file name. The sentence they pointed at stays marked in soft yellow. **Quote in chat** underneath, beside when the file last changed. |
+| `people` | The list of people | Initials in a circle, the name, then role and last talked in `quiet`. The next date and open items line up on the right. The chosen person's note is below, with real tick boxes. |
+| `numbers` | The table | Numbers line up on the right, the total in semibold, and a line saying how many rows were counted and skipped. One bar chart, with the picked row's bar in the accent. |
+
+Later panels borrow from the first one in their craft. Stills and waveforms are made from their files on this computer, kept in the app's own cache folder and never saved beside their work.
+
+---
+
+## 6. Layout
+
+- One panel at a time on the right, 40 to 45% of the window, with small tabs for the others. It starts open when there's room. `Cmd/Ctrl+\` closes it, and the app remembers that.
 - The chat keeps at least 480 pixels. On a narrow window the panel covers the chat, with a clear way back. It's never wider than the window, so check it at 390 pixels.
 - The file list scrolls on its own, so a long folder doesn't push the player off the screen.
 - When a file won't load, say which one and offer **Try again**. Don't leave an empty player.
@@ -134,7 +151,7 @@ Totals are worked out by code, never by the model. Show how many rows were count
 
 ---
 
-## 6. Making your own
+## 7. Making your own
 
 Answer these before adding a panel nobody listed. If one of them has no answer, it isn't a panel yet.
 
@@ -147,7 +164,7 @@ Record it in `.recipe/decisions.md`. Leave it out of `craftPanels`, which only l
 
 ---
 
-## 7. Proof
+## 8. Proof
 
 Run `AC-CRAFT-FILES`, `AC-CRAFT-SAFE` and `AC-CRAFT-POINT` for every panel you built, then that craft's own check. Test files are in `acceptance/fixtures/crafts/`. Copy them somewhere else first, because the checks change them.
 

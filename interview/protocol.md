@@ -79,7 +79,7 @@ Before writing any code:
   - `overflow` needs `parallel-copies`, `remote-and-mobile` and a second computer they own that's already awake.
   - `always-on-helper` needs `helper`. If they don't have a second computer or a separate account to give it, leave the module out (`decisions/12-the-helper-is-a-separate-worker.md`).
   - `command-chat` needs a limit on running chats and an approval choice for its app tools. Write both in `.recipe/decisions.md` (`decisions/07-command-chat-without-a-middleman.md`).
-  - `tauri` desktop shell requires Rust; if Rust is absent and the user doesn't want to install it, offer a browser-served local web UI (`http://127.0.0.1:<port>`) or Electron/Wails as a recorded stack deviation.
+  - The desktop app needs the tools in `spec/desktop-app.md`. Say what's missing and how much disk it takes, and get a yes for each. If they say no or can't, use the browser page and record it.
   - Native iOS companion requires macOS + Xcode + Apple Developer account (for APNs); otherwise recommend responsive mobile web over Tailscale.
 - Show a short **Build Plan Summary**:
   - Target directory (e.g., `~/Work/my-build`)
@@ -87,6 +87,7 @@ Before writing any code:
   - Selected profile & tech stack
   - Primary + secondary harnesses
   - Enabled modules (and explicitly omitted modules)
+  - Their color, and what will be installed with its size
   - What Phase 0 will prove first
 
 Wait for a simple confirmation ("looks good" / tweaks) before scaffolding.
@@ -109,4 +110,4 @@ Inside the **user's new target directory** (never inside this recipe repo):
    - Detected CLI versions at build time
    - Their craft, and why each panel earned its place
 5. Copy this recipe's `acceptance/` and `spec/contracts/` folders into `.recipe/`, so a later session can run the checks without this checkout. Commit `.recipe/` with the app.
-6. Proceed directly into `phases/P0-vertical-slice.md`. Once P0 passes, their first craft panel can come next (`modules/craft-panels/SPEC.md`). It's fine to stop there for the day.
+6. Proceed directly into `phases/P0-vertical-slice.md`. It ends with an installed app in their color, with their first craft panel in it. It's fine to stop there for the day.

@@ -11,7 +11,7 @@ defaults:
   frontend: react-ts-tailwind
   daemon: go
   mobile: none   # Offer responsive-web or swiftui-ios only for selected screens
-  theme: obsidian-dark
+  theme: adaptive         # Follows the computer. One accent from the craft or their own
 
 prerequisites:
   - Tailscale (or WireGuard private mesh) installed on participating machines

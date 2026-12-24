@@ -41,14 +41,43 @@ phases:
         - Session transitions cleanly out of running to idle/done with observable confirmation
 
     - id: AC-P0-05
-      title: A browser page signs in without the daemon token
-      when: web-browser
-      given: The app runs as a browser page and its script makes a sign-in link
+      title: The page signs in without the daemon token
+      given: A script makes a one-time sign-in link for the page. The desktop window uses the same kind of link
       then:
         - Open the link. The page signs in and the code is gone from the address bar
         - Open the same link in a second browser profile. It says it isn't signed in
         - Search the page, its storage and every request for the daemon token. It isn't there
         - Send a request with the Host header evil.example and the right token. It gets 403
+
+    - id: AC-P0-06
+      title: A real app that doesn't take the work with it
+      when: tauri-v2
+      given: The app is installed in Applications (or the app menu on Linux) and its service was started by the computer, not by the chat that built it
+      then:
+        - Open it from there. Their name and icon show in the Dock and the menu bar, and the page is signed in without anyone doing anything
+        - Ask for something that takes a while. Close the window with its own button while the reply is growing. Wait 10 seconds and open the app again. The same reply is further along or finished, with nothing missing or repeated
+        - Do it again with Cmd+Q
+        - Stop the service, then open the app. It starts the service itself and shows the chats
+        - Drag the window by its top strip. From the page, try any other native command. It's refused
+        - Run the uninstall command on a copy, or read it with them. It names the app, the service and the leftovers, and asks before deleting chats
+
+    - id: AC-P0-07
+      title: It looks finished in light and in dark
+      given: Real files from their craft, or the ones in acceptance/fixtures/crafts, and at least two chats
+      then:
+        - Screenshot the empty window, a chat with a reply and a permission card, in light and in dark, at 1440x900 and 1100x720. Open the pictures and go through the list in section 4 of spec/design-system.md
+        - Measure every text color against what's behind it. Nothing is under 4.5 to 1
+        - Change the computer from light to dark with the app open. It follows without a reload
+        - Swap the accent for a very different color. Nothing becomes hard to read, and no old color is left behind
+
+    - id: AC-P0-08
+      title: It talks like a person
+      then:
+        - Send a first message. A name made from it is in the list within 2 seconds, and nothing in the list says New chat. Press New chat twice. The list hasn't grown
+        - Rename a chat, then send another message. The new name stays
+        - Open the empty window. There's a line about their work and three things to start with. Click one. The words are in the message box and nothing was sent
+        - Ask for a change to a file and for a command, with permission set to ask first. Each card's title is a plain question with the file or folder in it. The exact change or command is in view, and so is the agent's reason, or a line saying there wasn't one
+        - Read every word on screen. No tool names, full paths, raw Markdown or session ids
 
   P1:
     - id: AC-P1-01
@@ -269,8 +298,8 @@ phases:
       module: craft-panels
       title: Pointing adds to the draft and never sends
       then:
-        - Type half a sentence, then point at something in the panel. The sentence is still there with the reference after it, and no turn starts
-        - Press Send. The agent reads the right file
+        - Type half a sentence, then point at something in the panel. The sentence is still there, a chip names what was pointed at, and no turn starts. Remove the chip and the sentence stays
+        - Point again and press Send. The agent opens the right file at the right place
 
     - id: AC-CRAFT-VIDEO
       module: craft-panels

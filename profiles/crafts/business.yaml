@@ -10,6 +10,12 @@ first_task: >
 first_task_needs: One CSV file you exported yourself. No app needed.
 first_task_proof: Count the rows and add up one column a second way. Both match, and the export didn't change.
 
+accent: "#0b5f7a"          # teal, unless they pick their own
+starters:                   # For the empty window. A click fills the message box and never sends
+  - "Add up {file} and tell me what stands out"
+  - "Which rows in {file} look wrong?"
+  - "Turn last week's decisions into a one-page note"
+
 first_panel: numbers
 later_panels: [documents, this-week]
 

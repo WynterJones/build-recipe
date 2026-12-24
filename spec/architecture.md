@@ -24,6 +24,8 @@ Build splits cleanly into **two runtime layers** (plus an optional mobile client
   └─────────────┘        └─────────────┘        └─────────────┘
 ```
 
+**One page.** The daemon serves the built page, and both the desktop window and the browser open it ([The Desktop App](./desktop-app.md)).
+
 **Platforms.** macOS and Linux are the targets. Nobody has built or run this on Windows, and WSL hasn't been tried either. The service setup, the file permissions and the way agents are stopped would all need their own work there, so don't tell someone it runs on Windows.
 
 ---
@@ -74,7 +76,7 @@ Every JSON API response and WebSocket payload MUST serialize empty collections a
 1. **Loopback-Only by Default:** Bind strictly to `127.0.0.1:7420`. Never bind `0.0.0.0`. If `remote-and-mobile` is enabled, additionally bind ONLY to the detected private Tailscale/WireGuard IPv4 address.
 2. **Mandatory Bearer Authentication:** Every HTTP endpoint (except `GET /health`, which returns minimal liveness metadata only, `POST /api/pair/finish`, which takes a one-time code, and `GET /api/preview/page` and `GET /api/panels/media`, which take short-lived tokens of their own) and `/ws` requires the `0600` bearer token from `~/.build/auth.token`. Tailscale network membership alone is NEVER sufficient authorization.
 
-   **When the app is a browser page,** the page needs a way in that never shows it the daemon token. The start script uses the token to ask for a one-time code and opens the page with the code after a `#`, so it isn't sent in a request. The page trades the code for a key of its own and clears the address. The code works once and runs out after 5 minutes. The daemon keeps only a hash of each key. A browser can't put a header on a WebSocket, so the key goes in the subprotocol there and never in the address.
+   **The page needs a way in** that never shows it the daemon token, in the desktop window and in the browser alike. The window's native side, or the start script for a browser, uses the token to ask for a one-time code and opens the page with the code after a `#`, so it isn't sent in a request. The page trades the code for a key of its own and clears the address. The code works once and runs out after 5 minutes. The daemon keeps only a hash of each key. A browser can't put a header on a WebSocket, so the key goes in the subprotocol there and never in the address.
 3. **Strict CORS & WebSocket `Origin` Validation:** Only allow explicit trusted origins (`tauri://localhost`, `http://localhost:1420`, `http://127.0.0.1:7420`, and explicitly paired remote hosts). Reject arbitrary web origins so malicious browser tabs cannot talk to the local daemon. Check the `Host` header against the same short list, so another site's name can't be pointed at the daemon.
 4. **Desktop CSP:** Enforce a strict Content Security Policy in the desktop shell; never expose raw filesystem shell execution directly to untrusted remote content.
 5. **Filesystem Path Containment:** Workspace file read/diff endpoints must canonicalize paths (`filepath.Clean` + symlink resolution) and reject directory traversal outside allowed roots.
