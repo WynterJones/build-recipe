@@ -44,32 +44,53 @@ const RISKS = [
   [/(^|[\s;&|(`])(curl|wget|ssh|scp|sftp|rsync|ftp|nc|gh|mail|sendmail)\s|git\s+(push|pull|fetch|clone)|https?:\/\/|\bpublish\b|\bdeploy\b/i, 'It can send or fetch things online.'],
   [/(^|[\s;&|(`])(npx|bunx|uvx)\s|(npm|pnpm|yarn|bun|pip3?|brew|cargo|go|gem|apt|apt-get|dnf|port)\s+(i|install|add|ci|get|upgrade|update)\b/i, 'It can install software.'],
   [/(^|[\s;&|(`])(mv|cp|tee|dd|truncate|ln)\s|(^|[^0-9&>-])>(?![>&])\s*(?!\/dev\/null)[^\s>]|sed\s+(-\w+\s+)*-i|perl\s+-\w*i/i, 'It can move or replace files.'],
+  [/(^|[\s;&|(`])(ffmpeg|magick|convert|mktemp|mkdir|touch|zip|unzip|tar)\s|\$\(mktemp/i, 'It can make new files.'],
   [/(^|[\s;&|(`])(kill|pkill|killall|launchctl|systemctl|crontab|chmod|chown|shutdown|reboot)\s|defaults\s+(write|delete)/i, 'It can stop programs or change settings.'],
   [/base64\s+(-d|-D|--decode)|\beval\b|\|\s*(ba|z|da)?sh\b|(python3?|node|ruby|perl|osascript)\s+(-\w+\s+)*-(c|e)\b|<<|\n.*\n.*\n/i, 'It’s a small program, so its steps are hard to see at a glance.'],
 ];
+const outside = (path, folder) => !(folder && (path === folder || path.startsWith(`${folder}/`)) && !path.includes('..'));
+
 /** What a command could do, in plain words. These add warnings. An empty list never means it's safe. */
 export function warnings(command, folder = '') {
   const found = RISKS.filter(([test]) => test.test(command)).map(([, says]) => says);
   const paths = command.match(/(?<=^|[\s"'=(:<>])(~|\$HOME|\.\.|\/)[^\s"';|&)<>]*/g) ?? [];
-  if (paths.some((p) => !/^\/(dev\/null|usr\/bin|bin|usr\/local\/bin|opt\/homebrew\/bin)\b/.test(p) && !(folder && (p === folder || p.startsWith(`${folder}/`)) && !p.includes('..')))) found.push('It reaches outside this folder.');
+  if (paths.some((p) => !/^\/(dev\/null|usr\/bin|bin|usr\/local\/bin|opt\/homebrew\/bin)\b/.test(p) && outside(p, folder))) found.push('It reaches outside this folder.');
   return found;
+}
+
+/** The card's words: a question, the warnings, the exact thing asked for, and whether it can be allowed for the whole chat. */
+export function cardWords(ask, toolName = 'Claude') {
+  const command = ask.command != null, far = ask.path && outside(ask.path, ask.folder);
+  const risks = command ? warnings(ask.command, ask.folder) : far ? ['It’s outside this folder.'] : [];
+  return {
+    title: command ? `Let ${toolName} run a command in ${ask.folderName}?` : ask.does ? `Let ${toolName} ${ask.does}?` : ask.read ? `Let ${toolName} read ${ask.read}?` : `${ask.isNew ? 'Make a new file,' : 'Change'} ${ask.file}?`,
+    risks,
+    exact: ask.command ?? ask.exact ?? (far ? ask.path : ''),
+    // Something risky is never allowed for the rest of the chat in one press. Reading more files from one folder is.
+    session: ask.read ? 'Allow reading that folder in this chat' : risks.length || ask.does ? '' : 'Allow this for the whole chat',
+  };
 }
 
 /**
  * The permission card. Plain words first. The exact command is one press away, always.
- * ask: { command } or { file, isNew, was, now }, plus folder, folderName and why (the AI tool's own reason).
+ * ask is one of:
+ *   { command }                  run something
+ *   { read }                     read a file, by name
+ *   { file, isNew, was, now }    change a file
+ *   { does, exact }              anything else. does finishes "Let Claude ...", like "open a web page"
+ * plus folder, folderName, path (the full path of a file it reads or changes) and why (the AI tool's own reason).
  */
 export function permissionCard(ask, answer, toolName = 'Claude') {
   const card = part('t-card').firstElementChild, q = (s) => card.querySelector(s), command = ask.command != null;
-  q('h3').textContent = command ? `Let ${toolName} run a command in ${ask.folderName}?` : `${ask.isNew ? 'Make a new file,' : 'Change'} ${ask.file}?`;
+  const { title, risks, exact, session } = cardWords(ask, toolName);
+  q('h3').textContent = title;
   q('.why').textContent = ask.why ? `${toolName} says: ${ask.why}` : command ? `${toolName} didn’t say why. It’s fine to say no and ask.` : '';
   q('.why').hidden = !q('.why').textContent;
-  const risks = command ? warnings(ask.command, ask.folder) : [];
   if (risks.length) { q('.warn').hidden = false; q('.warn span').textContent = risks.join(' '); }
-  q('details').hidden = !command; q('.exact').textContent = ask.command ?? '';
-  if (!command) { q('.change').hidden = false; q('.was').textContent = ask.was ?? ''; q('.was').hidden = !ask.was; q('.now').textContent = ask.now ?? ''; }
-  // Something risky is never allowed for the rest of the chat in one press.
-  q('[data-answer=allow_session]').hidden = risks.length > 0;
+  q('details').hidden = !exact; q('.exact').textContent = exact;
+  if (!command) q('summary').textContent = 'Show exactly what it asked for';
+  if (ask.file) { q('.change').hidden = false; q('.was').textContent = ask.was ?? ''; q('.was').hidden = !ask.was; q('.now').textContent = ask.now ?? ''; }
+  q('[data-answer=allow_session]').hidden = !session; q('[data-answer=allow_session]').textContent = session;
   card.onclick = (e) => { const a = e.target.closest('[data-answer]')?.dataset.answer; if (a) answer(a); };
   card.onkeydown = (e) => { const a = { y: 'allow_once', n: 'deny', a: 'allow_session' }[e.key.toLowerCase()]; if (a && !e.metaKey && !e.ctrlKey && !q(`[data-answer=${a}]`).hidden) answer(a); };
   return card;

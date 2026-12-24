@@ -63,7 +63,10 @@ nav { background: var(--side); border-right: 1px solid var(--line); padding: 0 1
 .strip { height: var(--strip); flex: none; }
 .chats { list-style: none; padding: 0; margin: 12px 0; flex: 1; overflow-y: auto; }
 .chat { width: 100%; min-height: 36px; padding: 6px 10px; border-radius: 8px; display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--quiet); }
-.chat > span:first-child { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+/* A long name gets a second line. "Needs you" goes under it, so it never eats the name. */
+.chat > span:first-child { flex: 1; min-width: 0; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.35; }
+.chat.needs { flex-wrap: wrap; row-gap: 0; }
+.chat.needs > span:first-child { flex-basis: 100%; }
 .chat:hover { background: var(--bubble); }
 .chat.on { background: var(--picked); color: var(--text); font-weight: 600; }
 .chat .amber { font-size: 13px; }

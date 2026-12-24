@@ -22,7 +22,7 @@ function still(n) {
 
 const work = {
   video: { folder: 'harbour-film', heading: 'What are we cutting today?', starters: ['Turn my notes into a shot list', 'Go through harbour-01.mp4 and the rest, and suggest an order', 'Write three titles for this from my notes'],
-    chats: ['Open on the boat', 'Trim the voiceover', 'Captions for the short cut', 'What to shoot Sunday'], ask: 'Open on harbour-03.mp4 from 0:42 and move the other shots around it.', did: ['Changed shots.md', '3 lines moved'],
+    chats: ['Open on the boat', 'Trim the voiceover so it ends before the gulls', 'Captions for the short cut', 'What to shoot Sunday'], ask: 'Open on harbour-03.mp4 from 0:42 and move the other shots around it.', did: ['Changed shots.md', '3 lines moved'],
     reply: '<p>The boat opens the film now, and the pier walk drops to shot 4.</p><p>One snag. The voiceover says “before sunrise” and your note on this clip says the sun’s up. Want me to change that line?</p>', chip: 'harbour-03.mp4 at 0:42', next: 'Hold on this until the boat passes the light', card: { command: 'mv shots.md shots-old.md && cp cut-2.md shots.md', why: 'Swap in the new shot order' } },
   music: { folder: 'slow-ferry', heading: 'What are we working on tonight?', starters: ['Turn my notes into a list for tonight', 'Give me three plainer second verses', 'Put these songs in an order'],
     chats: ['Tonight’s mix list', 'Second verse, plainer', 'Track order for the EP', 'Notes for the drummer'], ask: 'Turn my notes on v3 into a list for tonight, quickest first.', did: ['Added to notes.md', '3 to do'],

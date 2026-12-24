@@ -20,6 +20,12 @@ It didn't work for the look. The same model followed the same words twice. The w
 
 More rules, in more places. A builder that skims will skim those too. A stylesheet can't be half-read.
 
+## Did it work?
+
+Once so far. The same model built the video app again from these files, with no browser and no help, and the first version matched the picture. The script passed the first time. Looking at the pictures is what found three more faults, like “1 seconds” and a tick on a step that was still running, and the builder fixed those before it said it was done. One build is a good sign, not proof, so keep comparing.
+
+Using that app also showed where the files fell short. The permission card had no way to say “read a file”, so the builder passed the request off as a command and the card gave the wrong warning. A shared file with a gap in it spreads the gap to everyone, so fix it here first.
+
 ## Consequences
 
 - Apps will look related on the first day. Their color, name, panel and files make them different, and changing the rest is encouraged.

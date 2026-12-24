@@ -65,7 +65,7 @@ Three parts: chats (232), the chat (480 or more) and their panel (40 to 45%). Wi
 ### Chat list
 
 - **An empty chat isn't a chat yet.** It joins the list with its first message. Pressing New chat twice gives one, not two.
-- **A chat names itself** the moment the first message is sent. `nameFrom()` takes it from their words, leaves out what they pointed at, and never stops halfway through a sentence. After the first reply, ask the same AI tool once, in the background, for a better 2 to 6 word name, the way a person would jot it down. “The missing loaf”, not “Locked Door Loaf Edit”. Use its smallest model with no tools and keep the first name if it fails. Skip that step for a tool whose terms don't allow it (`agy`). A name they type is never replaced.
+- **A chat names itself** the moment the first message is sent. `nameFrom()` takes it from their words, leaves out what they pointed at, and never stops halfway through a sentence. After the first reply, ask the same AI tool once, in the background, for a better 2 to 6 word name, the way a person would jot it down. “The missing loaf”, not “Locked Door Loaf Edit”. It says what they wanted, not how it went, so “Tidy the spare notes”, not “Declined Notes Deletion”. Use its smallest model with no tools and keep the first name if it fails or comes back over 32 letters. Skip that step for a tool whose terms don't allow it (`agy`). A name they type is never replaced.
 - A spinner while it's working, “Needs you” in amber when it's waiting. Those float to the top.
 - With two folders or two AI tools in the list, say which. With one, leave it out.
 
@@ -77,7 +77,7 @@ Three parts: chats (232), the chat (480 or more) and their panel (40 to 45%). Wi
 ### Chat
 
 - Render Markdown and sanitize it. Keep single line breaks, or a poem runs together.
-- Steps fold into one quiet line each. The same step twice in a row is still one, “Ran 2 commands”.
+- Steps fold into one quiet line each. While one's going it has a spinner and says “Running a command”. When it's done it has a tick and says “Ran a command”. The same step twice in a row is still one, “Ran 2 commands”. Their answer to a card folds into the step too: “Ran a command, you allowed it”, “Didn't delete spare.txt, you said no”. Something that ran and failed says “didn't work”, because “didn't happen” isn't true.
 - Follow the reply as it grows, and stop the moment they scroll up.
 - A chat with a reply they haven't seen opens with their last message at the top and the reply under it. A running chat or a waiting card opens at the end.
 - Selecting text in a reply offers **Quote**. Copying gives clean HTML and Markdown, without the app's colors or buttons.
@@ -86,11 +86,11 @@ Three parts: chats (232), the chat (480 or more) and their panel (40 to 45%). Wi
 
 Most people can't read a script, so plain words come first. `permissionCard()` builds it in this order:
 
-1. **A question** with the file or folder in it. “Change chapter-04.md?” “Let Claude run a command in the-night-baker?” Never “Allow Bash?”
+1. **A question** with the file or folder in it. “Change chapter-04.md?” “Let Claude run a command in the-night-baker?” “Let Claude read still-02.jpg?” Never “Allow Bash?” The comment above the function lists every kind of request it takes. Don't pass a file or a web page off as a command, or it gets a command's warnings.
 2. **Why**, marked as the agent's own words. “Claude says: compare the loudness of both mixes”. That's a claim, not a fact, so don't write it as one.
 3. **What could go wrong**, worked out from the command itself and never from what the agent says about it. “It can delete files.” “It can send or fetch things online.” “It reaches outside this folder.” No warning doesn't mean it's safe, so never say it is.
 4. **The exact command**, folded under **Show the exact command**. It's always there before they answer. A change to a file shows the old words and the new ones in full, because anyone can read those.
-5. **Allow once**, **Don't allow**, and **Allow this for the whole chat**. That last one is left out when there's a warning. `Y`, `N` and `A` work when the card has focus.
+5. **Allow once**, **Don't allow**, and **Allow this for the whole chat**. That last one is left out when there's a warning. Reading is the exception, because an agent that makes itself ten pictures would otherwise ask ten times. There it says **Allow reading that folder in this chat**, and it covers reading files directly in that one folder, nothing deeper and no changes. It also answers any others from that folder that are already waiting. `Y`, `N` and `A` work when the card has focus.
 
 ### Message box
 

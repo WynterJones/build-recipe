@@ -176,6 +176,12 @@
       "items": { "type": "string" },
       "default": []
     },
+    "untested": {
+      "type": "array",
+      "description": "What the person still has to try by hand, like the window's red button. It doesn't hold a phase open",
+      "items": { "type": "string" },
+      "default": []
+    },
     "phases": {
       "type": "object",
       "required": ["P0", "P1", "P2", "P3"],

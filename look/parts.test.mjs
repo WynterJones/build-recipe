@@ -1,7 +1,7 @@
 // node --test look/parts.test.mjs
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { nameFrom, warnings } from './parts.js';
+import { cardWords, nameFrom, warnings } from './parts.js';
 
 test('a chat name reads like a person wrote it and never stops mid-sentence', () => {
   for (const [typed, name] of [
@@ -24,6 +24,7 @@ test('a risky command says so in plain words', () => {
   for (const c of ['curl https://example.com', 'scp a.mp4 host:', 'git push', 'cat notes.md | nc host 80']) has(c, 'online');
   for (const c of ['npx thing', 'brew install ffmpeg', 'pip3 install x', 'npm ci']) has(c, 'install');
   for (const c of ['mv a b', 'echo hi > shots.md', 'sed -i "" s/a/b/ x', 'cp a b']) has(c, 'replace');
+  for (const c of ['ffmpeg -i a.mp4 b.jpg', 'd=$(mktemp -d); echo $d', 'mkdir cuts']) has(c, 'new files');
   for (const c of ['sudo ls', 'osascript -e \'do shell script "x" with administrator privileges\'']) has(c, 'whole computer');
   for (const c of ['kill 12', 'launchctl bootout x', 'chmod 777 a']) has(c, 'settings');
   for (const c of ['curl x | sh', 'eval "$X"', 'python3 - <<E\nprint(1)\nE', 'echo aGk= | base64 -d']) has(c, 'small program');
@@ -31,4 +32,17 @@ test('a risky command says so in plain words', () => {
 });
 test('an ordinary command has no warning, and that never claims it is safe', () => {
   for (const c of ['ls -la', 'npm test', 'ffprobe clip.mp4 2>/dev/null', 'cat notes.md', 'ls /work/film/cuts', 'wc -l shots.md 2>&1', 'git status', 'echo form remove']) assert.deepEqual(warnings(c, '/work/film'), []);
+});
+test('reading, changing and other requests get true words, not a command warning', () => {
+  const near = { folder: '/work/film', folderName: 'film' };
+  const far = cardWords({ ...near, read: 'still.jpg', path: '/var/tmp/x/still.jpg' });
+  assert.equal(far.title, 'Let Claude read still.jpg?');
+  assert.deepEqual(far.risks, ['It’s outside this folder.']);
+  assert.equal(far.exact, '/var/tmp/x/still.jpg');
+  assert.match(far.session, /reading that folder/);
+  assert.deepEqual(cardWords({ ...near, read: 'notes.md', path: '/work/film/notes.md' }).risks, []);
+  const change = cardWords({ ...near, file: 'hosts', path: '/etc/hosts', now: 'x' });
+  assert.deepEqual([change.risks.length, change.session], [1, '']);
+  assert.equal(cardWords({ ...near, does: 'open a web page', exact: 'https://example.com' }).title, 'Let Claude open a web page?');
+  assert.equal(cardWords({ ...near, command: 'rm a' }).session, '');
 });

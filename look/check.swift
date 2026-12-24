@@ -29,6 +29,9 @@ let early = "window.lookErrors=[];addEventListener('error',e=>lookErrors.push(e.
 setup.userContentController.addUserScript(WKUserScript(source: early, injectionTime: .atDocumentStart, forMainFrameOnly: true))
 let page = WKWebView(frame: NSRect(x: 0, y: 0, width: 1280, height: 820), configuration: setup), loaded = Loaded()
 page.navigationDelegate = loaded
+// A clip or a track only loads in a view that's in a window, so this one sits far off the screen.
+let window = NSWindow(contentRect: NSRect(x: -9000, y: -9000, width: 1280, height: 820), styleMask: [.borderless], backing: .buffered, defer: false)
+window.contentView = page; window.orderFrontRegardless()
 
 func js(_ code: String) -> Any? {
   var answer: Any?, back = false
@@ -53,6 +56,7 @@ guard until("document.querySelector('.app') && document.querySelector('.chats .c
   print("The page opened, but there's no chat list in it.\nIt needs the class names from look/page.html, a fresh one-time code, and at least one chat.\nOn screen: \(js("document.body.innerText.slice(0,200)") ?? "")"); exit(1)
 }
 wait(1)
+if !until("[...document.querySelectorAll('.panel video, .panel audio')].every(m => !(m.currentSrc || m.src) || m.readyState > 0)", 8) { wrong("The clip or track in the panel didn't load, so Play won't work") }
 
 // The window's own buttons aren't part of the page, so draw where they'll be.
 _ = js("document.documentElement.dataset.app='mac';{const d=document.createElement('div');d.id='look-buttons';d.style.cssText='position:fixed;left:13px;top:10px;z-index:9;display:flex;gap:9px;pointer-events:none';d.innerHTML=['#ff5f57','#febc2e','#28c840'].map(c=>`<i style=\"width:12px;height:12px;border-radius:50%;background:${c}\"></i>`).join('');document.body.append(d)};0")
@@ -73,10 +77,12 @@ let measure = #"""
     if (e.scrollWidth > e.clientWidth + 1 && s.display !== 'inline' && s.overflowX !== 'visible' && s.overflowX !== 'auto' && s.overflowX !== 'scroll' && s.textOverflow !== 'ellipsis') bad.push(`Text cut off: ${short(t)}`);
     if (!e.closest('.exact, pre, code, details[open]') && /(\/Users\/|\/home\/|\/private\/)\S/.test([...e.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join(''))) bad.push(`A full path on screen: ${short(t)}`);
     if (/^(idle|running|needs_approval|tool_use|Bash|undefined|null|NaN)$/.test(t.trim())) bad.push(`A program's word on screen: ${short(t)}`);
+    if (/(^|\s)1 (seconds|minutes|files|commands|lines)\b/.test(t)) bad.push(`Should be one, not many: ${short(t)}`);
   }
   if (document.documentElement.scrollWidth > innerWidth + 1) bad.push('The window scrolls sideways');
   const names = all('.chat').map(c => c.firstElementChild.textContent.trim());
-  for (const n of new Set(names)) { if (names.filter(m => m === n).length > 1) bad.push(`Two chats called ${short(n)}`); if (/^(new chat|untitled)/i.test(n)) bad.push('A chat called “New chat” in the list'); if (/\s(a|an|the|and|or|of|to|in|on|at|for|with|i|is|did)$/i.test(n)) bad.push(`A chat name cut off mid-sentence: ${short(n)}`); }
+  for (const n of new Set(names)) { if (names.filter(m => m === n).length > 1) bad.push(`Two chats called ${short(n)}`); if (/^(new chat|untitled)/i.test(n)) bad.push('A chat called “New chat” in the list'); if (/\s(a|an|the|and|or|of|i|did)$/i.test(n)) bad.push(`A chat name cut off mid-sentence: ${short(n)}`); }
+  for (const c of all('.chat')) { const n = c.firstElementChild; if (n.scrollHeight > n.clientHeight + 2 || n.scrollWidth > n.clientWidth + 1) bad.push(`A chat name doesn't fit in the list: ${short(n.textContent)}`); }
   for (const e of all('button, input, select, a')) { const r = e.getBoundingClientRect(); if (r.left < 76 && r.top < 32) bad.push(`Something sits under the window's own buttons: ${short(e.textContent || e.ariaLabel || e.id)}`); }
   const chat = document.querySelector('main')?.getBoundingClientRect().width ?? 0; if (chat < 479) bad.push(`The chat is only ${Math.round(chat)} pixels wide`);
   for (const area of ['nav', '.composer', '.card', '.panel']) for (const a of all(area)) { const n = [...a.querySelectorAll('.btn.main')].filter(seen).length; if (n > 1) bad.push(`${n} filled buttons in one place (${area})`); }
@@ -103,7 +109,7 @@ let measure = #"""
 
 func picture(_ name: String, _ w: CGFloat, _ h: CGFloat, dark: Bool) {
   page.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
-  page.setFrameSize(NSSize(width: w, height: h)); wait(0.7)
+  window.setContentSize(NSSize(width: w, height: h)); wait(0.7)
   for b in js(measure) as? [String] ?? ["The checks couldn't run"] { wrong("\(b)  [\(name)]") }
   var image: NSImage?, back = false
   page.takeSnapshot(with: nil) { i, _ in image = i; back = true }
