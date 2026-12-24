@@ -4,7 +4,7 @@
 
 Traditional open-source software ships one author's finished codebase and asks every user to live inside the author's exact trade-offs, OS choices, plugins, and maintenance schedule.
 
-An **Open Recipe** ships **zero lines of application source code**. Instead, it ships the complete, battle-tested architectural specification of a real personal application — distilled into:
+An **Open Recipe** doesn't ship an application's source code. This one has a single exception: a small [`look/`](./look/) folder with the styling and an empty page, because describing a look in words didn't work reliably enough ([ADR 13](./decisions/13-the-look-ships-as-files.md)). Everything else is left for your AI to build. The recipe ships the complete, battle-tested architectural specification of a real personal application — distilled into:
 
 1. **A Reason for Being (`IKIGAI.md`)** — one screen, six headings (`Reason`, `For`, `Without it`, `Never`, `Enough`, `Verdict`) settling *why* the software should exist before any interview or code ([ikigai.wynter.ai](https://ikigai.wynter.ai)).
 2. **An Agent Entry Point (`AGENTS.md`)** — exact reading order, execution rules, and hard invariants.

@@ -1,6 +1,8 @@
 # Build — Open Recipe Agent Entry Point
 
-You are reading an **Open Recipe**: a zero-code, agent-buildable specification for **Build**, a personal, local-first AI workspace backed by a persistent daemon driving native coding harnesses. It started as a coding studio. The same core works for someone who makes video or music, writes, manages people or runs a business, with a small panel for their files beside the chat.
+You are reading an **Open Recipe**: an agent-buildable specification for **Build**, a personal, local-first AI workspace backed by a persistent daemon driving native coding harnesses. It started as a coding studio. The same core works for someone who makes video or music, writes, manages people or runs a business, with a small panel for their files beside the chat.
+
+There's no app code here, with one exception. [`look/`](./look/) has the stylesheet, the page and a picture of the result, ready to copy ([ADR 13](./decisions/13-the-look-ships-as-files.md)).
 
 Your job is to **interview the user**, align the architecture to their machine and goals, and **build their own personal version from scratch** in a target workspace they choose — NOT inside this recipe repository.
 
@@ -9,6 +11,8 @@ Your job is to **interview the user**, align the architecture to their machine a
 ## Strict Order of Operations
 
 Follow these steps in order. Do not skip directly to writing UI code.
+
+**Read each file whole when its step comes up.** They're short on purpose. A builder that read the first 150 lines of one and the middle of another missed the part that would have shown it the problem.
 
 0. **Did they paste a line like `craft=music level=full os=mac tools=claude`?** Handle it with Step 0 of `interview/protocol.md` first. `level=light` means no app: offer their craft's first task and stop.
 1. **Read `IKIGAI.md` and core framing (now):**
@@ -28,7 +32,7 @@ Follow these steps in order. Do not skip directly to writing UI code.
    - Execute `phases/P3-extensions.md` only for modules listed in `.recipe/lock.yaml`.
    - Before implementing any architectural boundary, read the corresponding ADR in `decisions/`.
    - Before implementing the daemon API or timeline stream, read `spec/contracts/api.openapi.yaml` and `spec/contracts/events.schema.json`.
-   - Before implementing any UI, read `spec/design-system.md`. Before the window and the service, read `spec/desktop-app.md`.
+   - Before any UI, read `spec/design-system.md`, open `look/pictures/<craft>.png`, and copy the files in `look/`. Don't write the page from scratch. Before the window and the service, read `spec/desktop-app.md`.
    - `assets/wireframe.png` is a diagram of the parts. Don't copy its look.
 4. **Verify every phase gate against `acceptance/scenarios.yaml` and `acceptance/fixtures/`** before moving to the next phase.
 
@@ -48,5 +52,7 @@ Follow these steps in order. Do not skip directly to writing UI code.
    - Remote access (`remote-and-mobile`) is strictly opt-in and requires both private network binding (e.g., Tailscale interface) and explicit bearer token authentication.
 8. **Live CLI probing beats stale assumptions.** Each harness module notes the CLI protocol it expects. At build time, probe the user's installed CLI (`--help`, version, flags) and adapt the adapter to satisfy `spec/contracts/events.schema.json` rather than blindly hardcoding a renamed flag.
 9. **Only claim what ran.** macOS and Linux are the targets. Windows and WSL haven't been tried. Panels show plain files and never pretend to be connected to a calendar, a bank or a music program. If a check couldn't run, say so and leave it open.
-10. **Ask before you install, and never type a password for them.** Install from the official source, one yes at a time. When the newest library wants a newer Go, Node or Rust than they have, use an older release of the library and note it. Leave anything already running on their computer alone.
-11. **Respect user deviations.** Everything the user changes or customizes after Phase 0 gets recorded in their local `.recipe/decisions.md` so future agent sessions preserve their choices.
+10. **Ask before you install, and never type a password for them.** Install from the official source. One question can cover several tools, as long as it lists each one with what it's for and its size, and says they can say no to any of them. When the newest library wants a newer Go, Node or Rust than they have, use an older release of the library and note it. Leave anything already running on their computer alone.
+11. **You haven't finished what you haven't looked at.** Run `look/check.swift` against the installed app, open its pictures, and only then say it's ready. If you can't take pictures, say so, ask for one, and leave the phase open.
+12. **Never go quiet.** Say what the parts are before you start, then one line at each part ([Tell Them What's Happening](./phases/P0-vertical-slice.md#tell-them-whats-happening)).
+13. **Respect user deviations.** Everything the user changes or customizes after Phase 0 gets recorded in their local `.recipe/decisions.md` so future agent sessions preserve their choices.

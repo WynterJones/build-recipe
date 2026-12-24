@@ -94,7 +94,7 @@ Your agent will:
 4. **Create a fresh repo** for *your* app with your root `IKIGAI.md`, validated `.recipe/lock.yaml`, and `.recipe/decisions.md`.
 5. **Build in verified vertical slices** — starting with a working persistent daemon + real native harness in Phase 0, then your first panel, before layering visual polish and extensions.
 
-> **No Build source code lives here.** You own 100% of the code your agent writes, in the stack you choose, with zero upstream lock-in.
+> **No Build source code lives here.** The one thing you copy is [`look/`](./look/), a small stylesheet and an empty page, so your app looks good on day one. Your agent writes the rest in the stack you choose, and all of it is yours.
 
 ---
 
@@ -181,6 +181,11 @@ build-recipe/
 ├── assets/
 │   ├── example-writing.png       # The writing app from a test build
 │   └── wireframe.png             # Diagram of how the parts connect
+├── look/                         # The look, ready to copy: styles, an empty page, a picture per craft, and the check
+│   ├── look.css / page.html / parts.js
+│   ├── sample.js                 # Made-up work that fills the page for pictures. Not for copying
+│   ├── check.swift               # Takes pictures of the finished app and lists what's wrong
+│   └── pictures/
 ├── interview/
 │   ├── protocol.md               # Auto-detect + <=7 questions + lockfile generation
 │   ├── questions.yaml            # Conditional interview graph
@@ -195,7 +200,7 @@ build-recipe/
 │   ├── principles.md             # Six tenets & explicit non-goals
 │   ├── architecture.md           # Two-process split, storage layout, trust boundaries
 │   ├── lifecycle.md              # State machines & 7 non-negotiable recovery invariants
-│   ├── design-system.md          # How it looks: one accent, light and dark, type, layout, words
+│   ├── design-system.md          # How to use look/, how to check it, and the rules behind it
 │   ├── desktop-app.md            # The window, the service, the icon, installing, and what it takes
 │   └── contracts/
 │       ├── api.openapi.yaml      # Daemon HTTP & WebSocket API contract
@@ -212,7 +217,8 @@ build-recipe/
 │   ├── 09-embedded-pages-and-remote-screens.md
 │   ├── 10-parallel-chats-get-their-own-copy.md
 │   ├── 11-panels-are-views-of-files.md
-│   └── 12-the-helper-is-a-separate-worker.md
+│   ├── 12-the-helper-is-a-separate-worker.md
+│   └── 13-the-look-ships-as-files.md
 ├── phases/                       # Bounded vertical slices with explicit exit gates
 │   ├── P0-vertical-slice.md
 │   ├── P1-persistence-and-recovery.md

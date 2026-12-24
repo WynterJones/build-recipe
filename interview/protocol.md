@@ -79,7 +79,7 @@ Before writing any code:
   - `overflow` needs `parallel-copies`, `remote-and-mobile` and a second computer they own that's already awake.
   - `always-on-helper` needs `helper`. If they don't have a second computer or a separate account to give it, leave the module out (`decisions/12-the-helper-is-a-separate-worker.md`).
   - `command-chat` needs a limit on running chats and an approval choice for its app tools. Write both in `.recipe/decisions.md` (`decisions/07-command-chat-without-a-middleman.md`).
-  - The desktop app needs the tools in `spec/desktop-app.md`. Say what's missing and how much disk it takes, and get a yes for each. If they say no or can't, use the browser page and record it.
+  - The desktop app needs the tools in `spec/desktop-app.md`. One question can cover all the missing ones, as long as it lists each tool with what it's for and its size, and says they can say no to any of them. If they say no to one the window needs, or can't install it, use the browser page and record it.
   - Native iOS companion requires macOS + Xcode + Apple Developer account (for APNs); otherwise recommend responsive mobile web over Tailscale.
 - Show a short **Build Plan Summary**:
   - Target directory (e.g., `~/Work/my-build`)

@@ -1,0 +1,99 @@
+// The small behaviors that are easy to get wrong. Copy this file, then use what you need.
+// No framework and nothing to install. parts.test.mjs checks the parts that decide something.
+
+const $ = (id) => document.getElementById(id);
+export const part = (id) => $(id).content.cloneNode(true);
+export const clock = (s) => (Number.isFinite(s) ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}` : '0:00');
+
+/** Light or dark, the chat list, the panel and the message box. */
+export function start() {
+  const app = $('app'), theme = $('theme'), message = $('message');
+  const look = (v) => { v ? (document.documentElement.dataset.theme = v) : delete document.documentElement.dataset.theme; localStorage.setItem('theme', v); };
+  theme.value = localStorage.getItem('theme') ?? ''; look(theme.value); theme.onchange = () => look(theme.value);
+  const panel = (open) => { app.dataset.panel = open ? 'open' : 'closed'; $('panel').hidden = !open; $('show-panel').hidden = open; };
+  $('hide-panel').onclick = () => panel(false);
+  $('show-panel').onclick = () => panel(true);
+  $('show-list').onclick = (e) => { e.stopPropagation(); app.dataset.list = app.dataset.list === 'open' ? '' : 'open'; };
+  document.addEventListener('click', (e) => { if (!e.target.closest('.strip, #theme')) app.dataset.list = ''; });
+  addEventListener('keydown', (e) => {
+    if (!(e.metaKey || e.ctrlKey)) return;
+    if (e.key === '\\') { e.preventDefault(); panel(app.dataset.panel !== 'open'); }
+    if (e.key === 'n') { e.preventDefault(); $('new-chat').click(); message.focus(); }
+  });
+  message.addEventListener('input', () => { message.style.height = 'auto'; message.style.height = `${message.scrollHeight}px`; });
+  message.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('composer').requestSubmit(); } });
+}
+
+/** A chat's first name, from what they typed. The AI tool offers a better one after its first reply. */
+export function nameFrom(text) {
+  let t = text.replace(/@\S+( (at|from) \d+:\d+( to \d+:\d+)?| (rows|lines?) \d+( to \d+)?(: ?"[^"]*")?)?/g, ' ').replace(/\s+/g, ' ').trim();
+  const filler = /^(hi|hey|hello|ok|okay|so|um|please|can you|could you|would you|will you|i want to|i want you to|i need to|i need you to|i'd like to|i’d like to|let's|let’s)\b[\s,.!:-]*/i;
+  while (filler.test(t) && t.replace(filler, '')) t = t.replace(filler, '');
+  t = (t.match(/^.+?[.!?](?=\s|$)/)?.[0] ?? t).replace(/[.!,;:]+$/, '');
+  if (t.length > 48) {
+    const clause = t.slice(0, 49).match(/^(.{16,}?)(,| (?:and|but|so|because|when|then|if|which) )/)?.[1];
+    if (clause) t = clause;
+    else t = t.slice(0, 48).replace(/\s+\S*$/, '').replace(/(\s+(a|an|the|and|or|of|to|in|on|at|for|with|from|my|your|is|are|did|do|i|it|that))+$/i, '') + '…';
+  }
+  return t ? t[0].toUpperCase() + t.slice(1) : 'New question';
+}
+
+const RISKS = [
+  [/(^|[\s;&|(`])(rm|rmdir|unlink|shred|trash)\s|-delete\b|git\s+(clean|reset\s+--hard|checkout\s+--|restore|branch\s+-D|stash\s+(drop|clear))|drop\s+(table|database)|rmtree|os\.(remove|unlink)|\.(unlink|rm)(Sync)?\(/i, 'It can delete files.'],
+  [/(^|[\s;&|(`])(sudo|doas|su)\s|administrator privileges/i, 'It asks for control of your whole computer.'],
+  [/(^|[\s;&|(`])(curl|wget|ssh|scp|sftp|rsync|ftp|nc|gh|mail|sendmail)\s|git\s+(push|pull|fetch|clone)|https?:\/\/|\bpublish\b|\bdeploy\b/i, 'It can send or fetch things online.'],
+  [/(^|[\s;&|(`])(npx|bunx|uvx)\s|(npm|pnpm|yarn|bun|pip3?|brew|cargo|go|gem|apt|apt-get|dnf|port)\s+(i|install|add|ci|get|upgrade|update)\b/i, 'It can install software.'],
+  [/(^|[\s;&|(`])(mv|cp|tee|dd|truncate|ln)\s|(^|[^0-9&>-])>(?![>&])\s*(?!\/dev\/null)[^\s>]|sed\s+(-\w+\s+)*-i|perl\s+-\w*i/i, 'It can move or replace files.'],
+  [/(^|[\s;&|(`])(kill|pkill|killall|launchctl|systemctl|crontab|chmod|chown|shutdown|reboot)\s|defaults\s+(write|delete)/i, 'It can stop programs or change settings.'],
+  [/base64\s+(-d|-D|--decode)|\beval\b|\|\s*(ba|z|da)?sh\b|(python3?|node|ruby|perl|osascript)\s+(-\w+\s+)*-(c|e)\b|<<|\n.*\n.*\n/i, 'It’s a small program, so its steps are hard to see at a glance.'],
+];
+/** What a command could do, in plain words. These add warnings. An empty list never means it's safe. */
+export function warnings(command, folder = '') {
+  const found = RISKS.filter(([test]) => test.test(command)).map(([, says]) => says);
+  const paths = command.match(/(?<=^|[\s"'=(:<>])(~|\$HOME|\.\.|\/)[^\s"';|&)<>]*/g) ?? [];
+  if (paths.some((p) => !/^\/(dev\/null|usr\/bin|bin|usr\/local\/bin|opt\/homebrew\/bin)\b/.test(p) && !(folder && (p === folder || p.startsWith(`${folder}/`)) && !p.includes('..')))) found.push('It reaches outside this folder.');
+  return found;
+}
+
+/**
+ * The permission card. Plain words first. The exact command is one press away, always.
+ * ask: { command } or { file, isNew, was, now }, plus folder, folderName and why (the AI tool's own reason).
+ */
+export function permissionCard(ask, answer, toolName = 'Claude') {
+  const card = part('t-card').firstElementChild, q = (s) => card.querySelector(s), command = ask.command != null;
+  q('h3').textContent = command ? `Let ${toolName} run a command in ${ask.folderName}?` : `${ask.isNew ? 'Make a new file,' : 'Change'} ${ask.file}?`;
+  q('.why').textContent = ask.why ? `${toolName} says: ${ask.why}` : command ? `${toolName} didn’t say why. It’s fine to say no and ask.` : '';
+  q('.why').hidden = !q('.why').textContent;
+  const risks = command ? warnings(ask.command, ask.folder) : [];
+  if (risks.length) { q('.warn').hidden = false; q('.warn span').textContent = risks.join(' '); }
+  q('details').hidden = !command; q('.exact').textContent = ask.command ?? '';
+  if (!command) { q('.change').hidden = false; q('.was').textContent = ask.was ?? ''; q('.was').hidden = !ask.was; q('.now').textContent = ask.now ?? ''; }
+  // Something risky is never allowed for the rest of the chat in one press.
+  q('[data-answer=allow_session]').hidden = risks.length > 0;
+  card.onclick = (e) => { const a = e.target.closest('[data-answer]')?.dataset.answer; if (a) answer(a); };
+  card.onkeydown = (e) => { const a = { y: 'allow_once', n: 'deny', a: 'allow_session' }[e.key.toLowerCase()]; if (a && !e.metaKey && !e.ctrlKey && !q(`[data-answer=${a}]`).hidden) answer(a); };
+  return card;
+}
+
+/** One press plays. root holds a video or audio, .play, .at, .of and the slider. */
+export function player(root, moved = () => {}) {
+  const m = root.querySelector('video, audio'), q = (s) => root.querySelector(s), slide = q('input[type=range]');
+  const show = () => {
+    q('.at').textContent = clock(m.currentTime); q('.of').textContent = clock(m.duration);
+    if (slide) { slide.value = (m.currentTime / m.duration || 0) * 1000; slide.style.setProperty('--at', `${slide.value / 10}%`); }
+    q('.play use').setAttribute('href', m.paused ? '#i-play' : '#i-pause'); q('.play').setAttribute('aria-label', m.paused ? 'Play' : 'Pause');
+    moved(m.currentTime);
+  };
+  for (const e of ['timeupdate', 'loadedmetadata', 'durationchange', 'play', 'pause', 'seeked', 'emptied']) m.addEventListener(e, show);
+  q('.play').onclick = () => (m.paused ? m.play().catch((e) => { if (e.name !== 'AbortError') root.dispatchEvent(new CustomEvent('cannot-play', { bubbles: true })); }) : m.pause());
+  if (slide) slide.oninput = () => { if (m.duration) m.currentTime = (slide.value / 1000) * m.duration; };
+  return { media: m, load(src, still) { m.pause(); m.poster = still ?? ''; m.src = src; m.load(); show(); } };
+}
+
+/** The waveform. peaks are 0 to 1, about 90 of them. The rest are parts of the track, 0 to 1. */
+export function wave(el, peaks, { at = 0, from, to, pins = [] } = {}) {
+  const step = 100 / peaks.length;
+  el.innerHTML = `<svg viewBox="0 0 100 100" preserveAspectRatio="none">${peaks.map((p, n) => { const h = Math.max(2, p * 78); return `<rect class="${n / peaks.length < at ? 'past' : ''}" x="${n * step + step * 0.2}" y="${54 - h / 2}" width="${step * 0.6}" height="${h}"/>`; }).join('')}</svg>`;
+  if (to > from) el.insertAdjacentHTML('beforeend', `<div class="loop" style="left:${from * 100}%;width:${(to - from) * 100}%"></div>`);
+  for (const p of pins) el.insertAdjacentHTML('beforeend', `<div class="pin" style="left:${p * 100}%"></div>`);
+}

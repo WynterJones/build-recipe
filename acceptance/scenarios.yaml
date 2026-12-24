@@ -59,14 +59,15 @@ phases:
         - Do it again with Cmd+Q
         - Stop the service, then open the app. It starts the service itself and shows the chats
         - Drag the window by its top strip. From the page, try any other native command. It's refused
-        - Run the uninstall command on a copy, or read it with them. It names the app, the service and the leftovers, and asks before deleting chats
+        - Run the uninstall command with the window open, keep the chats when it asks, then install again. The window closed, and the app, the service and their leftovers in ~/Library were gone. The chats are back
 
     - id: AC-P0-07
       title: It looks finished in light and in dark
-      given: Real files from their craft, or the ones in acceptance/fixtures/crafts, and at least two chats
+      given: The installed app with real files from their craft, or the ones in acceptance/fixtures/crafts. One chat has a reply and another is waiting on a permission card
       then:
-        - Screenshot the empty window, a chat with a reply and a permission card, in light and in dark, at 1440x900 and 1100x720. Open the pictures and go through the list in section 4 of spec/design-system.md
-        - Measure every text color against what's behind it. Nothing is under 4.5 to 1
+        - Run look/check.swift against it ("Look at It Before They Do" in spec/design-system.md). The first line of .recipe/look/report.txt says PASS, and it's newer than the page
+        - Open all seven pictures and look/pictures/<craft>.png. The parts are in the same places, and nothing on the list there of what isn't ready shows up
+        - If this computer can't take them, the person sends one and you open it. Until then this check stays open
         - Change the computer from light to dark with the app open. It follows without a reload
         - Make the window 900 wide. The chat is still at least 480, and nothing in the message box has wrapped or been cut off
         - Swap the accent for a very different color. Nothing becomes hard to read, and no old color is left behind
@@ -74,10 +75,11 @@ phases:
     - id: AC-P0-08
       title: It talks like a person
       then:
-        - Send a first message. A name made from it is in the list within 2 seconds, and nothing in the list says New chat. Press New chat twice. The list hasn't grown
+        - Send a first message. A name made from it is in the list within 2 seconds, it doesn't stop halfway through a sentence, and nothing in the list says New chat. Press New chat twice. The list hasn't grown
         - Rename a chat, then send another message. The new name stays
         - Open the empty window. There's a line about their work and three things to start with. Click one. The words are in the message box and nothing was sent
-        - Ask for a change to a file and for a command, with permission set to ask first. Each card's title is a plain question with the file or folder in it. The exact change or command is in view, and so is the agent's reason, or a line saying there wasn't one
+        - Ask for a change to a file and for a command, with permission set to ask first. Each card's title is a plain question with the file or folder in it, with the agent's reason under it. The change is in view. The command is folded, and one press shows all of it before anything is allowed
+        - Ask for a command that deletes a scratch file. The card says it can delete files without the command being opened, and doesn't offer to allow it for the whole chat. Say no. The file is still there
         - Read every word on screen. No tool names, full paths, raw Markdown or session ids
 
   P1:
@@ -309,7 +311,8 @@ phases:
         A ten-second clip. With ffmpeg, run `ffmpeg -f lavfi -i testsrc2=duration=10:size=640x360:rate=30 -f lavfi -i sine=frequency=440:duration=10 -pix_fmt yuv420p -shortest clip.mp4`.
         Without it, record ten seconds of the screen
       then:
-        - 'clips: The clip shows about 0:10 and plays. Jump to 0:07 and use this moment. The message box gets clip.mp4 at 0:07'
+        - 'clips: Open the panel. The newest clip is already in the player with its still showing, and every clip in the list has a picture. Press Play once and it plays'
+        - 'clips: The clip shows about 0:10. Jump to 0:07 and use this moment. The message box gets clip.mp4 at 0:07. Rename a copy to something 50 letters long. The whole name can be read'
         - 'shot-list: Open shots.md. Two of four shots are ticked, and the one naming missing.mp4 says the clip is missing. Tick one. Only that line of the file changes'
         - 'captions: Open captions.srt beside the clip. Click the third line. The clip jumps to 0:06 and that line is marked'
 
@@ -320,6 +323,7 @@ phases:
         Two ten-second tones. With ffmpeg, run `ffmpeg -f lavfi -i sine=frequency=440:duration=10 mix-01.wav` and the same with 660 for mix-02.wav.
         Python's built-in wave module can make them too
       then:
+        - 'tracks: Open the panel. The newest track is loaded and its waveform is drawn from the file, so a tone and a silent file look different. Press Play once and it plays'
         - 'tracks: Loop 0:02 to 0:04 and let it go round twice. Add a note at 0:03. It is in notes.md under mix-01.wav, and still there after a reload'
         - 'lyrics: Open lyrics.md. Three sections show in order. Clicking a line points at that line number'
         - 'compare: Play mix-01.wav to 0:05 and switch. mix-02.wav carries on from 0:05, within a tenth of a second'
@@ -329,6 +333,7 @@ phases:
       when: code
       given: A scratch git project with one commit
       then:
+        - 'changes: Open the panel with two changed files. The first is chosen and its changes are already showing'
         - 'changes: Edit one file and add another. Both show, with the same added and removed counts as git diff --numstat for the edited one. A git-ignored file does not show'
         - 'preview: Show a local page at 390 pixels wide. An address that is not on this computer is refused'
         - 'checks: Nothing runs until the command is confirmed. A command that exits 1 shows as failed with its output. Changing the command asks again'
@@ -337,6 +342,7 @@ phases:
       module: craft-panels
       when: writing
       then:
+        - 'draft: Open the panel with two drafts in the folder. The one changed last is already open on the page'
         - 'draft: Open draft.md. The count is 59 words, without the title. Ask the agent to change one sentence. The panel shows it without a reload'
         - 'versions: The copy from before that change is listed, and only the changed words are marked. Put it back. The newer text is still in the list'
         - 'sources: Put a note in sources/ and point at it. The agent quotes it correctly'
@@ -346,6 +352,7 @@ phases:
       when: people
       given: The notes in acceptance/fixtures/crafts/people/. Everyone in them is made up
       then:
+        - 'people: Open the panel. Robin is already chosen, with the note showing below'
         - 'people: Robin comes before Ash because Robin is due first. Sam has no next date, shows as not set and comes last'
         - 'next-meeting: Prepare the talk with Robin. Everything on the page is in robin.md, and the note itself did not change'
         - 'follow-ups: Three open items show, each with its person. Tick one. Only that line changes, in that note'
@@ -356,6 +363,7 @@ phases:
       when: business
       given: acceptance/fixtures/crafts/orders.csv
       then:
+        - 'numbers: Open the panel. The newest CSV is already showing as a table, with a total row and one bar chart'
         - 'numbers: 8 rows show. The amount column adds up to 1182.50 from 7 rows, with 1 skipped because it is blank. "Vale, Robin" is one cell, and the cell that starts with = shows as text'
         - 'documents: A two-page PDF opens. A .docx is listed by name'
         - 'this-week: Add a line under Next. It is in week.md, and the other two headings did not change'

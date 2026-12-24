@@ -37,12 +37,25 @@ Run `AC-P0-01` to `AC-P0-05` before Part B. A good-looking window on top of a ch
 
 ## Part B — The Version They'll Open
 
-1. **The look.** Build sections 1 and 2 of [Look and Layout](../spec/design-system.md): their color, light and dark, chats that name themselves, a welcome when it's empty, permission cards in plain words, and rendered Markdown. Leave out the parts that belong to later phases or to modules they didn't pick.
-2. **The craft's first panel,** when the lock has `craft-panels`. [Section 1](../modules/craft-panels/SPEC.md) says what it needs. It's built in the same look, from the start.
-3. **The desktop app.** Follow [The Desktop App](../spec/desktop-app.md): the window, the installed service, their name and icon, and the app in Applications. Skip this step only when the lock says `web-browser`.
-4. **Look at it yourself.** Do section 4 of the look spec with real screenshots, fix the three worst things, then look again.
+1. **Copy the look.** Start from the files in [`look/`](../look/), the way [Look and Layout](../spec/design-system.md) says. Don't write the page or its styles from scratch. The plain test page from Part A goes away.
+2. **Fill it with their work.** Their color, their name, chats that name themselves, a welcome when it's empty, and permission cards in plain words. Leave out the parts that belong to later phases or to modules they didn't pick.
+3. **The craft's first panel,** when the lock has `craft-panels`. It's already laid out in `look/page.html`. [Section 1](../modules/craft-panels/SPEC.md) says what it needs behind it, and section 4 says how it should work.
+4. **The desktop app.** Follow [The Desktop App](../spec/desktop-app.md): the window, the installed service, their name and icon, and the app in Applications. Skip this step only when the lock says `web-browser`.
+5. **Look at it.** Run the picture check in [Look at It Before They Do](../spec/design-system.md#2-look-at-it-before-they-do) against the installed service. Fix what it lists, open the pictures, compare them with `look/pictures/<craft>.png`, and fix the three things that look worst. Take the pictures again.
+
+**You can't call the app ready before step 5.** If you couldn't take pictures, say you haven't seen it and ask for one. Phase 0 stays open until you've looked.
 
 Then stop, open the app for them and let them use it. This is a good place to end the first session.
+
+---
+
+## Tell Them What's Happening
+
+The build takes a while, and a quiet screen looks broken.
+
+- **Before you start,** list the parts in one short message: the background service, the look and their panel, the window and icon, installing it, then checking it. In test builds on an M2 Pro the whole thing took 8 to 15 minutes, plus any downloads. Say it could be longer on theirs.
+- **At each part,** one line on what now works and what's next. Say it in their words, like “Your clips show up now. Next is the window.”
+- **Keep each step short.** Write files in separate steps, not one huge command. Before anything that takes over a minute, say so first.
 
 ---
 
@@ -61,8 +74,16 @@ Verify every P0 scenario in `acceptance/scenarios.yaml`:
 **Part B**
 
 - [ ] `AC-P0-06` (desktop window only): The app opens from Applications with its own name and icon, and a reply carries on after its window is closed.
-- [ ] `AC-P0-07`: Light and dark both look right at two window sizes, and every text color is readable.
-- [ ] `AC-P0-08`: Chats name themselves, the empty window welcomes them, and permission cards make sense to someone who doesn't code.
+- [ ] `AC-P0-07`: `.recipe/look/report.txt` says `PASS` for the installed app, and you've opened its pictures and compared them with the one for their craft.
+- [ ] `AC-P0-08`: Chats name themselves, the empty window welcomes them, and permission cards lead with plain words.
 - [ ] The checks for the craft's first panel.
 
-Update `.recipe/lock.yaml` (`phases.P0: passed`) before starting Phase 1. Leave `P1`, `P2` and `P3` as `pending`, not `skipped`, so a later session knows there's more to pick up.
+**Close it out.** These three get forgotten, and the next session relies on them:
+
+1. Commit at the end of Part A, and again when the checks above pass. Commit the pictures and `report.txt` with it, and leave out the compiled check. Without a commit there's no version to go back to.
+2. Set `phases.P0` to `passed` in `.recipe/lock.yaml`, in that second commit. If something is still open, leave it at `in_progress` and tell them what's left.
+3. Tell them what you checked, what you couldn't, and show them a picture.
+
+If they find something wrong when they try it, set it back to `in_progress`, fix it and take the pictures again.
+
+Do all of that before starting Phase 1. Leave `P1`, `P2` and `P3` as `pending`, not `skipped`, so a later session knows there's more to pick up.

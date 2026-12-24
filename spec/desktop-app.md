@@ -8,7 +8,7 @@ A page in the browser is the fallback, for someone who can't or doesn't want to 
 
 ## 1. What It Takes
 
-Measured on an Apple silicon Mac in December 2026, starting with no Rust installed. Check what they already have, say what's missing with its size, and get a yes for each one.
+Measured on an Apple silicon Mac in December 2026, starting with no Rust installed. Check what they already have first. One question can cover all the missing tools, as long as it lists each one with what it's for and its size, and says they can say no to any of them. If they say no to one the window needs, use the browser page.
 
 | Tool | Disk | Needed for |
 | --- | --- | --- |
@@ -33,6 +33,7 @@ The background service serves the page. The window is a small Tauri program that
 
 - **The window signs itself in.** Its native side reads the token file, asks for a one-time code and opens the page with it ([architecture, section 4](./architecture.md#4-security--trust-boundaries)). The token never goes into the page.
 - **The page gets one native command,** dragging the window by its top strip, and only from its own address. In Tauri that's a capability with `remote.urls` set to the exact local address and `core:window:allow-start-dragging`. Everything else is refused.
+- **The window's own buttons sit over the chat list.** In Tauri that's `titleBarStyle: "Overlay"` with `hiddenTitle: true`. Have the window's native side set `document.documentElement.dataset.app = 'mac'` before the page loads. `look.css` then leaves 46 pixels above New chat for them.
 - **The window stays on its own address.** A link in a reply opens in their normal browser.
 
 Why not bundle the page inside the window? Then there would be two copies to keep in step, and the browser fallback would be a second thing to build and test.
@@ -63,7 +64,8 @@ Why not bundle the page inside the window? Then there would be two copies to kee
 - **Draw a simple icon.** A rounded square in their accent with one plain shape that fits their work, such as a page, a waveform or a play triangle. Keep it readable at 32 pixels and leave a margin so it matches its neighbours in the Dock. Draw it as an SVG and let `tauri icon` make the sizes. Never use another company's mark.
 - **Install it** to `/Applications`, or `~/Applications` if they don't have admin rights. On Linux, make a `.deb` or an AppImage with a menu entry. Then open it from there, not from the build folder.
 - An app built on their own computer opens without a warning. It isn't signed with Apple, so a copy they send to somebody else won't.
-- **Give them three plain commands** in the README: update, stop, and uninstall. Uninstall closes the window first, then removes the app, the service and the window's leftovers in `~/Library`. It asks before it deletes their chats, and it never touches their work.
+- **Give them three plain commands** in the README: update, stop, and uninstall. Uninstall asks once, closes the window, then removes the app, the service and the window's leftovers in `~/Library`. It asks before it deletes their chats, and it never touches their work.
+- **Close the window by its program's full path,** with an ordinary `pkill -f "^/Applications/<App>.app/Contents/MacOS/"`, and wait until it's gone before you delete anything. Asking it to quit through `osascript` can stop on a permission question and leave it running, and an open window can write its leftovers back. Test the script with the window open, then install again.
 
 ---
 

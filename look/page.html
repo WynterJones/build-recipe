@@ -1,0 +1,168 @@
+<!doctype html>
+<!-- The window, with nothing in it. Copy this file, look.css and parts.js into the app.
+     1. Change the title and --pick. 2. Delete the panels they didn't choose.
+     3. Fill the empty parts from the service: clone a <template>, set its text, append it.
+     Keep the class names. look.css and check.swift both use them.
+     Using React or something else? Move this markup into components and keep the classes.
+     sample.js shows how each part gets filled. It's only for pictures, so don't copy it. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>THEIR APP</title>
+<link rel="stylesheet" href="look.css">
+</head>
+<body>
+
+<svg hidden>
+  <symbol id="i-plus" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></symbol>
+  <symbol id="i-x" viewBox="0 0 16 16"><path d="m4 4 8 8m0-8-8 8"/></symbol>
+  <symbol id="i-check" viewBox="0 0 16 16"><path d="m3 8.5 3.2 3L13 4.5"/></symbol>
+  <symbol id="i-up" viewBox="0 0 16 16"><path d="M8 13V3.5M4 7.2 8 3.2l4 4"/></symbol>
+  <symbol id="i-right" viewBox="0 0 16 16"><path d="m6 3.5 4.5 4.5L6 12.5"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 16 16"><rect x="4" y="4" width="8" height="8" rx="1.5"/></symbol>
+  <symbol id="i-play" viewBox="0 0 16 16"><path d="M5 3.2v9.6a.6.6 0 0 0 .9.5l7.6-4.8a.6.6 0 0 0 0-1L5.9 2.7a.6.6 0 0 0-.9.5Z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 16 16"><rect x="4" y="3" width="3" height="10" rx="1"/><rect x="9" y="3" width="3" height="10" rx="1"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 16 16"><path d="M2 12.2V4a1 1 0 0 1 1-1h3l1.6 1.8H13a1 1 0 0 1 1 1v6.4a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1Z"/></symbol>
+  <symbol id="i-file" viewBox="0 0 16 16"><path d="M4 13V3a1 1 0 0 1 1-1h4l3 3v8a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1Zm5-11v3h3"/></symbol>
+  <symbol id="i-film" viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M5 3v10M11 3v10M2 8h3m6 0h3"/></symbol>
+  <symbol id="i-ai" viewBox="0 0 16 16"><path d="M8 2v3.4M8 10.6V14M2 8h3.4M10.6 8H14M3.8 3.8l2.4 2.4M9.8 9.8l2.4 2.4M12.2 3.8 9.8 6.2M6.2 9.8l-2.4 2.4"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 16 16"><path d="M8 1.8 13 4v3.6c0 3.2-2 5.4-5 6.6-3-1.2-5-3.4-5-6.6V4Z"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 16 16"><path d="M8 2.4 14.2 13H1.8ZM8 6.4v3M8 11.2v.1"/></symbol>
+  <symbol id="i-loop" viewBox="0 0 16 16"><path d="M3 7.4A3.9 3.9 0 0 1 6.9 3.5h5.6M10.4 1.4l2.1 2.1-2.1 2.1M13 8.6a3.9 3.9 0 0 1-3.9 3.9H3.5M5.6 14.6l-2.1-2.1 2.1-2.1"/></symbol>
+  <symbol id="i-list" viewBox="0 0 16 16"><path d="M3 4.5h10M3 8h10M3 11.5h10"/></symbol>
+  <symbol id="i-panel" viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M9.5 3v10"/></symbol>
+  <symbol id="i-half" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.6"/><path d="M8 2.4v11.2a5.6 5.6 0 0 0 0-11.2Z" fill="currentColor"/></symbol>
+</svg>
+
+<div class="app" id="app" data-panel="open">
+
+  <nav aria-label="Chats">
+    <div class="strip" data-tauri-drag-region></div>
+    <button class="btn new" id="new-chat"><svg class="i"><use href="#i-plus"/></svg>New chat</button>
+    <ul class="chats" id="chats"></ul>
+    <label class="pick"><svg class="i"><use href="#i-half"/></svg><select id="theme" aria-label="Light or dark">
+      <option value="">Match my computer</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+  </nav>
+
+  <main>
+    <header data-tauri-drag-region>
+      <button class="icon list-button" id="show-list" aria-label="Chats"><svg class="i"><use href="#i-list"/></svg></button>
+      <h1 id="title" data-tauri-drag-region></h1>
+      <button class="icon" id="show-panel" aria-label="Show the panel" hidden><svg class="i"><use href="#i-panel"/></svg></button>
+    </header>
+
+    <!-- A new chat shows this instead of #log. The heading comes from their IKIGAI.md, the starters from their craft. -->
+    <section class="welcome" id="welcome"><h2></h2></section>
+    <section class="log" id="log" aria-live="polite" hidden></section>
+
+    <form class="composer" id="composer">
+      <div class="chips" id="chips"></div>
+      <textarea id="message" rows="1" aria-label="Message" placeholder="Say what you want done"></textarea>
+      <div class="foot">
+        <label class="pick"><svg class="i"><use href="#i-folder"/></svg><select id="folder" aria-label="Folder"></select></label>
+        <span class="pick" id="tool"><svg class="i"><use href="#i-ai"/></svg><span></span></span>
+        <label class="pick"><svg class="i"><use href="#i-shield"/></svg><select id="mode" aria-label="Permission"></select></label>
+        <button class="send" id="send" aria-label="Send"><svg class="i"><use href="#i-up"/></svg></button>
+      </div>
+    </form>
+  </main>
+
+  <aside class="panel" id="panel" aria-label="Your files">
+    <header data-tauri-drag-region>
+      <div class="tabs" role="tablist"></div>
+      <button class="icon" id="hide-panel" aria-label="Close the panel"><svg class="i"><use href="#i-x"/></svg></button>
+    </header>
+    <div class="body" id="files"></div>
+  </aside>
+</div>
+
+<!-- ===== Parts of the chat ===== -->
+<!-- class "on" for the open chat, "needs" while it waits for an answer. Swap .state for <span class="spin"> while it works. -->
+<template id="t-chat"><li><button class="chat"><span></span><span class="amber state" hidden>Needs you</span></button></li></template>
+<template id="t-starter"><button class="btn" type="button"></button></template>
+<template id="t-quoted"><div class="quoted"></div></template>
+<template id="t-mine"><div class="mine"></div></template>
+<template id="t-reply"><div class="reply"></div></template>
+<template id="t-step"><details class="step"><summary><svg class="i"><use href="#i-check"/></svg><span class="what"></span><span class="quiet more"></span></summary><pre class="exact"></pre></details></template>
+<template id="t-chip"><span class="chip"><svg class="i"><use href="#i-file"/></svg><span></span><button type="button" aria-label="Remove"><svg class="i"><use href="#i-x"/></svg></button></span></template>
+<!-- Fill this one with permissionCard() from parts.js. -->
+<template id="t-card">
+  <section class="card" tabindex="-1">
+    <h3></h3>
+    <p class="why quiet"></p>
+    <p class="warn" hidden><svg class="i"><use href="#i-alert"/></svg><span></span></p>
+    <div class="change" hidden><div class="was"></div><div class="now"></div></div>
+    <details><summary>Show the exact command</summary><pre class="exact"></pre></details>
+    <div class="answers">
+      <button class="btn main" data-answer="allow_once">Allow once</button>
+      <button class="btn" data-answer="deny">Don’t allow</button>
+      <button class="btn plain" data-answer="allow_session">Allow this for the whole chat</button>
+    </div>
+  </section>
+</template>
+
+<!-- ===== Panels. Keep theirs, delete the rest. ===== -->
+<template id="p-clips">
+  <div class="screen">
+    <video playsinline preload="metadata"></video>
+    <div class="bar"><button class="play" aria-label="Play"><svg class="i solid"><use href="#i-play"/></svg></button><span class="at">0:00</span><input type="range" min="0" max="1000" value="0" aria-label="Place in the clip"><span class="of">0:00</span></div>
+  </div>
+  <div class="act"><button class="btn main point">Use this moment</button><span class="quiet where"></span></div>
+  <ul class="rows files"></ul>
+</template>
+<!-- A clip with no still gets <span class="still"><svg class="i"><use href="#i-film"/></svg></span> instead of the picture. -->
+<template id="t-clip"><li><button class="row"><img class="still" alt=""><span class="name"></span><span class="end length"></span><span class="end size"></span></button></li></template>
+
+<template id="p-tracks">
+  <h2><b class="file"></b><span class="quiet count"></span></h2>
+  <audio preload="metadata"></audio>
+  <div class="wave"></div>
+  <div class="bar" style="padding:0"><button class="play" aria-label="Play"><svg class="i solid"><use href="#i-play"/></svg></button><span><span class="at">0:00</span> <span class="quiet">/ <span class="of">0:00</span></span></span><button class="btn loop-button"><svg class="i"><use href="#i-loop"/></svg><span>Loop a part</span></button><button class="btn main point" style="margin-left:auto">Use this part</button></div>
+  <h3>Notes <span class="quiet" style="font-weight:400">saved in notes.md</span></h3>
+  <ul class="rows whole notes"></ul>
+  <h3>In this folder</h3>
+  <ul class="rows files"></ul>
+</template>
+<template id="t-timed"><li><button class="row"><time></time><span class="name"></span></button></li></template>
+<template id="t-file"><li><button class="row"><svg class="i quiet"><use href="#i-file"/></svg><span class="name"></span><span class="end"></span></button></li></template>
+
+<template id="p-changes">
+  <ul class="rows whole files"></ul>
+  <div class="scroll" style="overflow-y:auto;display:flex;flex-direction:column;gap:12px"></div>
+  <p class="quiet" style="font-size:14px">Click a line to ask about it</p>
+</template>
+<template id="t-diff"><h3></h3><div class="diff"></div></template>
+<template id="t-line"><button><span></span><span></span><span></span></button></template>
+
+<template id="p-draft">
+  <h2><b class="file"></b><span class="quiet count"></span></h2>
+  <article class="sheet"></article>
+  <div class="act"><button class="btn main point" disabled>Quote in chat</button><span class="quiet where">Select a sentence to point at it</span></div>
+</template>
+
+<template id="p-people">
+  <ul class="rows files"></ul>
+  <h2><b class="file"></b></h2>
+  <div class="note"></div>
+  <div class="act"><button class="btn main point">Ask about this note</button></div>
+</template>
+<template id="t-person"><li><button class="row"><span class="who"></span><span class="name"><b></b><small></small></span><span class="end"><b></b><small></small></span></button></li></template>
+<template id="t-todo"><label><input type="checkbox"><span></span></label></template>
+
+<template id="p-numbers">
+  <h2><b class="file"></b><span class="quiet count"></span></h2>
+  <div class="sheet-table"><table><thead><tr></tr></thead><tbody></tbody><tfoot><tr></tr></tfoot></table></div>
+  <div class="act"><button class="btn main point">Ask about this row</button><span class="quiet where"></span></div>
+  <h3 class="chart"></h3>
+  <div class="bars"></div>
+</template>
+<template id="t-bar"><div><span></span><i></i><span class="quiet"></span></div></template>
+
+<script type="module">
+  import { start } from './parts.js';
+  start();
+  // Their app's own code starts here: sign in, load the chats, fill the parts.
+</script>
+</body>
+</html>
