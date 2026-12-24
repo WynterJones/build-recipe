@@ -61,7 +61,16 @@ Everything here is optional except the look, the desktop app or its browser fall
 
 **Before you start:** you need a Mac or a Linux computer, and at least one AI command-line tool that's installed and signed in. Your AI plan pays for the building, and Phase 0 is the biggest piece. A desktop app also needs [some free tools](./spec/desktop-app.md#1-what-it-takes): about 2 GB on a Mac that already has Apple's Command Line Tools, and about 4 GB on one that doesn't. If you'd rather not, you get the same app as a page in your browser. Windows hasn't been tried.
 
-**What's been tried:** version 1.6 was built once from this recipe alone, by Claude Code on a Mac: Phase 0 and the music panel, as a page in the browser. Linux, the desktop window, the other five crafts and the always-on helper haven't had that test yet. Have your AI run the checks in `acceptance/scenarios.yaml` and tell you what passed on your computer.
+**What's been tried:** Claude Code built version 1.6 twice on a Mac from this recipe alone, with nobody helping during the builds.
+
+- **Writing, as an installed desktop app.** One round of questions and one build, in about 15 minutes. At API prices that's about $2 of usage. It opened from Applications with its own name and icon. The window was closed partway through a long reply and opened again about 20 seconds later. The reply had carried on, with nothing missing. The rest was checked with real clicks and typing, in light and dark.
+- **Music, as a page in the browser.** Phase 0 and the Tracks panel, before this version's look was added.
+
+That Mac already had Rust, Go and Node on it, so expect a longer first build if yours doesn't. The recipe was fixed wherever a build got something wrong, and the last few fixes haven't been through a fresh build. Not tried yet: Linux, the video, code, people and business panels, Codex or Antigravity doing the building, and the always-on helper. Have your AI run the checks in `acceptance/scenarios.yaml` and tell you what passed on your computer.
+
+<img src="./assets/example-writing.png" alt="The writing app from that build in light mode. Chats on the left, a chat about one sentence in the middle, and the chapter on a page at the right with that sentence marked in yellow" width="100%" />
+
+<sub><em>The writing app from that build, on a made-up novel. Yours gets your own name, color and panels.</em></sub>
 
 ## Working from a local checkout
 
@@ -170,6 +179,7 @@ build-recipe/
 ├── OPEN_RECIPE.md                # The Open Recipe format standard
 ├── SPEC_VERSION                  # Semver (1.6.0)
 ├── assets/
+│   ├── example-writing.png       # The writing app from a test build
 │   └── wireframe.png             # Diagram of how the parts connect
 ├── interview/
 │   ├── protocol.md               # Auto-detect + <=7 questions + lockfile generation

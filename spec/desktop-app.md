@@ -59,11 +59,11 @@ Why not bundle the page inside the window? Then there would be two copies to kee
 
 ## 4. Name, Icon and Install
 
-- Use the name they chose everywhere: the app, the window, the menu, the Dock. Give it an identifier made from their name and the app's, like `local.robin.nightdesk`.
+- Use the name they chose everywhere: the app, the window, the menu, the Dock. Give it an identifier made from their name and the app's, in the form `local.<their name>.<the app>`.
 - **Draw a simple icon.** A rounded square in their accent with one plain shape that fits their work, such as a page, a waveform or a play triangle. Keep it readable at 32 pixels and leave a margin so it matches its neighbours in the Dock. Draw it as an SVG and let `tauri icon` make the sizes. Never use another company's mark.
 - **Install it** to `/Applications`, or `~/Applications` if they don't have admin rights. On Linux, make a `.deb` or an AppImage with a menu entry. Then open it from there, not from the build folder.
 - An app built on their own computer opens without a warning. It isn't signed with Apple, so a copy they send to somebody else won't.
-- **Give them three plain commands** in the README: update, stop, and uninstall. Uninstall removes the app, the service and the window's leftovers in `~/Library`. It asks before it deletes their chats, and it never touches their work.
+- **Give them three plain commands** in the README: update, stop, and uninstall. Uninstall closes the window first, then removes the app, the service and the window's leftovers in `~/Library`. It asks before it deletes their chats, and it never touches their work.
 
 ---
 

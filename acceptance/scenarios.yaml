@@ -55,7 +55,7 @@ phases:
       given: The app is installed in Applications (or the app menu on Linux) and its service was started by the computer, not by the chat that built it
       then:
         - Open it from there. Their name and icon show in the Dock and the menu bar, and the page is signed in without anyone doing anything
-        - Ask for something that takes a while. Close the window with its own button while the reply is growing. Wait 10 seconds and open the app again. The same reply is further along or finished, with nothing missing or repeated
+        - Ask for a reply that takes a minute or more, like the numbers 1 to 2500 as words. A short one can finish before the window has closed. Close the window with its own button while it's growing, wait 10 seconds and open the app again. The same reply is further along, and it ends with nothing missing or repeated
         - Do it again with Cmd+Q
         - Stop the service, then open the app. It starts the service itself and shows the chats
         - Drag the window by its top strip. From the page, try any other native command. It's refused
@@ -68,6 +68,7 @@ phases:
         - Screenshot the empty window, a chat with a reply and a permission card, in light and in dark, at 1440x900 and 1100x720. Open the pictures and go through the list in section 4 of spec/design-system.md
         - Measure every text color against what's behind it. Nothing is under 4.5 to 1
         - Change the computer from light to dark with the app open. It follows without a reload
+        - Make the window 900 wide. The chat is still at least 480, and nothing in the message box has wrapped or been cut off
         - Swap the accent for a very different color. Nothing becomes hard to read, and no old color is left behind
 
     - id: AC-P0-08

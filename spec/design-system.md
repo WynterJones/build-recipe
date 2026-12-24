@@ -92,10 +92,12 @@ Everything underneath is still there. One click opens the exact input and output
 
 With a craft, the panel starts open whenever all three parts fit. Without one, it starts closed.
 
+**When they don't all fit, the chat keeps its 480.** The chat list folds away first, behind a button. If that isn't enough, the panel covers the chat, with one press to go back. A built app that skipped this squeezed the chat to 281 pixels in a small window. Long names end in “…” and never wrap onto a second line.
+
 ### Chat list (`Cmd/Ctrl+B`)
 
 - **New chat** at the top (`Cmd/Ctrl+N`), then one line per chat. The selected one is filled with `picked`.
-- **A chat names itself.** The moment the first message is sent, name it from their words: drop greetings and filler, keep the first 2 to 6 words that mean something. After the first reply, ask the same AI tool once, in the background, for a better 2 to 6 word name. Use its smallest model with no tools, and keep the first name if it fails. Skip that second step for a tool whose terms don't allow it (`agy`), or when they'd rather not spend the plan. A name they type is never replaced.
+- **A chat names itself.** The moment the first message is sent, name it from their words: drop greetings and filler, keep the first 2 to 6 words that mean something. After the first reply, ask the same AI tool once, in the background, for a better 2 to 6 word name. Ask for it the way a person would jot it down, so “The missing loaf” and not “Locked Door Loaf Edit”. Use its smallest model with no tools, and keep the first name if it fails. Skip that second step for a tool whose terms don't allow it (`agy`), or when they'd rather not spend the plan. A name they type is never replaced.
 - **An empty chat isn't a chat yet.** It joins the list with its first message. Pressing New chat twice gives one empty chat, not two.
 - A spinner while it's working, amber and “Needs you” when it's waiting. Those float to the top. No dots that look like unread messages.
 - Two folders with chats in them? Add the folder name in `quiet`. With one folder, leave it out.
@@ -113,8 +115,8 @@ The empty window is the first thing they see, so it has to welcome them.
 ### Chat
 
 - Their message sits on the right in a soft bubble, no wider than 85%. The reply is plain text on the canvas, no bubble, no wider than about 70 characters.
-- **Render Markdown** as clean headings, lists, tables, links and code. Sanitize it. Never show raw asterisks.
-- Steps the agent took fold into one quiet line with a tick, like “Changed shots.md, 3 lines”. Thinking folds into one line once it's done.
+- **Render Markdown** as clean headings, lists, tables, links and code. Sanitize it. Never show raw asterisks. Keep single line breaks, which Markdown normally throws away. Without that, a poem, a verse or a page of dialogue runs together.
+- Steps the agent took fold into one quiet line with a tick, like “Changed shots.md, 3 lines”. The same step twice in a row is still one line, “Ran 2 commands”. Thinking folds into one line once it's done.
 - Follow the reply as it grows, and stop the moment they scroll up.
 - **Unread opens where reading starts.** A chat with a reply you haven't seen opens with the last line of your message at the top and the reply right under it. A running chat, a waiting approval or a reply that fits on screen opens at the end. Stop holding the position as soon as the person scrolls.
 - Selecting text in a reply offers **Quote**.
@@ -125,8 +127,8 @@ The empty window is the first thing they see, so it has to welcome them.
 This is the one moment they have to decide something, and most people can't read a script. In order:
 
 1. **A plain question** as the title. “Change chapter-04.md?” “Make a new file, fixes.md?” “Read a file outside this folder?” “Run a command in the-night-baker?” Never “Allow Bash?”. Don't claim to know what a command does. A command they've named themselves, like a project's tests, can use that name.
-2. **Why**, in the agent's own words and marked as its words: “Claude says: compare the loudness of both mixes”. Claude Code sent a reason on only one of three cards in a real build. When there isn't one, say “Claude didn't say why. It's fine to say no and ask.”
-3. **Exactly what**, always in view. For a file, the lines that change. For a command, the command in monospace. Past 4 lines, fold it with **Show all**.
+2. **Why**, in the agent's own words and marked as its words: “Claude says: compare the loudness of both mixes”. Claude Code sent a reason on only one of three cards in a real build. When a command comes without one, say “Claude didn't say why. It's fine to say no and ask.” Leave that line out for a change to a file, because they can read the change.
+3. **Exactly what**, always in view. For a file, the lines that change. Mark single words only when most of the line stays the same. When more than about a third of it changes, show the old version and then the new one, each in one piece. For a command, the command in monospace. Past 4 lines, fold it with **Show all**.
 4. **Allow once** is the filled button. **Don't allow** is outlined. **Allow this for the whole chat** is plain text. `Y`, `N` and `A` work when the card has focus and no text box does.
 
 ### Message box
@@ -151,7 +153,7 @@ A real terminal in the chat's folder, closed by default. Leave the button out fo
 ## 3. Window Details and Shortcuts
 
 - **Mac:** the window buttons sit in the top left of the chat list, with room around them and no second title bar. The strip along the top drags the window.
-- **Scrollbars** are 6px, rounded, and only show while scrolling or on hover. They never move the layout.
+- **Scrollbars** are 6px, rounded, and only show while scrolling or on hover. They never move the layout. Draw them yourself. A Mac with a mouse plugged in shows its own thick ones all the time.
 - **Keyboard:** everything works without a mouse, in a sensible order.
   - `Cmd/Ctrl+N` new chat, with the cursor in the message box
   - `Cmd/Ctrl+K` command menu: jump to a chat, switch folder or AI, show a panel
