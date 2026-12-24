@@ -2,11 +2,11 @@
 
 # Build
 
-### **Build your own personal AI coding studio — shaped around how you actually work.**
+### **Build your own AI workspace — shaped around the work you actually do.**
 
-*An [Open Recipe](https://openrecipe.wynter.ai) — not open source. Zero lines of app code. Point your AI coding agent at this repo: it asks a few quick questions about your machine, tools, and workflow, then builds your own workspace and background engine from scratch. Add companion screens if you need them.*
+*An [Open Recipe](https://openrecipe.wynter.ai) — not open source. Zero lines of app code. Point your AI coding agent at this repo: it asks what you make and how you work, then builds your own desktop app and background engine from scratch. For code, video, music, writing, managing people or running a business.*
 
-[![Open Recipe](https://img.shields.io/badge/Open_Recipe-v1.5.0-818cf8?style=flat-square)](./SPEC_VERSION)
+[![Open Recipe](https://img.shields.io/badge/Open_Recipe-v1.6.0-818cf8?style=flat-square)](./SPEC_VERSION)
 [![App Code](https://img.shields.io/badge/App_Code-0_Lines-34d399?style=flat-square)](./OPEN_RECIPE.md)
 [![Harnesses](https://img.shields.io/badge/Harnesses-Claude_%C2%B7_Codex_%C2%B7_Antigravity_%C2%B7_OpenRouter_%C2%B7_Local-e59560?style=flat-square)](#modules)
 [![License: MIT](https://img.shields.io/badge/License-MIT-71717a?style=flat-square)](./LICENSE)
@@ -23,21 +23,42 @@
 
 ## Start with the part you keep doing by hand
 
-Read [what I kept in Build](spec/field-guide.md). The Mac runs my coding sessions. I reply from my phone, mark up a page on my iPad and dictate a note to Pip on my watch. Your first version might need one window.
+Read [what I kept in Build](spec/field-guide.md). The Mac runs my coding sessions. I reply from my phone, mark up a page on my iPad and dictate a note on my watch. Your first version might need one window.
 
-## New in 1.5
+## Pick what you make
 
-- **Beside the chat:** a page preview with phone and tablet sizes, a usage bar with pacing hints, a prompt queue you can see, and a folder button that follows the agent.
-- **More than one chat:** three workflow modes, plus an optional command chat that opens and watches the others without getting between you and them.
-- **Other screens:** view another computer you own, and a phone that catches up properly after a lost connection.
-- **Recording:** every chat stays hidden until you mark it public.
-- **Corrected:** OpenRouter and local models are their own choices now, with OpenCode as the engine underneath. You can still add OpenCode or another ACP CLI yourself. Older workflow presets are gone.
+Everybody gets the same chats and the same engine. What changes is the panel beside the chat, and it only ever shows plain files in a folder you choose.
 
-The features above are optional, and a 1.4 lock still validates. Two checks are new for everyone: a copied reply pastes cleanly, and a queued prompt goes out once. The reasons are in decisions [07](./decisions/07-command-chat-without-a-middleman.md), [08](./decisions/08-private-by-default-recording.md) and [09](./decisions/09-embedded-pages-and-remote-screens.md).
+| You | First panel | Try this first |
+|---|---|---|
+| [Make videos](./profiles/crafts/video.yaml) | Your clips, with a player | Turn a rough idea into a shot list |
+| [Make music](./profiles/crafts/music.yaml) | Your bounces, with loops and timed notes | Turn listening notes into a fix list |
+| [Build software](./profiles/crafts/code.yaml) | What the agent changed, line by line | Fix one bug, with a check that proves it |
+| [Write](./profiles/crafts/writing.yaml) | Your draft, updating as it's edited | Tighten one page and keep the original |
+| [Manage people](./profiles/crafts/people.yaml) | One note per person, soonest talk first | Prepare for one conversation |
+| [Run a business](./profiles/crafts/business.yaml) | An export as a table, with totals | Answer one question from one CSV |
+
+You don't need the app for the last column. Each of those works in the AI tool you already have.
+
+**What it won't do:** connect to your calendar, bank, editor or music program, hear a track or watch a video for you. If you want one of those links, that's a separate job with its own keys and risks.
+
+## New in 1.6
+
+- **Six kinds of work:** [craft panels](./modules/craft-panels/SPEC.md) for video, music, code, writing, people and business. The first one comes right after Phase 0.
+- **Several chats, one project:** each gets [its own copy](./decisions/10-parallel-chats-get-their-own-copy.md) and the finished work comes back together. When your computer is full, a new chat can start on another one you own.
+- **Less tidying:** a chat can ask to be settled, you look once, and it files itself. Search and filters cover active, settled and archived chats.
+- **A lead chat that stays free:** it hands work out, keeps talking to you and tells you when something's done.
+- **Small things:** a real browser window in the desktop version, a different sound for each kind of news, and unread chats that open where reading starts.
+- **An always-on helper, if you want one:** [OpenClaw or Hermes](./modules/always-on-helper/SPEC.md), kept in its own account, with the risks spelled out and an off switch.
+- **Taken out:** recording mode and the dictation example.
+
+Everything here is optional except the unread rule, which has one new check. Locks from 1.0 onwards still validate.
 
 ## Send this to your agent
 
-> Read https://github.com/WynterJones/build-recipe starting at AGENTS.md. Ask what slows me down, check which tools I already use and propose the smallest version of my own coding workspace. Confirm the folder and scope with me before writing anything. Start with one real agent. Prove that I can close the window and reconnect to the same task. Leave optional screens out until I ask.
+> Read https://github.com/WynterJones/build-recipe starting at AGENTS.md. Ask what I make and what slows me down, check which tools I already use and propose the smallest version of my own workspace. Confirm the folder and scope with me before writing anything. Start with one real agent. Prove that I can close the window and reconnect to the same task. Then build the one panel that fits my work. Leave everything else out until I ask.
+
+**Before you start:** you need a Mac or a Linux computer, and at least one AI command-line tool that's installed and signed in. Your AI plan pays for the building, and Phase 0 is the biggest piece. Windows hasn't been tried.
 
 ## Working from a local checkout
 
@@ -48,7 +69,7 @@ git clone https://github.com/WynterJones/build-recipe.git
 cd build-recipe
 ```
 
-Then give your coding agent one prompt:
+Then give your agent one prompt:
 
 ```text
 Read AGENTS.md and interview me to build my own version of Build.
@@ -57,9 +78,9 @@ Read AGENTS.md and interview me to build my own version of Build.
 Your agent will:
 1. **Auto-detect** your OS, installed coding CLIs (`claude`, `codex`, `agy`, `opencode`), and local toolchains.
 2. **Confirm `IKIGAI.md` first** — start from this repo's [`IKIGAI.md`](./IKIGAI.md) to settle *why* your version should exist (and what it will refuse to become) before writing a single line of code.
-3. **Interview you** in ≤ 7 focused questions to pick your stack, harnesses, and optional modules.
+3. **Interview you** in ≤ 7 focused questions about your work, your tools and any extras. If you've already answered some in a setup guide, paste that line and they're skipped.
 4. **Create a fresh repo** for *your* app with your root `IKIGAI.md`, validated `.recipe/lock.yaml`, and `.recipe/decisions.md`.
-5. **Build in verified vertical slices** — starting with a working persistent daemon + real native harness in Phase 0 before layering visual polish and extensions.
+5. **Build in verified vertical slices** — starting with a working persistent daemon + real native harness in Phase 0, then your first panel, before layering visual polish and extensions.
 
 > **No Build source code lives here.** You own 100% of the code your agent writes, in the stack you choose, with zero upstream lock-in.
 
@@ -79,7 +100,7 @@ Read [`OPEN_RECIPE.md`](./OPEN_RECIPE.md) for the full philosophy behind the for
 
 Most coding GUIs break down in one of three ways: terminals fight visual workflows (broken screenshot pasting, noisy tool logs), AI orchestrator middlemen degrade quality, and thin desktop wrappers die whenever the window closes or reloads.
 
-This recipe encodes the six core tenets that make Build work daily:
+This recipe encodes the six core tenets that make Build work daily. You don't need to follow this part to use it. Your agent does.
 
 - **Native stateful harnesses only** — speaks directly to `claude` bidirectional `stream-json`, `codex app-server`, `agy acp`, and generic ACP. No `-p` one-shot chat loops and no LLM middleman.
 - **Persistent background daemon** — all agent processes, PTYs, approvals, and streams live in a headless OS-supervised daemon. Close or reload the window while the host is awake. To keep working while a laptop sleeps, run the task on another machine that stays awake.
@@ -92,7 +113,7 @@ This recipe encodes the six core tenets that make Build work daily:
 
 ## Choose Your Starting Profile
 
-During the interview, your agent recommends one of three curated profiles:
+A profile is about size: how many computers and AI tools. It goes with any kind of work above. Your agent recommends one of three, and most people want the first:
 
 | Profile | Best For | Includes |
 |---|---|---|
@@ -115,10 +136,12 @@ Only the modules you choose during the interview get built into your studio:
 | [`harness-antigravity`](./modules/harness-antigravity/SPEC.md) | `agy acp` JSON-RPC 2.0, native modes + `--sandbox`, `session/fork`, `--add-dir` multi-folder, rich attachments, cached `agy usage --json` quota, strict ToS guardrails |
 | [`harness-opencode-and-local`](./modules/harness-opencode-and-local/SPEC.md) | OpenRouter with your own key, local LM Studio / Ollama models, any ACP CLI, optional media and utility sidecar |
 | [`self-hosting-and-mods`](./modules/self-hosting-and-mods/SPEC.md) | Live HMR UI self-editing, guarded atomic daemon swap, `~/.build/mods/` live mods + safe mode |
-| [`handoff-and-workflows`](./modules/handoff-and-workflows/SPEC.md) | Zero-loss deterministic cross-harness handoff (`Cmd+Shift+H`), native `session/fork` `/btw` & chat branching, thread settlement + safe worktree cleanup, honest hover summaries, Best of N, Builder + Verifier and Council modes, optional command chat |
+| [`handoff-and-workflows`](./modules/handoff-and-workflows/SPEC.md) | Zero-loss deterministic cross-harness handoff (`Cmd+Shift+H`), native `session/fork` `/btw` & chat branching, thread settlement + safe worktree cleanup, honest hover summaries, Best of N, Builder + Verifier and Council modes, optional command chat, separate copies for parallel chats and overflow to another computer |
 | [`a2ui-and-media`](./modules/a2ui-and-media/SPEC.md) | Built-in `build_ui` MCP server for interactive A2UI cards, sandboxed generative HTML widgets (`render_widget`), on-demand voice summaries (`speak` + Listen TTS), inline visual/audio stacks, and browser demo capture |
 | [`plugins-and-companion`](./modules/plugins-and-companion/SPEC.md) | Opt-in UI plugin slots (`headerAction`, `composerAction`, `settingsPanel`, `background`), companion chat, scheduled routines & approval stamps |
-| [`daily-use`](./modules/daily-use/SPEC.md) | Quick Capture, side questions, activity history, page preview, usage pacing, a visible prompt queue, folder following and a private recording mode |
+| [`daily-use`](./modules/daily-use/SPEC.md) | Quick Capture, side questions, activity history, page preview, usage pacing, a visible prompt queue, folder following, finding and filing old chats, and sounds |
+| [`craft-panels`](./modules/craft-panels/SPEC.md) | One panel for your files beside the chat, for video, music, code, writing, people or business, with up to two more per craft |
+| [`always-on-helper`](./modules/always-on-helper/SPEC.md) | A separate assistant through OpenClaw or Hermes, in its own account, that drafts and leaves the sending to you |
 | [`remote-and-mobile`](./modules/remote-and-mobile/SPEC.md) | Private Tailscale multi-machine mesh, bearer pairing, remote image paste/PTY, optional phone, tablet review and watch capture surfaces, and a view of another computer you own |
 
 ---
@@ -142,7 +165,7 @@ build-recipe/
 ├── AGENTS.md                     # Agent entry point & strict execution protocol (<2k tokens)
 ├── CLAUDE.md / GEMINI.md         # 1-line pointers -> AGENTS.md
 ├── OPEN_RECIPE.md                # The Open Recipe format standard
-├── SPEC_VERSION                  # Semver (1.5.0)
+├── SPEC_VERSION                  # Semver (1.6.0)
 ├── assets/
 │   └── wireframe.png             # Concept architectural wireframe
 ├── interview/
@@ -152,7 +175,8 @@ build-recipe/
 ├── profiles/
 │   ├── 01-local-single-harness.yaml
 │   ├── 02-multi-harness-studio.yaml
-│   └── 03-multi-machine-and-mobile.yaml
+│   ├── 03-multi-machine-and-mobile.yaml
+│   └── crafts/                   # video, music, code, writing, people, business
 ├── spec/
 │   ├── field-guide.md            # The daily workflows behind the spec
 │   ├── principles.md             # Six tenets & explicit non-goals
@@ -171,16 +195,19 @@ build-recipe/
 │   ├── 06-sandboxed-generative-ui-and-audio-mcp.md
 │   ├── 07-command-chat-without-a-middleman.md
 │   ├── 08-private-by-default-recording.md
-│   └── 09-embedded-pages-and-remote-screens.md
+│   ├── 09-embedded-pages-and-remote-screens.md
+│   ├── 10-parallel-chats-get-their-own-copy.md
+│   ├── 11-panels-are-views-of-files.md
+│   └── 12-the-helper-is-a-separate-worker.md
 ├── phases/                       # Bounded vertical slices with explicit exit gates
 │   ├── P0-vertical-slice.md
 │   ├── P1-persistence-and-recovery.md
 │   ├── P2-studio-ux.md
 │   └── P3-extensions.md
-├── modules/                      # 10 self-contained opt-in capability specs
+├── modules/                      # 12 self-contained opt-in capability specs
 └── acceptance/
     ├── scenarios.yaml            # Declarative Given/When/Then checks per phase & module
-    └── fixtures/                 # Synthetic stream, approval, crash & reload fixtures
+    └── fixtures/                 # Synthetic stream, approval, crash & reload fixtures, and sample files for each craft
 ```
 
 </details>

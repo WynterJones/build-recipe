@@ -8,7 +8,7 @@ An **Open Recipe** ships **zero lines of application source code**. Instead, it 
 
 1. **A Reason for Being (`IKIGAI.md`)** — one screen, six headings (`Reason`, `For`, `Without it`, `Never`, `Enough`, `Verdict`) settling *why* the software should exist before any interview or code ([ikigai.wynter.ai](https://ikigai.wynter.ai)).
 2. **An Agent Entry Point (`AGENTS.md`)** — exact reading order, execution rules, and hard invariants.
-3. **An Interactive Interview (`interview/`)** — auto-detects the builder's environment, confirms their own `IKIGAI.md`, asks a handful of high-leverage questions, and generates a validated `.recipe/lock.yaml` tailored to their machine, stack, and goals.
+3. **An Interactive Interview (`interview/`)** — auto-detects the builder's environment, confirms their own `IKIGAI.md`, asks a handful of questions that change the plan, and generates a validated `.recipe/lock.yaml` tailored to their machine, stack, and goals.
 4. **Curated Profiles (`profiles/`)** — sensible starting combinations so users don't accidentally assemble an untested Frankenstein stack.
 5. **A Strict Normative Spec (`spec/` & `decisions/`)** — principles, architecture, state-machine lifecycles, machine-readable API/event contracts, design tokens, and short ADRs explaining *why* non-obvious decisions exist.
 6. **Phased Vertical Slices (`phases/` & `modules/`)** — bounded build stages and opt-in capability modules so an AI coding agent builds something real and working in one session before layering extras.

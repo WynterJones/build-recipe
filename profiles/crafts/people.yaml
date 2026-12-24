@@ -1,0 +1,30 @@
+id: people
+name: Managing people
+summary: >
+  You have a team and too many threads in your head. One plain note for each person, so you walk into a
+  conversation knowing what you promised last time.
+
+first_task: >
+  Prepare for one conversation you have coming up. Turn your notes on that person into one page: what they're
+  working on, what you said you'd do and two questions worth asking.
+first_task_needs: Notes on one person, in any plain text file. No app needed.
+first_task_proof: Everything on the page is in your notes. Anything the AI wasn't sure about is marked as a question.
+
+first_panel: people
+later_panels: [next-meeting, follow-ups]
+
+opens:
+  - .md
+  - .txt
+  - .csv
+  - .pdf
+names_only:
+  - exports from HR or payroll systems
+
+uses_if_present: []
+
+say_plainly:
+  - The notes live on this computer. Whatever a chat reads from them goes to the AI company behind the tool they use, so say that before the first note is opened.
+  - Leave out health, pay and anything they wouldn't want that person to read.
+  - No scores, no rankings and no advice on who to hire, promote or let go. That call belongs to a person.
+  - There's no calendar or chat connection. Dates come from the notes.

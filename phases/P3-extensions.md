@@ -30,11 +30,18 @@ Implement enabled modules in dependency order, verifying each module's acceptanc
    - `modules/remote-and-mobile/SPEC.md`
    - *Verify:* Remote daemon binds loopback + Tailscale IP only, authenticates via bearer pairing, streams turns + remote PTY + remote image uploads cleanly, and notifies a paired client only when notifications are enabled.
 
+7. **Craft Panels (`craft-panels`):**
+   - `modules/craft-panels/SPEC.md`
+   - *Verify:* The first panel may already be done, right after P0. Build the later ones named in `craftPanels` here, and run the AC-CRAFT checks for each.
+8. **Always-On Helper (`always-on-helper`):**
+   - `modules/always-on-helper/SPEC.md`
+   - *Verify:* The AC-HELPER checks pass on the real install, from the helper's own account, before it gets a job. This one is set up beside the app, and adds no code to it.
+
 ---
 
 ## Apply the interview choices
 
-For `remote-and-mobile`, run AC-MOD-REMOTE plus only the AC-SCREEN checks named by `screens`. For `handoff-and-workflows`, run AC-MOD-HANDOFF plus the AC-WORKFLOW checks named by `workflowModes`. For `daily-use`, follow [the daily use spec](../modules/daily-use/SPEC.md) after its P2 prerequisites. Run the AC-DAILY checks matching `dailyWorkflows`. A scenario with a `when` field applies only to the corresponding selection. Mark other checks skipped. Never claim a physical device was tested from a desktop preview.
+For `remote-and-mobile`, run AC-MOD-REMOTE plus only the AC-SCREEN checks named by `screens`. For `handoff-and-workflows`, run AC-MOD-HANDOFF plus the AC-WORKFLOW checks named by `workflowModes`. For `daily-use`, follow [the daily use spec](../modules/daily-use/SPEC.md) after its P2 prerequisites. Run the AC-DAILY checks matching `dailyWorkflows`. For `craft-panels`, run AC-CRAFT-FILES, AC-CRAFT-SAFE and AC-CRAFT-POINT, then the lines for the chosen panels in that craft's check. A scenario with a `when` field applies only to the corresponding selection. Mark other checks skipped. Never claim a physical device was tested from a desktop preview.
 
 ## Completion Gate
 

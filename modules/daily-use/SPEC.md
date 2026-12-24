@@ -22,10 +22,12 @@ Use the authenticated session summary and telemetry contracts. Count a prompt on
 
 A small browser window that floats over the studio, so checking a change doesn't mean leaving the conversation. Give it an address bar, a handful of tabs and fixed sizes for a phone, a tablet and a desktop. The reference uses 390×844, 768×1024, 1280×800 and 1440×900, plus a size that follows the window, with zoom from 35% to 125%.
 
+* **In a desktop shell, use a real browser view.** Tauri and similar shells can host a separate web view beside the main one. Pages that refuse to be framed just work, sign-ins last and most of the copy rules below aren't needed. Give it its own storage, no bridge to the app and no daemon token. Cap the tabs (12 in the reference). In a browser-only app, use the frame described next.
 * Load the page directly first. Some sites refuse to be framed. When the probe says so, offer a read-only copy fetched by the daemon and label it, because it won't behave exactly like the real page. If the probe itself fails, try the direct page.
 * The fetched copy follows [ADR 09](../../decisions/09-embedded-pages-and-remote-screens.md): GET only, no scripts, no private addresses, no studio credentials, a time limit and a size limit.
 * Keep links opening in the person's normal browser until they choose this one.
 * Don't promise history you can't see. Clicks inside a framed page aren't visible to the studio.
+* It's for the person. An agent doesn't get to drive a browser that's signed in as them.
 
 ### Know what's left (`usage`)
 
@@ -59,14 +61,30 @@ When the agent moves into another project, move the folder button, theme, branch
 
 The session's folder really moves, so the next turn starts there. Show the change where the person will notice it and let them put it back. The permission mode and extra folders stay as they were. This reads tool calls, so a command that failed can still move it.
 
-### Record without leaking (`recording`)
+### Finish and find (`tidy`)
 
-A mode for streams and screen recordings. Turning it on hides every chat until the person marks one public. Public chats show prompts and replies only. Tools, diffs, files, terminals, approvals, attachments, plugins and notifications stay hidden. Mask anything that looks like a key, token, private address, email, home path or long number, and show “Redacted” in its place.
+Three lists: Active, Settled and Archived. Finished chats leave the first one without anybody filing them.
 
-* If the setting or a chat's visibility can't be read, hide everything. See [ADR 08](../../decisions/08-private-by-default-recording.md).
-* Masking changes the screen, not the conversation. The agent still gets the original text.
-* An approval that arrives mid-recording says to pause the recording. Don't show its contents.
-* Say plainly that masking can't catch everything.
+* Settling, the review step and the 3-day archive follow [ADR 05](../../decisions/05-thread-settlement-and-safe-cleanup.md).
+* A chat waiting for review stays in Active and looks different from one that's simply unread.
+* Search looks inside messages as well as titles, in whichever list is open. Show the line that matched. If another list has matches, say how many.
+* Filter by project, AI tool and date. Show which filters are on, with one click to clear them.
+* Opening an old chat doesn't move it. Sending a message does, back to Active.
+* Search runs on this computer and returns the first 50. Load a chat's full history only when it's opened.
+
+### Know by ear (`sounds`)
+
+A short sound when a chat needs you or finishes, so you can look away.
+
+* One sound for each role: a chat finished, a chat needs approval and, if there's a command chat, the command chat replied. Let a folder or a single chat have its own.
+* Wait about 2 seconds after a turn ends before playing anything. Agents often stop and start again, and a false chime teaches people to ignore it. Approvals play right away.
+* One finished turn plays once, even if the window reconnects or has two tabs open.
+* Off, volume and “only when I'm looking elsewhere” are the settings that matter. Every sound also has something to see.
+* Use sounds you have the right to use, and keep their license file. The person can add their own.
+
+### Recording mode (`recording`, retired)
+
+Not offered since 1.6, because the reference app took it out. If an older lock names it, build it from [ADR 08](../../decisions/08-private-by-default-recording.md) and run its check.
 
 ### Proof
 

@@ -1,0 +1,34 @@
+id: video
+name: Making videos
+summary: >
+  You have a folder of clips and a rough idea. The chat keeps the plan, the words and the file names straight
+  while you cut in the editor you already use.
+
+first_task: >
+  Turn one rough idea or transcript into a shot list. Save it as shots.md next to the clips, with a line for
+  each shot and the clip that covers it. Leave a gap where nothing covers it yet.
+first_task_needs: One page of notes or a transcript, and a folder of clips. No app needed.
+first_task_proof: Every clip named in shots.md exists in the folder, and no clip file changed.
+
+first_panel: clips
+later_panels: [shot-list, captions]
+
+opens:                       # Shown inside the app
+  - .mp4
+  - .mov
+  - .webm
+  - .m4v
+  - .srt
+  - .vtt
+  - .md
+names_only:                  # Listed by name, with a button that shows the file in its folder
+  - editor project files
+  - camera formats the window can't play, such as ProRes, R3D and BRAW
+
+uses_if_present:
+  - "ffmpeg: read a clip's exact length and size, pull a still, or trim a copy"
+
+say_plainly:
+  - The AI reads names, notes and captions. It hasn't watched the clip unless someone gave it stills.
+  - Making captions from speech needs a transcription tool they already have. Nothing here includes one.
+  - This isn't an editor. The cut happens in theirs.

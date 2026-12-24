@@ -1,6 +1,6 @@
 # ADR 08 — Recording Is Private by Default
 
-- **Status:** Accepted (optional module feature)
+- **Status:** Retired in 1.6. The reference app took this feature out, so the recipe doesn't offer it any more. A 1.5 lock that names `recording` still validates and can still be built from this page.
 - **Date:** 2026-12-22
 
 ## Context

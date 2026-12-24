@@ -1,0 +1,29 @@
+id: code
+name: Building software
+summary: >
+  You have a project in git. Watch what the agent changed, line by line, without leaving the conversation.
+
+first_task: >
+  Fix one small bug you've been stepping around, with a test or a check that fails before the fix and passes after it.
+first_task_needs: One git project with its changes committed. No app needed.
+first_task_proof: The check failed first, passes now, and the diff only touches what the fix needed.
+
+first_panel: changes
+later_panels: [preview, checks]
+
+opens:
+  - source files and plain text
+  - .md
+  - .json
+  - .png
+  - .jpg
+  - .svg as an image
+names_only:
+  - build output, installed packages and anything git ignores
+
+uses_if_present:
+  - "The project's own test command, once the person has confirmed it"
+
+say_plainly:
+  - A green check means that command passed. It doesn't mean the feature works.
+  - This isn't a full editor. Open the file in theirs for a long manual edit.

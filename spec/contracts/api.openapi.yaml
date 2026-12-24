@@ -1,12 +1,13 @@
 openapi: 3.1.0
 info:
   title: Build Daemon Local & Mesh API
-  version: 1.5.0
+  version: 1.6.0
   description: >
     Normative HTTP + WebSocket contract between the Build UI shell (or mobile companion)
     and the persistent background daemon (`buildd`). All endpoints except `GET /health`
     require Bearer token authentication (`Authorization: Bearer <token>` from `~/.build/auth.token`).
-    `GET /api/preview/page` takes a short-lived preview token instead and rejects the daemon token.
+    `GET /api/preview/page` and `GET /api/panels/media` take their own short-lived tokens instead
+    and reject the daemon token.
     Every JSON array field MUST serialize as `[]`, never `null`.
 
 servers:
@@ -25,6 +26,11 @@ components:
       type: apiKey
       in: query
       name: token
+    mediaToken:
+      type: apiKey
+      in: query
+      name: token
+      description: Works for one file and expires
 
   schemas:
     HealthResponse:
@@ -426,6 +432,183 @@ paths:
       responses:
         "200":
           description: Batch settlement result counts
+
+  /api/sessions/{id}/settle-request:
+    post:
+      summary: The chat's own agent asks to settle. Marks it for review and leaves it active
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Session with settleRequestedAt set
+        "409":
+          description: A turn, an approval or a background agent is still going
+
+  /api/sessions/search:
+    get:
+      summary: Search titles and messages in one list (module daily-use, tidy workflow)
+      parameters:
+        - { in: query, name: q, required: true, schema: { type: string, minLength: 1, maxLength: 200 } }
+        - { in: query, name: state, schema: { type: string, enum: [active, settled, archived], default: active } }
+        - { in: query, name: folder, schema: { type: string } }
+        - { in: query, name: harness, schema: { type: string } }
+        - { in: query, name: since, schema: { type: string, format: date } }
+        - { in: query, name: limit, schema: { type: integer, minimum: 1, maximum: 50, default: 50 } }
+      responses:
+        "200":
+          description: Matches with a short excerpt, plus how many the other lists have
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [matches, otherCounts]
+                properties:
+                  matches:
+                    type: array
+                    items:
+                      type: object
+                      required: [sessionId, title, excerpt]
+                      properties:
+                        sessionId: { type: string }
+                        title: { type: string }
+                        excerpt: { type: string }
+                  otherCounts:
+                    type: object
+                    additionalProperties: { type: integer, minimum: 0 }
+
+  /api/panels/{sessionId}/files:
+    get:
+      summary: Files in the chat's folder that a craft panel shows (module craft-panels)
+      parameters:
+        - { name: sessionId, in: path, required: true, schema: { type: string } }
+        - { in: query, name: panel, required: true, schema: { type: string, description: An id from craftPanels } }
+      responses:
+        "200":
+          description: Files relative to the chat's folder. Empty array when there's nothing to show
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [files, truncated]
+                properties:
+                  truncated: { type: boolean, description: True when a limit was reached }
+                  files:
+                    type: array
+                    items:
+                      type: object
+                      required: [path, size, modifiedAt, canOpen]
+                      properties:
+                        path: { type: string }
+                        size: { type: integer, minimum: 0 }
+                        modifiedAt: { type: string, format: date-time }
+                        canOpen: { type: boolean }
+                        reason: { type: string, description: One plain line when it can't open }
+
+  /api/panels/{sessionId}/file:
+    get:
+      summary: Read one text file for a panel
+      parameters:
+        - { name: sessionId, in: path, required: true, schema: { type: string } }
+        - { in: query, name: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Text plus a version (such as a hash) to send back when saving
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [text, version, truncated]
+                properties:
+                  text: { type: string }
+                  version: { type: string }
+                  truncated: { type: boolean }
+        "403":
+          description: The real path is outside the chat's folder
+    put:
+      summary: Save one of the small text files a panel is allowed to write
+      parameters:
+        - { name: sessionId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [panel, path, text, version]
+              additionalProperties: false
+              properties:
+                panel: { type: string }
+                path: { type: string }
+                text: { type: string }
+                version: { type: string, description: Empty string for a new file }
+      responses:
+        "200":
+          description: Saved, with the new version
+        "403":
+          description: Outside the folder, or not a file this panel may write
+        "409":
+          description: The file changed since it was read. Nothing was saved
+
+  /api/panels/{sessionId}/media-token:
+    post:
+      summary: Token for one media file, so a player can load it without the daemon token
+      parameters:
+        - { name: sessionId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [path]
+              properties:
+                path: { type: string }
+      responses:
+        "200":
+          description: Token and expiry
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [token, expiresAt]
+                properties:
+                  token: { type: string }
+                  expiresAt: { type: string, format: date-time }
+        "403":
+          description: The real path is outside the chat's folder
+
+  /api/panels/{sessionId}/reveal:
+    post:
+      summary: Show a file in its folder. Never opens or runs it
+      parameters:
+        - { name: sessionId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [path]
+              properties:
+                path: { type: string }
+      responses:
+        "204":
+          description: Folder shown
+        "403":
+          description: The real path is outside the chat's folder
+
+  /api/panels/media:
+    get:
+      summary: Stream the file a media token was made for
+      security:
+        - mediaToken: []
+      responses:
+        "200":
+          description: Whole file
+        "206":
+          description: The requested range. Players need this to skip around
+        "401":
+          description: Missing or expired token, or the daemon token was used
 
   /api/tts:
     post:

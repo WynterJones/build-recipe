@@ -19,10 +19,31 @@
   "dependentSchemas": {
     "screens": {"properties": {"modules": {"contains": {"const": "remote-and-mobile"}}}},
     "dailyWorkflows": {"properties": {"modules": {"contains": {"const": "daily-use"}}}},
-    "workflowModes": {"properties": {"modules": {"contains": {"const": "handoff-and-workflows"}}}}
+    "workflowModes": {"properties": {"modules": {"contains": {"const": "handoff-and-workflows"}}}},
+    "craftPanels": {"required": ["crafts"], "properties": {"modules": {"contains": {"const": "craft-panels"}}}},
+    "helper": {"properties": {"modules": {"contains": {"const": "always-on-helper"}}}}
   },
   "if": {"properties": {"modules": {"contains": {"const": "daily-use"}}}},
   "then": {"required": ["dailyWorkflows"]},
+  "allOf": [
+    {
+      "if": {"properties": {"modules": {"contains": {"const": "craft-panels"}}}},
+      "then": {"required": ["crafts", "craftPanels"]}
+    },
+    {
+      "if": {"properties": {"modules": {"contains": {"const": "always-on-helper"}}}},
+      "then": {"required": ["helper"]}
+    },
+    {
+      "if": {"required": ["workflowModes"], "properties": {"workflowModes": {"contains": {"const": "overflow"}}}},
+      "then": {
+        "properties": {
+          "modules": {"contains": {"const": "remote-and-mobile"}},
+          "workflowModes": {"contains": {"const": "parallel-copies"}}
+        }
+      }
+    }
+  ],
   "properties": {
     "recipe": {
       "type": "string",
@@ -43,7 +64,8 @@
         "name": { "type": "string", "minLength": 1 },
         "targetDir": { "type": "string", "minLength": 1 },
         "defaultWorkspaceRoot": { "type": "string", "minLength": 1 },
-        "stateDir": { "type": "string", "default": "~/.build" }
+        "stateDir": { "type": "string", "default": "~/.build" },
+        "port": { "type": "integer", "minimum": 1024, "maximum": 65535, "default": 7420, "description": "Set when 7420 is taken" }
       }
     },
     "profile": {
@@ -58,7 +80,7 @@
       "type": "object",
       "required": ["os", "arch"],
       "properties": {
-        "os": { "type": "string", "enum": ["macos", "linux", "windows-wsl", "windows"] },
+        "os": { "type": "string", "enum": ["macos", "linux", "windows-wsl", "windows"], "description": "macos and linux are the targets. Either Windows value means the person chose to try an untested platform. Add a line about it to deviations" },
         "arch": { "type": "string" },
         "hasTailscale": { "type": "boolean" },
         "hasXcode": { "type": "boolean" }
@@ -109,14 +131,45 @@
           "a2ui-and-media",
           "plugins-and-companion",
           "remote-and-mobile",
-          "daily-use"
+          "daily-use",
+          "craft-panels",
+          "always-on-helper"
         ]
       },
       "uniqueItems": true
     },
     "screens": {"type": "array", "uniqueItems": true, "minItems": 1, "items": {"enum": ["phone", "tablet", "watch", "host"]}},
-    "dailyWorkflows": {"type": "array", "uniqueItems": true, "minItems": 1, "items": {"enum": ["capture", "aside", "history", "preview", "usage", "queue", "follow", "recording"]}},
-    "workflowModes": {"type": "array", "uniqueItems": true, "minItems": 1, "items": {"enum": ["best-of-n", "builder-verifier", "council", "command-chat"]}},
+    "dailyWorkflows": {"type": "array", "uniqueItems": true, "minItems": 1, "items": {"enum": ["capture", "aside", "history", "preview", "usage", "queue", "follow", "recording", "tidy", "sounds"]}, "description": "recording is retired in 1.6. It still validates for older locks and isn't offered any more"},
+    "workflowModes": {"type": "array", "uniqueItems": true, "minItems": 1, "items": {"enum": ["best-of-n", "builder-verifier", "council", "command-chat", "parallel-copies", "overflow"]}},
+    "crafts": {
+      "type": "array", "uniqueItems": true, "minItems": 1,
+      "description": "In the order the person gave them. The first one's panel opens by default",
+      "items": {"enum": ["video", "music", "code", "writing", "people", "business"]}
+    },
+    "craftPanels": {
+      "type": "array", "uniqueItems": true, "minItems": 1,
+      "description": "Only the panels they picked. Which craft each belongs to is in profiles/crafts/",
+      "items": {
+        "enum": [
+          "clips", "shot-list", "captions",
+          "tracks", "lyrics", "compare",
+          "changes", "preview", "checks",
+          "draft", "versions", "sources",
+          "people", "next-meeting", "follow-ups",
+          "numbers", "documents", "this-week"
+        ]
+      }
+    },
+    "helper": {
+      "type": "object",
+      "required": ["product", "runsOn", "reach"],
+      "additionalProperties": false,
+      "properties": {
+        "product": { "type": "string", "enum": ["openclaw", "hermes"] },
+        "runsOn": { "type": "string", "enum": ["second-computer", "separate-account"], "description": "Never the person's own login" },
+        "reach": { "type": "string", "enum": ["read-and-draft", "ask-first"], "description": "ask-first needs a passing AC-HELPER-ASK for every tool that acts" }
+      }
+    },
     "deviations": {
       "type": "array",
       "items": { "type": "string" },

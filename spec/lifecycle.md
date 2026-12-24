@@ -49,6 +49,8 @@ Allowed states per approval request (`requestId`): `pending | allow_once | allow
 Separate organizational state from execution status via one canonical enum: `active | pinned | settled | archived` (see `decisions/05-thread-settlement-and-safe-cleanup.md`):
 
 - **Settled** sits between `active` and `archived`: a quiet collapsible drawer for finished threads that automatically returns to `active` if the user sends a new message.
+- An agent can ask to settle its own chat. That sets `settleRequestedAt` and nothing else. The chat stays `active`, marked for review, until the person opens it and moves on. A new message clears the mark.
+- A settled chat moves to `archived` after 3 days by default. Archiving changes the list it's in and nothing else.
 - Settling a thread MUST close only **idle** session terminals (never interrupting active foreground processes) and MUST remove a managed Git worktree ONLY when clean (`dirty == 0`), merged (or PR merged), and unshared by any other active session.
 - **Honest Progress Readouts:** Hover cards and session summaries MUST NOT report `"100% done"` while a session is running, awaiting user input/approval, or open-ended (`progress` is nullable; omit percentage bars when no bounded completion ratio exists).
 
@@ -61,6 +63,15 @@ A prompt sent during a running turn that can't be steered becomes a queued promp
 - A failed or cancelled turn holds the queue and says why. Never send a stack of follow-ups to a turn that broke.
 - **Send now** steers when the harness can. Otherwise the prompt moves to the front and waits.
 - Count a prompt that's `sending` as an active turn, so a daemon swap waits for it. A held queue is saved with the session and survives a swap.
+
+### 3.3 Copies of a Project
+
+With `parallel-copies` on, a chat in its own copy has a `projectCopy` with one state: `pending | merged | uncommitted | conflict | failed`.
+
+- Only the end of a turn, a settle or a retry can start a merge. One runs at a time for each project.
+- A merge never touches files in a folder where a chat is working. It waits as `pending`.
+- `conflict` goes to the chat that made the commits, twice at most, then to the person.
+- A daemon restart picks up `pending` and `failed` ones. It never starts again from the beginning or throws a copy away.
 
 ---
 

@@ -1,0 +1,11 @@
+1
+00:00:00,000 --> 00:00:02,500
+I closed the window by accident.
+
+2
+00:00:03,000 --> 00:00:05,500
+I thought I'd lost the whole thing.
+
+3
+00:00:06,000 --> 00:00:09,000
+It was still there when I came back.

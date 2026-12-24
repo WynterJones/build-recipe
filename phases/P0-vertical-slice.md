@@ -5,6 +5,10 @@
 
 ---
 
+`7420` and `~/.build` are the defaults. Use `project.port` and `project.stateDir` from `.recipe/lock.yaml` when they're set, everywhere this recipe names either one.
+
+---
+
 ## Scope
 
 Build strictly the minimum working spine:
@@ -32,3 +36,5 @@ Verify every P0 scenario in `acceptance/scenarios.yaml`:
 - [ ] `AC-P0-04`: Explicit `POST /api/sessions/{id}/cancel` stops an active turn and transitions session status cleanly to `idle`/`done`.
 
 Update `.recipe/lock.yaml` (`phases.P0: passed`) before starting Phase 1.
+
+If the lock has `craft-panels`, build the craft's first panel now, before Phase 1 ([section 1](../modules/craft-panels/SPEC.md) says what it needs). Then stop and let the person use it. This is a good place to end the first session.

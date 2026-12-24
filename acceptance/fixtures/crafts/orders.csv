@@ -1,0 +1,9 @@
+order,customer,date,amount,note
+1001,"Vale, Robin",2026-09-02,120.00,first order
+1002,Ash Lin,2026-09-14,340.50,
+1003,Sam Okoro,2026-10-01,75.00,=1+1
+1004,"Vale, Robin",2026-10-20,210.00,"asked for ""rush"""
+1005,Ash Lin,2026-11-03,-40.00,refund
+1006,Sam Okoro,2026-11-18,,not paid yet
+1007,Ash Lin,2026-12-01,382.00,
+1008,"Vale, Robin",2026-12-12,95.00,

@@ -1,0 +1,33 @@
+id: music
+name: Making music
+summary: >
+  You have a folder of bounces and a head full of notes. Play a mix beside the chat, loop the part that bothers
+  you and write down what to fix without losing the moment.
+
+first_task: >
+  Turn your listening notes on one mix into an ordered fix list. Save it as notes.md beside the track, with a
+  time for each line and the biggest problem first.
+first_task_needs: One track and whatever you'd say about it out loud. No app needed.
+first_task_proof: Each line has a time inside the track's length, and the audio file didn't change.
+
+first_panel: tracks
+later_panels: [lyrics, compare]
+
+opens:
+  - .wav
+  - .mp3
+  - .m4a
+  - .flac
+  - .ogg
+  - .md
+  - .txt
+names_only:
+  - session files from any music program
+  - AIFF, when the window can't play it
+
+uses_if_present:
+  - "ffmpeg: read exact length and sample rate, or make an MP3 copy to send someone"
+
+say_plainly:
+  - Assume the AI hasn't heard the track. It works from your notes, the times you mark and the lyrics.
+  - This isn't a place to record or mix. That stays in the program they use now.

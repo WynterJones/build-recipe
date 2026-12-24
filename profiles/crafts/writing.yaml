@@ -1,0 +1,29 @@
+id: writing
+name: Writing
+summary: >
+  You have a draft. Read it beside the chat as it changes, keep the version you liked and point at the sentence you mean.
+
+first_task: >
+  Tighten one page you've already written. Save it as a new file beside the original, with a short list of what
+  got cut and why.
+first_task_needs: One page of your own writing in a .md or .txt file. No app needed.
+first_task_proof: The original is untouched, the new one is shorter, and no fact, name or number was added.
+
+first_panel: draft
+later_panels: [versions, sources]
+
+opens:
+  - .md
+  - .txt
+  - .pdf
+names_only:
+  - .docx
+  - .pages
+  - .scriv
+
+uses_if_present:
+  - "pandoc, or textutil on a Mac: make a .md copy of a Word file, then work on the copy"
+
+say_plainly:
+  - Word and Pages files open in their own programs. A converted copy can lose comments and tracked changes.
+  - The AI's version is a suggestion. The original stays until they replace it themselves.

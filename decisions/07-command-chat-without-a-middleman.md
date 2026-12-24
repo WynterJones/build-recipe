@@ -17,8 +17,12 @@ Allow one command chat, as long as nothing sits between the person and the work:
 4. **Approvals stay with the person.** Files, shell and network follow each chat's own permission mode. The reference lets the app tools themselves (open, read, follow up, settle) run without a card so the board keeps moving. That's a tradeoff. Offer Ask for those too, and record the choice in `.recipe/decisions.md`.
 5. **It's off to the side.** The studio opens in the normal workspace. Someone who never touches the command view loses nothing.
 
+6. **It's always free to talk (added in 1.6).** The command chat answers first, hands longer work to another chat and ends its turn. It never waits for a chat or keeps checking on one. A message sent while it's working joins that turn when the harness can steer, so nothing sits in a queue.
+7. **The daemon brings the news (added in 1.6).** The daemon remembers which chats it's waiting on. When one finishes, fails or stops for approval, the daemon gives the command chat the result. Results that land within about 5 seconds, or while it's busy, arrive together. Each is told once.
+
 ## Consequences
 
-- `## Never` in `IKIGAI.md` still says no autonomous middleman. A command chat acts when the person sends it a message. Scheduled work belongs to routines.
+- `## Never` in `IKIGAI.md` still says no autonomous middleman. A command chat acts when the person sends it a message, or when work they asked for comes back. It can't treat a report as a new order. Scheduled work belongs to routines.
+- A report that starts a turn that starts a chat that reports could go around forever. Stop after a set number of reports with nobody replying (25 in the reference).
 - One request can now start several turns, so quota goes faster. Set the limit on running chats before turning this on.
 - An error in a field chat has to show up as needs input. A quiet failure on a board looks the same as progress.

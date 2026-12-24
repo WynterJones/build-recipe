@@ -61,6 +61,7 @@ Build is an **obsidian dark-mode studio** designed to disappear beneath your fin
      - Thinking blocks collapse into a compact hairline row showing elapsed time once finished.
      - Tool executions (`Read`, `Edit`, `Write`, `Bash`, `MCP`, `Subagent`) collapse into single-line hairline rows with expandable input/output and inline `+/-` diffs.
      - Interactive Approval cards appear inline with exact command/file preview and `Allow Once (Y)` · `Allow Session (A)` · `Deny (N)`.
+     - **Unread opens where reading starts.** A chat with a reply you haven't seen opens with the last line of your message at the top and the reply right under it. A running chat, a waiting approval or a reply that fits on screen opens at the end. Stop holding the position as soon as the person scrolls.
      - Selecting text in any assistant response offers a 1-click **Quote into Composer** action.
      - **Copy without the app:** `Cmd+C` and the Copy button write clean HTML and Markdown. Keep headings, lists, tables, links and code indentation. Leave out studio colors, buttons, timestamps and unsafe links, so it pastes properly into a document or an email.
    - **Zero-Friction Composer:**
@@ -76,8 +77,11 @@ Build is an **obsidian dark-mode studio** designed to disappear beneath your fin
    - **Files Tab:** Live `Touched This Session` list + quick file preview with 1-click `@mention` + generated media gallery.
    - **Git Tab:** Unified diff viewer with click-a-line to quote/comment straight into the composer + quick commit bar.
 
+   - **Craft panels:** with `craft-panels` on, the person's own panels are the first tabs in this drawer. Files and Git stay for someone who picked `code`, and are off for everyone else unless they ask. See `modules/craft-panels/SPEC.md` for width and small-window rules.
+
 4. **Collapsible Bottom Drawer — Integrated Terminal (`Cmd+J`, closed by default):**
    - Real PTY scoped to the active session's machine and working directory.
+   - Leave the button out for someone who didn't pick `code`. They can turn it on later.
 
 ---
 

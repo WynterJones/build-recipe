@@ -1,7 +1,7 @@
 # Conditional Interview Questions
 # Agents: auto-detect first, skip resolved questions, ask at most 7 total.
 
-version: "1.5.0"
+version: "1.6.0"
 
 autodetect:
   - id: os
@@ -12,30 +12,60 @@ autodetect:
     cmd: "for b in node pnpm go cargo rustc tailscale xcodebuild; do command -v $b >/dev/null && echo $b; done"
   - id: workspace_roots
     cmd: "for d in ~/Work ~/Projects ~/Code ~/dev; do [ -d \"$d\" ] && echo \"$d\"; done"
+  - id: default_port_taken
+    cmd: "curl -s -m 2 -o /dev/null http://127.0.0.1:7420/health && echo 'something already answers on 7420'"
+
+# One line the person may already have, e.g. from a setup guide:
+#   craft=music,video level=full os=mac tools=claude,codex hosting=none always_on=later
+# Every key is optional. Reject an unknown key or value and say which one. Never guess.
+answers:
+  craft:
+    values: [video, music, code, writing, people, business]
+    multi: true
+    skips: [craft]
+  level:
+    values: [light, full]
+    note: "light means no app. See Step 0 of interview/protocol.md."
+  os:
+    values: [mac, linux, windows]
+    note: "Maps to environment.os as macos and linux. What uname says wins."
+  tools:
+    values: [claude, codex, agy, none]
+    multi: true
+    skips: [harnesses]
+    note: "agy maps to antigravity. Skips the question only when exactly one named tool is installed."
+  hosting:
+    values: [cloudflare, hetzner, both, other, none]
+    note: "Not used here. This app runs on the person's own computer."
+  always_on:
+    values: ["yes", later, "no"]
+    note: "yes offers the always-on-helper module in extras. later and no leave it out."
 
 questions:
-  - id: target_dir
-    ask: "Where should I create your new studio repository, and what do you want to name your app?"
-    default: "~/Work/my-build (app name: Build)"
-    affects: ["project.name", "project.targetDir"]
-
-  - id: scope_profile
-    ask: "Which starting profile fits how you actually work?"
-    default: "01-local-single-harness"
+  - id: craft
+    ask: "What do you want this for? Name one, or two if they're both most of your week."
+    multi: true
+    default: "Ask. There's no good default."
+    enables: ["craft-panels"]
+    note: "Put only the first panel of each named craft in craftPanels. The extras question covers the rest."
     options:
-      - value: "01-local-single-harness"
-        label: "Fast Local Single-Harness — 1 machine, 1 CLI harness, fastest path to daily driver"
-        enables: ["core"]
-      - value: "02-multi-harness-studio"
-        label: "Full Local Studio — multiple harnesses, handoff, live UI mods, workbench, workflows"
-        enables: ["core", "self-hosting-and-mods", "handoff-and-workflows", "a2ui-and-media"]
-      - value: "03-multi-machine-and-mobile"
-        label: "Multi-Machine + Mobile — everything above + remote Tailscale daemons and mobile companion"
-        enables: ["core", "self-hosting-and-mods", "handoff-and-workflows", "a2ui-and-media", "remote-and-mobile"]
+      - { value: video, label: "Making videos", file: profiles/crafts/video.yaml }
+      - { value: music, label: "Making music", file: profiles/crafts/music.yaml }
+      - { value: code, label: "Building software", file: profiles/crafts/code.yaml }
+      - { value: writing, label: "Writing", file: profiles/crafts/writing.yaml }
+      - { value: people, label: "Managing people", file: profiles/crafts/people.yaml }
+      - { value: business, label: "Running a business", file: profiles/crafts/business.yaml }
+    affects: ["crafts", "craftPanels"]
+
+  - id: places
+    ask: "I'd call it Build, put the code in <root>/my-build and open new chats in <root>. Change any of those?"
+    default: "Yes to all three, with the first detected root (~/Work, ~/Projects or ~/Code)"
+    affects: ["project.name", "project.targetDir", "project.defaultWorkspaceRoot"]
 
   - id: harnesses
-    ask: "Which native coding harnesses do you want wired up, and which is your primary daily driver?"
-    default: "One installed harness, chosen by the user"
+    ask: "Which AI tool do you use most? That's the only one I'll wire up at first."
+    default: "The one that's installed"
+    skip_if: "exactly one is installed, or the answers line settled it"
     options:
       - value: "claude"
         label: "Claude Code (`claude` stream-json)"
@@ -56,52 +86,69 @@ questions:
         label: "OpenCode with its own configuration, or another ACP CLI"
         enables: ["harness-opencode-and-local"]
 
+  - id: scope_profile
+    ask: "One computer and one AI tool to start?"
+    default: "01-local-single-harness"
+    skip_if: "only one AI tool is installed and they haven't mentioned a second computer"
+    options:
+      - value: "01-local-single-harness"
+        label: "One computer, one AI tool. The quickest one to finish, and you can grow it later."
+        enables: ["core"]
+      - value: "02-multi-harness-studio"
+        label: "One computer, several AI tools, with handoff between them"
+        enables: ["core", "self-hosting-and-mods", "handoff-and-workflows", "a2ui-and-media"]
+      - value: "03-multi-machine-and-mobile"
+        label: "Several computers, plus a phone if you want one"
+        enables: ["core", "self-hosting-and-mods", "handoff-and-workflows", "a2ui-and-media", "remote-and-mobile"]
+
   - id: stack
-    ask: "Do you want the reference stack (Tauri v2 + React/Tailwind + Go daemon), or a different stack?"
-    default: "reference (Tauri v2 + React 19/TypeScript/Tailwind v4 + Go daemon)"
+    ask: "A real desktop window, or a page in your browser? Same app either way."
+    default: "Desktop window when Rust is installed, otherwise the browser"
     options:
       - value: "reference"
-        label: "Tauri v2 + React/TS/Tailwind + Go daemon (Recommended — fast, tiny, native macOS/Linux feel)"
+        label: "Tauri v2 + React/TS/Tailwind + Go daemon (needs Rust and Go)"
       - value: "web-plus-go"
-        label: "Local Web App (React/TS/Tailwind) + Go daemon (no Rust required, runs in browser/PWA)"
+        label: "Browser page (React/TS/Tailwind) + Go daemon (needs Go)"
       - value: "web-plus-node"
-        label: "Local Web App + TypeScript/Node daemon (single-language codebase)"
+        label: "Browser page + TypeScript/Node daemon (needs Node only)"
       - value: "custom"
-        label: "Custom stack (specify desktop shell & daemon language)"
-
-  - id: default_workspace_root
-    ask: "What default workspace root should new chats open in automatically (zero folder-picker ceremony)?"
-    default: "First detected root (~/Work, ~/Projects, or ~/Code)"
-    affects: ["workspace.defaultRoot"]
+        label: "Something else you already know well"
 
   - id: extras
-    ask: "Which optional studio modules do you want included now? (You can always add more later.)"
+    ask: "Your first panel is <first panel for the craft>. Want anything else now, or shall we stop there?"
     multi: true
     default: []
+    note: "Offer their craft's later panels first, then at most one or two below that match something they said."
     options:
-      - value: "self-hosting-and-mods"
-        label: "Self-Hosting & Live UI Mods (HMR self-editing, atomic daemon swap, ~/.build/mods/)"
-      - value: "handoff-and-workflows"
-        label: "Deterministic Handoff, /btw Side Questions & Multi-Agent Workflows"
-        workflowModes: [best-of-n, builder-verifier, council, command-chat]
-      - value: "a2ui-and-media"
-        label: "Interactive A2UI Decision Cards & Inline Media / Demo Recording MCP"
-      - value: "plugins-and-companion"
-        label: "Opt-In UI Plugin Slots, Personal Companion Chat & Scheduled Routines"
-      - value: "remote-and-mobile"
-        label: "Private machine mesh. Select any screens you want for continuing a chat, marking up a preview, dictating a note or viewing another computer you own."
-        screens: [phone, tablet, watch, host]
+      - value: "craft-panels"
+        label: "More panels for your craft"
+        craftPanels: "later_panels in profiles/crafts/<craft>.yaml"
       - value: "daily-use"
         label: "Which repeated action should your studio handle for you?"
-        dailyWorkflows: [capture, aside, history, preview, usage, queue, follow, recording]
+        dailyWorkflows: [capture, aside, history, preview, usage, queue, follow, tidy, sounds]
+      - value: "handoff-and-workflows"
+        label: "Several chats at once: handoff, side questions, separate copies, or one lead chat"
+        workflowModes: [best-of-n, builder-verifier, council, command-chat, parallel-copies, overflow]
+      - value: "a2ui-and-media"
+        label: "Cards and choices you can click inside a reply, and inline media"
+      - value: "self-hosting-and-mods"
+        label: "Change the app from inside the app"
+      - value: "plugins-and-companion"
+        label: "Small on/off add-ons and scheduled jobs"
+      - value: "remote-and-mobile"
+        label: "Your other computers. Pick any screens you want for continuing a chat, marking up a preview, dictating a note or viewing another computer you own."
+        screens: [phone, tablet, watch, host]
+      - value: "always-on-helper"
+        label: "A separate helper that stays awake, through OpenClaw or Hermes. Read the risks in its module first."
+        offer_if: "always_on=yes, or they ask for it"
 
   - id: visual_taste
-    ask: "Keep the reference Obsidian Dark aesthetic (`#09090b`, hairline borders, monochrome chrome), or customize look & feel?"
+    ask: "Dark and quiet, or something else?"
     default: "obsidian-dark"
     options:
       - value: "obsidian-dark"
-        label: "Obsidian Dark (Recommended — calm, razor-sharp, zero badge soup)"
+        label: "Obsidian Dark (`#09090b`, hairline borders, almost no color)"
       - value: "adaptive"
-        label: "Obsidian Dark + Clean Light Mode toggle"
+        label: "Obsidian Dark with a light mode"
       - value: "custom"
-        label: "Custom palette / density / typography"
+        label: "Your own palette, density or type"

@@ -60,6 +60,20 @@
         "startedAt": { "type": "string", "format": "date-time" }
       }
     },
+    "ProjectCopy": {
+      "type": "object",
+      "description": "Present while a chat works in its own copy of a project (module handoff-and-workflows, parallel-copies)",
+      "required": ["path", "root", "base", "branch", "state", "files"],
+      "properties": {
+        "path": { "type": "string", "description": "The copy the chat works in" },
+        "root": { "type": "string", "description": "The original project folder" },
+        "base": { "type": "string", "description": "The branch finished work goes back into" },
+        "branch": { "type": "string" },
+        "state": { "type": "string", "enum": ["pending", "merged", "uncommitted", "conflict", "failed"] },
+        "files": { "type": "array", "items": { "type": "string" }, "description": "Conflicting files, or files left uncommitted" },
+        "detail": { "type": "string" }
+      }
+    },
     "MediaAsset": {
       "type": "object",
       "required": ["id", "name", "path", "kind", "source", "createdAt"],
@@ -95,7 +109,8 @@
             "ui_widget",
             "compaction",
             "media",
-            "system"
+            "system",
+            "report"
           ]
         },
         "text": { "type": "string" },
@@ -124,6 +139,7 @@
         "fromSessionTitle": { "type": "string" },
         "errorKind": { "type": "string", "enum": ["rate_limit", "auth", "generic"] },
         "retryPrompt": { "type": "string" },
+        "reportSessionIds": { "type": "array", "items": { "type": "string" }, "description": "On a report event: the chats it covers. Only the daemon creates these. Refuse them from a client" },
         "resumeAt": { "type": "integer", "description": "Unix epoch ms when auto-resume fires (0 = off)" },
         "contextBefore": { "type": "integer" },
         "contextAfter": { "type": "integer" },
@@ -180,6 +196,8 @@
         "settledAt": { "type": "string", "format": "date-time" },
         "settledReason": { "type": "string" },
         "autoSettleDisabled": { "type": "boolean" },
+        "settleRequestedAt": { "type": "string", "format": "date-time", "description": "The agent asked to settle. The chat stays active, marked for review, until the person has looked" },
+        "projectCopy": { "$ref": "#/$defs/ProjectCopy" },
         "visibility": { "type": "string", "enum": ["private", "public"], "default": "private", "description": "Only read in recording mode. A missing value means private (module daily-use)" },
         "role": { "type": "string", "enum": ["workspace", "command", "field"], "default": "workspace", "description": "command is the one permanent command chat, field is a chat it opened (module handoff-and-workflows)" },
         "folderSource": { "type": "string", "enum": ["default", "picked", "followed"], "description": "How cwd was last set. A folder picked during a turn holds until that turn ends" },

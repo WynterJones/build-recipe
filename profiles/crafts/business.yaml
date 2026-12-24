@@ -1,0 +1,31 @@
+id: business
+name: Running a business
+summary: >
+  You have exports, proposals and a list of things you decided last week. Ask a question about the numbers and
+  see the rows behind the answer.
+
+first_task: >
+  Answer one question from one export, such as which customers haven't ordered in 90 days. Save a one-page
+  answer with the rows it came from.
+first_task_needs: One CSV file you exported yourself. No app needed.
+first_task_proof: Count the rows and add up one column a second way. Both match, and the export didn't change.
+
+first_panel: numbers
+later_panels: [documents, this-week]
+
+opens:
+  - .csv
+  - .tsv
+  - .md
+  - .pdf
+names_only:
+  - .xlsx
+  - .numbers
+
+uses_if_present: []
+
+say_plainly:
+  - It reads files they exported. It isn't connected to a bank, a shop, a CRM or accounting software.
+  - Show which file a number came from and the date on that file. An old export looks just as sure of itself as a new one.
+  - Save a spreadsheet as CSV to use it here. Formulas don't come along.
+  - It's a helper for reading numbers. It isn't tax, legal or accounting advice.

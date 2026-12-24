@@ -23,16 +23,15 @@ BuildPlugin:
 ```
 
 - Persist per-plugin enabled state in `~/.build/config.json` and per-plugin UI settings in namespaced storage (`build.plugin.data.v1.<pluginId>`).
-- Ship 2–3 generic starter plugins as examples (all disabled by default):
+- Ship two generic starter plugins as examples (both disabled by default):
   1. **Prompt Polisher (`composerAction`):** Optional stateless clarity pass that keeps the person's scope and intent (strictly excludes `antigravity`). A checkbox beside Send decides whether it runs, and it's off by default. Offer a rewrite in place so they can read the result first, and a Skip that sends the original.
-  2. **Voice Dictation (`composerAction`):** Local microphone push-to-talk transcription straight into the composer.
-  3. **Local Server Discovery (`headerAction`):** Lists active localhost dev ports in the workspace with 1-click open/star/rename.
+  2. **Local Server Discovery (`headerAction`):** Lists active localhost dev ports in the workspace with 1-click open/star/rename.
 
 ---
 
 ## 2. Optional Companion Chat & Scheduled Routines
 
-For users who want a general-purpose daily agent alongside project threads:
+For users who want a general-purpose daily agent alongside project threads. If they've picked `command-chat`, skip the companion. The reference app had both, and one lead chat did the job.
 
 - **Companion Chat:** A dedicated persistent native-harness thread with its own isolated memory/skills directory (`~/.build/companion/`) and lightweight task list — running directly on the user's chosen native harness (never a crippled wrapper).
 - **Scheduled Routines:** Daemon-native cron/interval jobs stored in `~/.build/routines.json` that spawn a native harness session on schedule, capture the final summary into a clean notification/feed card, and respect `activeTurns` and rate-limit safety.

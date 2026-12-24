@@ -17,6 +17,8 @@ Unite multiple machines (e.g., laptop + always-on desktop + Linux server) inside
   - `Cmd+V` clipboard image paste uploads the image over the authenticated remote daemon endpoint so remote harnesses receive images identically to local ones.
   - Bottom Terminal drawer (`Cmd+J`) attaches to the target machine's `/ws/terminal` PTY cleanly.
 
+- **Overflow:** starting a new chat on whichever computer has room is its own option. See `overflow` in [handoff and workflows](../handoff-and-workflows/SPEC.md).
+
 ---
 
 ## 2. Pairing & Security

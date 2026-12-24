@@ -21,7 +21,9 @@ default_modules:
   - harness-claude         # Replaced by whichever single harness the user selected in interview
 
 optional_upgrades:
+  - craft-panels           # First panel right after P0. See profiles/crafts/
   - daily-use
+  - always-on-helper       # Separate program and account. Only when asked for
   - self-hosting-and-mods
   - a2ui-and-media
   - handoff-and-workflows

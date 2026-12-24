@@ -20,6 +20,12 @@ Introduce a first-class **`settled`** thread state between `active` and `archive
    - **Terminals:** Close ONLY idle PTY shells owned by the settled session; never kill terminals running active foreground commands.
    - **Worktrees:** Remove a session's managed Git worktree ONLY when ALL safety checks pass: (a) managed under Build's worktree root, (b) zero uncommitted/untracked changes (`dirty == 0`), (c) zero unmerged commits (or PR confirmed merged), and (d) no other active session shares that worktree path. If any guard fails, keep the worktree untouched and surface a clear status note (`kept_dirty`, `kept_unmerged`, `kept_shared`) in the toast and chat header.
 
+4. **An agent can ask to settle, and the person decides (added in 1.6):**
+   - Give each chat one tool for settling itself. Tell the agent to use it only when the person asked, as its last step.
+   - It takes effect when the turn ends. The chat stays in the active list, marked for review and unread. It moves to settled once the person has opened it and moved on.
+   - A new message, or **Keep open**, clears the mark. The daemon refuses the request while a turn, an approval or a background agent is still going.
+5. **Settled chats archive themselves (added in 1.6):** After 3 days in settled (a setting), a chat moves to archived. Archiving never deletes the chat, its files or its worktree, and search still finds it.
+
 ## Consequences
 
 - Active chat lists stay focused on live work without forcing premature archiving or losing recent context.

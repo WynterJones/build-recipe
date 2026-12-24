@@ -1,6 +1,6 @@
 # Build — Open Recipe Agent Entry Point
 
-You are reading an **Open Recipe**: a zero-code, agent-buildable specification for **Build**, a personal, local-first AI coding studio backed by a persistent daemon driving native coding harnesses.
+You are reading an **Open Recipe**: a zero-code, agent-buildable specification for **Build**, a personal, local-first AI workspace backed by a persistent daemon driving native coding harnesses. It started as a coding studio. The same core works for someone who makes video or music, writes, manages people or runs a business, with a small panel for their files beside the chat.
 
 Your job is to **interview the user**, align the architecture to their machine and goals, and **build their own personal version from scratch** in a target workspace they choose — NOT inside this recipe repository.
 
@@ -10,6 +10,7 @@ Your job is to **interview the user**, align the architecture to their machine a
 
 Follow these steps in order. Do not skip directly to writing UI code.
 
+0. **Did they paste a line like `craft=music level=full os=mac tools=claude`?** Handle it with Step 0 of `interview/protocol.md` first. `level=light` means no app: offer their craft's first task and stop.
 1. **Read `IKIGAI.md` and core framing (now):**
    - `IKIGAI.md` *(reason for being — the filter and tie-breaker for every scope decision)*
    - `spec/field-guide.md` (examples to adapt, never a mandatory checklist)
@@ -19,10 +20,11 @@ Follow these steps in order. Do not skip directly to writing UI code.
 2. **Confirm `IKIGAI.md` & run the interview (`interview/protocol.md` + `interview/questions.yaml`):**
    - Auto-detect the user's OS, installed coding harness CLIs (`claude`, `codex`, `agy`, `opencode`), toolchains (`node`/`pnpm`, `go`, `rust`, `tailscale`, `xcodebuild`), and workspace root first.
    - Start from this repo's `IKIGAI.md` as a draft and confirm or tailor the user's own `IKIGAI.md` (exact 6 headings, one-sentence `Reason` with no `"and"`, fits on one screen). If their verdict is `"Don't do this project."`, stop cleanly without scaffolding code.
-   - Ask at most **7 concise questions** (skip anything already detected unless ambiguous) and recommend one profile from `profiles/`.
+   - Ask at most **7 concise questions** (skip anything already answered or detected) and recommend one profile from `profiles/`. Read `profiles/crafts/<craft>.yaml` for the craft they name.
    - Confirm the target folder for the user's new app repository, then write `IKIGAI.md` at the repo root plus `.recipe/lock.yaml` (validated against `interview/profile.schema.json`) and `.recipe/decisions.md` inside **their** new app repo.
 3. **Read only the phases and modules enabled in `.recipe/lock.yaml`:**
    - Always execute `phases/P0-vertical-slice.md` → `phases/P1-persistence-and-recovery.md` → `phases/P2-studio-ux.md`.
+   - If `craft-panels` is on, build the craft's first panel straight after P0. The person can stop there and use it.
    - Execute `phases/P3-extensions.md` only for modules listed in `.recipe/lock.yaml`.
    - Before implementing any architectural boundary, read the corresponding ADR in `decisions/`.
    - Before implementing the daemon API or timeline stream, read `spec/contracts/api.openapi.yaml` and `spec/contracts/events.schema.json`.
@@ -44,4 +46,6 @@ Follow these steps in order. Do not skip directly to writing UI code.
    - Never read, copy, proxy, or rotate a vendor CLI's OAuth tokens or Keychain items, never spoof ACP `clientInfo`, and never repurpose `agy -p` as a raw text-completion backend.
    - Remote access (`remote-and-mobile`) is strictly opt-in and requires both private network binding (e.g., Tailscale interface) and explicit bearer token authentication.
 8. **Live CLI probing beats stale assumptions.** Each harness module notes the CLI protocol it expects. At build time, probe the user's installed CLI (`--help`, version, flags) and adapt the adapter to satisfy `spec/contracts/events.schema.json` rather than blindly hardcoding a renamed flag.
-9. **Respect user deviations.** Everything the user changes or customizes after Phase 0 gets recorded in their local `.recipe/decisions.md` so future agent sessions preserve their choices.
+9. **Only claim what ran.** macOS and Linux are the targets. Windows and WSL haven't been tried. Panels show plain files and never pretend to be connected to a calendar, a bank or a music program. If a check couldn't run, say so and leave it open.
+10. **Ask before you install, and never type a password for them.** Install from the official source, one yes at a time. Leave anything already running on their computer alone.
+11. **Respect user deviations.** Everything the user changes or customizes after Phase 0 gets recorded in their local `.recipe/decisions.md` so future agent sessions preserve their choices.

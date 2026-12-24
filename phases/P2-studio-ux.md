@@ -22,6 +22,7 @@
    - Collapsible single-line `tool` cards (`Read`, `Edit` with inline `+/-` diff, `Write`, `Bash`, `MCP`, `Subagent`).
    - Inline interactive `approval` cards with `Y` / `A` / `N` keyboard shortcuts.
    - Sticky-to-bottom auto-scroll that immediately yields when the user scrolls up.
+   - An unread chat opens at the person's last message, with the reply starting right under it (`spec/design-system.md`).
 4. **Collapsible Drawers (Closed by Default):**
    - **Right Workbench Drawer (`Cmd+\`):** `Files` tab (live `Touched This Session` + quick preview + 1-click `@mention`) and `Git` tab (branch, unified diffs, click-a-line to quote into composer).
    - **Bottom Terminal Drawer (`Cmd+J`):** Real PTY over `/ws/terminal` scoped to the session's `cwd`.
@@ -40,5 +41,6 @@ Verify every P2 scenario in `acceptance/scenarios.yaml`:
 - [ ] `AC-P2-04`: Workbench drawer displays real touched files and git diffs for the active session's `cwd`; Terminal drawer runs interactive shell commands in the same `cwd`.
 - [ ] `AC-P2-05`: A copied reply pastes as clean HTML and Markdown.
 - [ ] `AC-P2-06`: Queued prompts survive a reload and go out once, in order.
+- [ ] `AC-P2-07`: An unread chat opens where reading starts.
 
 Update `.recipe/lock.yaml` (`phases.P2: passed`) before starting Phase 3.

@@ -35,7 +35,9 @@ default_modules:
   - remote-and-mobile
 
 optional_upgrades:
+  - craft-panels           # First panel right after P0. See profiles/crafts/
   - daily-use
+  - always-on-helper       # Separate program and account. Only when asked for
 
 first_milestone: >
   Proves local P0–P2 first, then adds Tailscale peer binding, bearer-token pairing, remote PTY and

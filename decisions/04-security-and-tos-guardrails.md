@@ -10,7 +10,7 @@ A personal coding studio wraps shell-executing coding agents over HTTP/WebSocket
 
 ### 1. Local Daemon Hardening
 - Bind strictly to `127.0.0.1:7420` by default — **never `0.0.0.0`**.
-- Require a `0600` 256-bit bearer token (`~/.build/auth.token`) on every HTTP route (except minimal `GET /health`, and the page preview route that takes its own short-lived token in ADR 09) and `/ws`.
+- Require a `0600` 256-bit bearer token (`~/.build/auth.token`) on every HTTP route (except minimal `GET /health`, and the page preview and panel media routes, which take short-lived tokens of their own) and `/ws`.
 - Enforce strict CORS and WebSocket `Origin` allowlists so random websites opened in the user's browser cannot talk to `127.0.0.1:7420`.
 - Store optional BYOK API keys encrypted locally (`0600`, OS Keychain where available), never committed to git or bundled into frontend assets.
 
