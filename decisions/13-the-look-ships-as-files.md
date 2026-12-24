@@ -30,6 +30,8 @@ The same went for step labels, the chat that opens first and a strong accent in 
 
 A people app added three more. A list item showed a raw dash, a sent message showed `@` and a file name, and the note reader it wrote left off the date “20 oct??”. That was the person who'd been waiting longest. So the files now read notes and exports too, in `look/read.js`. Totals are the main reason. A row that quietly doesn't count gives a number that looks right.
 
+A business app used `look/read.js` and got the sums right, then hid them. One badly typed row stretched the table until the Total column was cut off, and two currencies left an empty box where the chart goes. The picture check said `PASS`, because it had nothing to say about either. Now the table wraps, the last amount stays in view, and the check looks for both.
+
 ## Consequences
 
 - Apps will look related on the first day. Their color, name, panel and files make them different, and changing the rest is encouraged.

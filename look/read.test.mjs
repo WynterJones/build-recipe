@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { addUp, byDue, countWords, dayWords, isAmount, readDate, readNumber, readPerson, readTable, skipped } from './read.js';
+import { addUp, byDue, countWords, dayWords, isAmount, missed, readDate, readNumber, readPerson, readTable, skipped } from './read.js';
 
 const today = new Date(2026, 11, 24), crafts = new URL('../acceptance/fixtures/crafts/', import.meta.url);
 const iso = (d) => d && `${d.date.getFullYear()}-${d.date.getMonth() + 1}-${d.date.getDate()}`;
@@ -67,6 +67,21 @@ test('the messy export adds up too, and says what it left out', () => {
     { words: 'Row 12, the file’s own total', why: 'Total, 1,515.50' },
     { words: 'Row 10, blank', why: '' },
   ]);
+});
+test('the total says which rows it missed, next to it', () => {
+  const t = table('orders-two-currencies.csv'), sum = addUp(t, 5);
+  assert.deepEqual([t.rows.length, sum.total, sum.why, countWords(sum)], [10, undefined, 'It mixes £ and €', '6 rows counted, 4 skipped']);
+  assert.equal(missed(sum), 'Not counted: row 11, “to confirm”, and row 12, “2026-11-24, Reed, Marsh & Sons, Sourdough loaf, 10, £3.20, £32.00”');
+  assert.equal(missed(addUp(readTable('a,b\nx,1\ny,two\nz,3'), 1)), 'Not in this total: row 3, “two”');
+  assert.equal(missed(addUp(readTable('a,b\nx,1\ny,\nTotal,1'), 1)), '');
+  assert.match(missed(addUp(readTable('a,b\nx,1\ny,p\nz,q\nw,r\nv,4\nu,5\nt,6'), 1)), /^Not in this total: row 3, “p”, and row 4, “q”, and 1 more$/);
+});
+test('an Excel file with a CSV name says so, and how to fix it', () => {
+  const t = table('really-excel.csv');
+  assert.equal(t.rows.length, 0); assert.match(t.problem, /This is an Excel file.*\.xlsx and open it.*Save As, CSV/);
+  const old = Buffer.from('d0cf11e0a1b11ae1000000', 'hex');
+  for (const how of ['utf8', 'latin1']) assert.match(readTable(old.toString(how)).problem, /\.xls and open it/);
+  assert.match(readTable('a\0b').problem, /isn’t plain text/);
 });
 test('other shapes of file', () => {
   const euro = readTable('Datum;Betrag\n01.12.;1.234\n02.12.;1.000,50\n');

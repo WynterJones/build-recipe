@@ -58,7 +58,7 @@ func open(_ address: URL) {
     _ = js("{const s=document.createElement('script');s.type='module';s.src='\(name)';document.head.append(s)};0")
   }
 }
-let address = args[1].contains("://") ? URL(string: args[1])! : URL(fileURLWithPath: args[1])
+let address = args[1].contains("://") ? URL(string: args[1])! : URL(fileURLWithPath: args[1]).absoluteURL
 open(address)
 guard until("document.querySelector('.app') && document.querySelector('.chats .chat')", 10) else {
   print("The page opened, but there's no chat list in it.\nIt needs the class names from look/page.html, a fresh one-time code, and at least one chat.\nOn screen: \(js("document.body.innerText.slice(0,200)") ?? "")"); exit(1)
@@ -85,6 +85,7 @@ let measure = #"""
     if (e.scrollWidth > e.clientWidth + 1 && s.display !== 'inline' && s.overflowX !== 'visible' && s.overflowX !== 'auto' && s.overflowX !== 'scroll' && s.textOverflow !== 'ellipsis') bad.push(`Text cut off: ${short(t)}`);
     if (!e.closest('.exact, pre, code, details[open]') && /(\/Users\/|\/home\/|\/private\/)\S/.test([...e.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join(''))) bad.push(`A full path on screen: ${short(t)}`);
     if (/^(idle|running|needs_approval|tool_use|Bash|undefined|null|NaN)$/.test(t.trim())) bad.push(`A program's word on screen: ${short(t)}`);
+    if (/[\uFFFD\0-\x08]/.test(t)) bad.push(`Not words: ${short(t)} That file isn't plain text. Say what it is instead`);
     if (/(^|\s)1 (seconds|minutes|files|commands|lines)\b/.test(t)) bad.push(`Should be one, not many: ${short(t)}`);
   }
   for (const m of all('.mine')) if (/(^|\s)@[^\s@][^@\n]*?\.[a-z][a-z0-9]{0,4}(?![\w.])/i.test(m.textContent)) bad.push(`A sent message shows the file as typed: ${short(m.textContent)} Use sentMessage(), so it's a small quote`);
@@ -105,6 +106,11 @@ let measure = #"""
   if (all('h1').some(h => !h.textContent.trim())) bad.push('The chat has no name at the top');
   for (const i of all('img')) if (!i.complete || !i.naturalWidth) bad.push('A picture that did not load');
   const heads = all('.app > * > header').map(h => Math.round(h.getBoundingClientRect().top)); if (heads.some(t => t > 1)) bad.push('Empty space above the headings');
+  for (const t of all('.sheet-table, .panel table')) {
+    const box = (t.closest('.sheet-table') ?? t.parentElement), edge = box.getBoundingClientRect().left + box.clientLeft + box.clientWidth;
+    for (const c of [[...t.querySelectorAll('thead .num')].at(-1), [...t.querySelectorAll('tfoot tr:first-child td')].filter(c => c.textContent.trim()).at(-1)]) if (c && c.getBoundingClientRect().right > edge + 1) { bad.push(`The last amount is cut off at the right: ${short(c.textContent)}`); break; }
+  }
+  for (const e of all('.panel div, .panel section')) if (!e.childElementCount && !e.textContent.trim() && e.clientHeight > 40 && parseFloat(getComputedStyle(e).borderTopWidth)) bad.push(`An empty box in the panel (${e.className || e.id || 'no class'}). Leave it out when there's nothing to show`);
   const panel = all('.panel')[0];
   if (panel) {
     const rows = [...panel.querySelectorAll('.rows.files .row')];

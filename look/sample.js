@@ -2,7 +2,7 @@
 // It also shows how each part of page.html gets filled.
 //   look-check look/page.html out --run look/sample.js --craft video
 import { lastChat, leftOut, markdown, part, permissionCard, remember, sentMessage, stepLine, wave } from './parts.js';
-import { addUp, byDue, countWords, isAmount, readPerson, readTable, skipped } from './read.js';
+import { addUp, byDue, countWords, isAmount, missed, readPerson, readTable, skipped } from './read.js';
 const craft = window.lookCraft ?? 'video', $ = (id) => document.getElementById(id);
 const accents = { video: '#f2a444', music: '#b8304f', code: '#225692', writing: '#2f4b8f', people: '#1f6b45', business: '#0b5f7a' };
 document.documentElement.style.setProperty('--pick', accents[craft]);
@@ -101,13 +101,16 @@ if (craft === 'people') {
 if (craft === 'business') {
   const table = readTable('Bike workshop,,,,\nWeek,Jobs,Parts,Labour,Total\n3 Nov,21,£640,"£1,470","£2,110"\n10 Nov,18,£910,"£1,260","£2,170"\n17 Nov,24,£780,"£1,680","£2,460"\n24 Nov,19,£720,"£1,330","£2,050"\nTotal,82,"£3,050","£5,740","£8,790"');
   const sums = table.head.map((_, n) => isAmount(table, n) && addUp(table, n)), last = sums.at(-1), most = Math.max(...last.values.values()), show = (v, places = 0) => v.toLocaleString('en-GB', { minimumFractionDigits: places });
-  const cells = (list, tag) => list.map((c, n) => Object.assign(document.createElement(tag), { textContent: c, className: sums[n] ? 'num' : '' }));
-  f('.file').textContent = 'november.csv'; f('.count').textContent = 'File from 1 Dec'; f('.where').textContent = countWords(last);
+  const cells = (list, tag) => list.map((c, n) => Object.assign(document.createElement(tag), { textContent: c, className: sums[n] ? 'num' : /^[\d./-]{6,10}$/.test(c) ? 'date' : '' }));
+  f('.file').textContent = 'november.csv'; f('.count').textContent = 'File from 1 Dec'; f('.where').textContent = countWords(last) + (last.why ? `. No total: ${last.why.replace('It', 'it')}` : '');
   f('thead tr').append(...cells(table.head, 'th'));
   // Every row in the file is in the table. One that isn't counted is quieter, and .left says why.
   table.rows.forEach((r, n) => { const tr = document.createElement('tr'); tr.className = r.skip ? 'quiet' : n === 1 ? 'on' : ''; tr.append(...cells(r.cells, 'td')); f('tbody').append(tr); });
-  f('tfoot tr').append(...cells(sums.map((s, n) => (n ? (s ? s.money + show(s.total, s.places) : '') : last.left.length ? 'Counted' : 'Total')), 'td'));
+  f('tfoot tr').append(...cells(sums.map((s, n) => (n ? (s ? (s.why ? 'No total' : s.money + show(s.total, s.places)) : '') : last.left.length ? 'Counted' : 'Total')), 'td'));
+  f('.missed').textContent = missed(last);
   f('.left').append(leftOut('Not in the total', skipped(last)), leftOut('Above the table', table.above));
-  f('.chart').textContent = `${table.head.at(-1)} by ${table.head[0].toLowerCase()}`;
-  table.rows.filter((r) => last.values.has(r.row)).forEach((r, n) => { const b = clone('t-bar', { span: r.cells.at(-1), '.quiet': r.cells[0] }); b.firstElementChild.style.setProperty('--v', last.values.get(r.row) / most); if (n === 1) b.firstElementChild.classList.add('on'); f('.bars').append(b); });
+  if (!last.why) {   // No total, no chart
+    f('.chart').textContent = `${table.head.at(-1)} by ${table.head[0].toLowerCase()}`;
+    table.rows.filter((r) => last.values.has(r.row)).forEach((r, n) => { const b = clone('t-bar', { span: r.cells.at(-1), '.quiet': r.cells[0] }); b.firstElementChild.style.setProperty('--v', last.values.get(r.row) / most); if (n === 1) b.firstElementChild.classList.add('on'); f('.bars').append(b); });
+  }
 }

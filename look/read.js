@@ -103,15 +103,18 @@ function split(text, sep, quotes = true) {
   return { rows, inside };
 }
 const common = (list) => { const n = new Map(); for (const x of list) n.set(x, (n.get(x) ?? 0) + 1); return [...n].sort((a, b) => b[1] - a[1] || b[0] - a[0])[0] ?? [0, 0]; };
-const TOTAL = /^((sub|grand)[- ]?)?totals?:?$/i;
+const OWN = 'the file’s own total', TOTAL = /^((sub|grand)[- ]?)?totals?:?$/i;
 
 /**
  * A CSV or TSV the way programs export them. rows are numbered like a spreadsheet, so the top line of the file is row 1.
  * Every row with something in it comes back. One with a skip shows in the table and stays out of the totals, and skip says why.
- * above is what the file says before its headings.
+ * above is what the file says before its headings. problem is a sentence to show, and with no rows it goes where the table would.
  */
 export function readTable(text) {
   text = text.replace(/^\uFEFF/, '');
+  // A new Excel file starts with PK, like every zip. An old one starts with bytes that turn into these when they're read as text.
+  const excel = /^PK\x03\x04/.test(text) ? '.xlsx' : /^(\uFFFD+|\xD0\xCF)\x11/.test(text) ? '.xls' : '';
+  if (excel || text.includes('\0')) return { head: [], rows: [], above: [], sep: '', problem: excel ? `This is an Excel file, even though its name ends in .csv. Change the end of the name to ${excel} and open it, then save it as CSV. In Excel that’s File, Save As, CSV UTF-8. In Numbers it’s File, Export To, CSV.` : 'This file isn’t plain text, so there’s no table to show.' };
   const start = text.slice(0, 20000), score = (sep) => { const [width, n] = common(split(start, sep).rows.filter((r) => r.some(Boolean)).map((r) => r.length)); return width > 1 ? n * 100 + width : 0; };
   const sep = [',', ';', '\t', '|'].sort((a, b) => score(b) - score(a))[0];
   let { rows: raw, inside } = split(text, sep);
@@ -123,7 +126,7 @@ export function readTable(text) {
   const names = !all[top].cells.some((c) => (readNumber(c) && !/^(19|20)\d\d$/.test(c)) || /^\d{4}-\d\d-\d\d/.test(c));
   const head = Array.from({ length: width }, (_, n) => (names && all[top].cells[n]) || `Column ${n + 1}`);
   const rows = all.slice(names ? top + 1 : top).map(({ row, cells }) => {
-    const extra = cells.slice(width).some(Boolean), skip = cells.some((c) => TOTAL.test(c)) ? 'the file’s own total' : extra ? `${cells.length} cells where the others have ${width}` : '';
+    const extra = cells.slice(width).some(Boolean), skip = cells.some((c) => TOTAL.test(c)) ? OWN : extra ? `${cells.length} cells where the others have ${width}` : '';
     return { row, cells: Array.from({ length: width }, (_, n) => (extra && n === width - 1 ? cells.slice(n).join(', ') : cells[n] ?? '')), skip };
   });
   return { head, rows, above: all.slice(0, top).map(({ row, cells }) => ({ row, words: cells.filter(Boolean).join(' ') })), sep, problem: inside ? 'A quote mark in this file never closes, so some cells may be split in the wrong place.' : '' };
@@ -168,6 +171,14 @@ export function isAmount(table, col) {
 export function countWords({ counted, blank, unread, left }) {
   const skipped = blank.length + unread.length + left.length, rows = (n) => `${n.toLocaleString('en')} row${n === 1 ? '' : 's'}`;
   return `${rows(counted)} counted, ${skipped ? `${skipped.toLocaleString('en')} skipped` : 'none skipped'}`;
+}
+/**
+ * The line under the total, for amounts that are in the file and not in the sum. It's why the chat can come to another number.
+ * The file's own total and blank cells aren't here, because neither one changes the answer.
+ */
+export function missed({ unread, left, why }, most = 2) {
+  const rows = [...unread, ...left.filter((r) => r.why !== OWN)].sort((a, b) => a.row - b.row), more = rows.length - most;
+  return rows.length ? `${why ? 'Not counted' : 'Not in this total'}: ${rows.slice(0, most).map((r) => `row ${r.row}, “${r.words}”`).join(', and ')}${more > 0 ? `, and ${more} more` : ''}` : '';
 }
 /** Everything the total left out, for leftOut(). */
 export const skipped = ({ blank, unread, left }) => [...unread.map((r) => ({ words: `Row ${r.row}, “${r.words}”`, why: 'Not a number', short: `row ${r.row}` })), ...left.map((r) => ({ words: `Row ${r.row}, ${r.why}`, why: r.words, short: `row ${r.row}` })), ...blank.map((r) => ({ words: `Row ${r.row}, blank`, why: '', short: `row ${r.row}` }))];

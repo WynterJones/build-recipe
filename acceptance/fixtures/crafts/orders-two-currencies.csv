@@ -1,0 +1,15 @@
+Corner Bakery - orders - November 2026
+Made 1 December 2026
+
+Date,Customer,Item,Qty,Price,Total
+2026-11-02,Fern & Co,Croissants (box 12),1,£14.50,£14.50
+2026-11-02,Platform Kiosk,Sourdough loaf,9,£3.20,£28.80
+2026-11-03,"Reed, Marsh & Sons",Croissants (box 12),14,£14.50,£203.00
+2026-11-10,Platform Kiosk,Croissants (box 12),2,£14.50,
+2026-11-14,The Long Room,Baguettes (10),-2,£11.00,(£22.00)
+2026-11-17,"Chez Odile, Lille",Sourdough loaf,60,€3.80,€228.00
+2026-11-20,Mill Deli,Christmas hampers,12,ask Jo,to confirm
+2026-11-24,Reed, Marsh & Sons,Sourdough loaf,10,£3.20,£32.00
+2026-11-28,Fern & Co,Cinnamon buns (box 6),8,£9.75,£78.00
+
+,,Total,,,£302.30

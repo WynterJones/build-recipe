@@ -322,6 +322,7 @@ phases:
         Without it, record ten seconds of the screen
       then:
         - 'clips: Open the panel. The newest clip is already in the player with its still showing, and every clip in the list has a picture. Press Play once and it plays'
+        - 'clips: Choose a clip and press the button without playing it. It says Use this clip and adds clip.mp4 with no time'
         - 'clips: The clip shows about 0:10. Jump to 0:07 and use this moment. The message box gets clip.mp4 at 0:07. Rename a copy to something 50 letters long. The whole name can be read'
         - 'shot-list: Open shots.md. Two of four shots are ticked, and the one naming missing.mp4 says the clip is missing. Tick one. Only that line of the file changes. Add a line with no tick box. It shows as plain words'
         - 'captions: Open captions.srt beside the clip. Click the third line. The clip jumps to 0:06 and that line is marked. Break the time on the second line in a copy. Its words still show, marked no time'
@@ -379,7 +380,10 @@ phases:
         - 'numbers: Open the panel. The newest CSV is already showing as a table, with a total row and one bar chart'
         - 'numbers: 8 rows show. The amount column adds up to 1182.50 from 7 rows, with 1 skipped because it is blank. "Vale, Robin" is one cell, and the cell that starts with = shows as text'
         - 'numbers: Now open orders-messy.csv. All 8 rows show. The amount column adds up to £1,420.50 from 4 rows. One press names the other four and why: to confirm is not a number, one row has a cell too many, one is blank, and one is the total the file already had. The two lines above the headings are there too'
-        - 'numbers: With both files in the folder, the file name is a menu of the two. Add an .xlsx. It is named under the table'
+        - 'numbers: Open orders-two-currencies.csv in a window 1280 wide. The whole Total column shows. It says there is no total because it mixes £ and €, and there is no chart and no empty box where one would go'
+        - 'numbers: Right under that total row, it names the two rows it did not count: row 11, which says to confirm, and row 12, with every word of that row'
+        - 'numbers: Open really-excel.csv. Where the table goes, it says this is an Excel file and how to save it as CSV. No odd characters show'
+        - 'numbers: With several files in the folder, the file name is a menu of them. Add an .xlsx. It is named under the table'
         - 'documents: A two-page PDF opens. A .docx is listed by name'
         - 'this-week: Add a line under Next. It is in week.md, and the other two headings did not change'
 

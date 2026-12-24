@@ -34,6 +34,8 @@ swiftc .recipe/look/check.swift -o .recipe/look/check      # up to a minute, onc
 
 First send one real message that points at a file and asks for a list, and leave a second chat waiting on a permission card. The check opens a new chat, the reply and the card, in light and dark. Then it tries a small window, and opens the app a second time to see which chat it lands on. It measures what a script can measure, saves seven pictures and `report.txt`, and lists what's wrong.
 
+**It can only find what's on screen, so don't test with tidy files.** For the people and numbers panels, take a first set in the test folder with the messy files from `acceptance/fixtures/crafts/` in it. For numbers, that's with `orders-two-currencies.csv` showing. A business app passed this check, then cut off the total and left an empty chart box on the person's own export.
+
 1. Fix what it lists and run it again until the first line says `PASS`.
 2. **Open the pictures.** Put them beside `look/pictures/<craft>.png`. Fix the three things that look worst, then take them again.
 3. Show them to the person when you say it's ready. Ask what looks off.

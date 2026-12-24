@@ -61,17 +61,20 @@ Everything here is optional except the look, the desktop app or its browser fall
 
 **Before you start:** you need a Mac or a Linux computer, and at least one AI command-line tool that's installed and signed in. Your AI plan pays for the building, and Phase 0 is the biggest piece. A desktop app also needs [some free tools](./spec/desktop-app.md#1-what-it-takes): about 2 GB on a Mac that already has Apple's Command Line Tools, and about 4 GB on one that doesn't. If you'd rather not, you get the same app as a page in your browser. Windows hasn't been tried.
 
-**What's been tried:** Claude Code built version 1.6 three times on a Mac from this recipe alone, with nobody helping during the builds.
+**What's been tried:** Claude Code built version 1.6 four times on a Mac from this recipe alone, with nobody helping during the builds.
 
-- **Video, as an installed desktop app.** This was the first build to start from the [`look/`](./look/) files. The questions and the build took about 16 minutes, and about $2 of usage at API prices. The first version came out looking like its [sample picture](./look/pictures/video.png). The window was closed partway through a long reply, once with the red button and once with `Cmd+Q`. Both times the reply carried on with nothing missing. Play, pointing at a moment, saying no to a delete, light and dark, and uninstalling were all tried in the real window with real clicks and typing.
+- **Video, as an installed desktop app.** Twice, and the newest one is in the picture below. That one took about 20 minutes from the first question to a finished app, and about $2.30 of usage at API prices. The window was closed partway through a long reply, once with the red button and once with `Cmd+Q`. Both times it opened again on the same chat, with the reply still going and nothing missing at the end. Pointing at a moment, marking a start and an end, answering permission cards, light and dark, and uninstalling were all tried in the real window with real clicks and typing.
 - **Writing, as an installed desktop app.** About 15 minutes and $2, before the look was shipped as files. It passed the same kind of checks.
 - **Music, as a page in the browser.** Phase 0 and the Tracks panel, before this version's look was added.
 
-A code app and a people app have also been built by following a setup guide that uses this recipe. Both worked, and both turned up faults, like landing on an empty chat and leaving out a date it couldn't read. They're fixed here, but no fresh build has tested those fixes yet.
+Code, people and business apps have also been built by following a setup guide that uses this recipe. All three worked, and all three turned up faults, like leaving out a date it couldn't read or cutting off the Total column. They're fixed here.
 
-That Mac already had Rust, Go and Node on it, so expect a longer first build if yours doesn't. The recipe was fixed wherever a build got something wrong, and the last few fixes haven't been through a fresh build. Not tried yet: Linux, the business panel in a real build, Codex or Antigravity doing the building, and the always-on helper. Have your AI run the checks in `acceptance/scenarios.yaml` and tell you what passed on your computer.
+That Mac already had Rust, Go and Node on it, so expect a longer first build if yours doesn't. The recipe was fixed wherever a build got something wrong, and the last few fixes haven't been through a fresh build. They're the ones for the people and numbers panels, and for pressing the button on a clip you haven't played. Not tried yet: Linux, Codex or Antigravity doing the building, and the always-on helper. Have your AI run the checks in `acceptance/scenarios.yaml` and tell you what passed on your computer.
 
-<img src="./assets/example-video.png" alt="The first version of the video app from that build. Chats on the left, a finished shot order in the middle, and a player with a list of clips at the right" width="100%" />
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="./assets/example-video-light.png" />
+  <img src="./assets/example-video.png" alt="The first version of a video app. Four chats on the left. In the middle, a request for one line of voiceover, the steps Claude took and its answer. At the right, a player showing a night train on a snowy viaduct, with a list of six clips under it" width="100%" />
+</picture>
 
 <sub><em>The first version of the video app, exactly as it was built, on made-up clips. Yours gets your own name, color and panels.</em></sub>
 
@@ -186,6 +189,7 @@ build-recipe/
 ├── OPEN_RECIPE.md                # The Open Recipe format standard
 ├── SPEC_VERSION                  # Semver (1.6.0)
 ├── assets/
+│   ├── example-video.png / example-video-light.png   # The video app from a test build
 │   ├── example-writing.png       # The writing app from a test build
 │   └── wireframe.png             # Diagram of how the parts connect
 ├── look/                         # The look, ready to copy: styles, an empty page, a picture per craft, and the check
