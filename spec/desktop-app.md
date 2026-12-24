@@ -17,7 +17,7 @@ Measured on an Apple silicon Mac in December 2026, starting with no Rust install
 | Rust packages for Tauri | 0.2 GB | The window |
 | Go | 0.2 GB | The background service |
 | Node | 0.2 GB | The page |
-| The window's build folder | 0.9 GB | Only while building. Delete it afterwards and it comes back next time. |
+| The window's build folder | 0.9 GB | Only while building. The install script deletes it at the end, and the next build makes it again. |
 
 So someone who already has the Command Line Tools needs about 2 GB while it builds and about 1.1 GB after that. The finished window came to 12 MB. A first bare window took about a minute to compile on an M2 Pro.
 
@@ -63,6 +63,7 @@ Why not bundle the page inside the window? Then there would be two copies to kee
 - Use the name they chose everywhere: the app, the window, the menu, the Dock. Give it an identifier made from their name and the app's, in the form `local.<their name>.<the app>`.
 - **Draw a simple icon.** A rounded square in their accent with one plain shape that fits their work, such as a page, a waveform or a play triangle. Keep it readable at 32 pixels and leave a margin so it matches its neighbours in the Dock. Draw it as an SVG and let `tauri icon` make the sizes. Never use another company's mark.
 - **Install it** to `/Applications`, or `~/Applications` if they don't have admin rights. On Linux, make a `.deb` or an AppImage with a menu entry. Then open it from there, not from the build folder.
+- **The install script deletes the build folder last,** `src-tauri/target`, once the copy in Applications has opened. Update runs the same script, so it never piles up. One real build finished with 738 MB of it still there, because this was only a note in a table.
 - An app built on their own computer opens without a warning. It isn't signed with Apple, so a copy they send to somebody else won't.
 - **Give them three plain commands** in the README: update, stop, and uninstall. Uninstall asks once, closes the window, then removes the app, the service and the window's leftovers in `~/Library`. If the window uses Tauri's single-instance plugin, it also leaves a small `.sock` file in `/tmp` named after the app's identifier. Remove that one too. It asks before it deletes their chats, and it never touches their work.
 - **Close the window by its program's full path,** with an ordinary `pkill -f "^/Applications/<App>.app/Contents/MacOS/"`, and wait until it's gone before you delete anything. Asking it to quit through `osascript` can stop on a permission question and leave it running, and an open window can write its leftovers back. Test the script with the window open, then install again.

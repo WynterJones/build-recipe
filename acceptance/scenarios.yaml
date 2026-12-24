@@ -31,6 +31,7 @@ phases:
       then:
         - Harness process keeps running uninterrupted inside the daemon
         - Reopened UI receives a coherent snapshot and continues rendering live output or final completed state
+        - It opens on the chat they were in, not on New chat. That goes for the browser page too
 
     - id: AC-P0-04
       title: Explicit cancellation
@@ -62,6 +63,7 @@ phases:
         - Drag the window by its top strip. From the page, try any other native command. It's refused
         - If you can't click a window, end its program during the long reply and open the app again instead. Put the red button, Cmd+Q and dragging under untested in the lock, and ask the person to try those three
         - Run the uninstall command with the window open, keep the chats when it asks, then install again. The window closed, and the app, the service and their leftovers in ~/Library were gone. The chats are back
+        - In the app's own folder, run find . -type d -name target -not -path '*/node_modules/*'. It finds nothing, and the installed app still opens
 
     - id: AC-P0-07
       title: It looks finished in light and in dark
@@ -85,6 +87,8 @@ phases:
         - Ask it to read a file from another folder. The card says read, not command, and says the file is outside this folder. Allow that folder and ask for a second file from it. It doesn't ask again. A file one folder deeper does
         - Look at the steps after a yes, a no and a command that failed. Each one says which it was
         - Ask for two edits to one file with permission set to ask first. Before the first yes, nothing says Changing. After both, there's one line and it names one file. Then have it use a skill. The line names the skill
+        - Make a scratch file, and a rule in the AI tool's own settings that refuses to read it. Ask for the file. The step says it was stopped, and why. Nothing says it failed or didn't work. Take the rule out again
+        - Point at a file with a space in its name, like "Robin Vale.md", and send a message. The file is a small quote above the words, and no @ shows. Ask for a list with a list inside it. No dash, star or # shows on screen
         - Read every word on screen. No tool names, full paths, raw Markdown or session ids
 
   P1:
@@ -288,6 +292,7 @@ phases:
         - The first file shows, the second is listed by name with a reason and Show in folder, and the empty folder says which file types belong there
         - Add a file and change a file from outside the app. Both show up within 3 seconds, without a reload and without losing the scroll position
         - Close the window, reopen it and pick the same chat. The panel comes back on the same folder
+        - Add a file of a type the panel doesn't open. One line under the list names it. Nothing the panel left out is missing from that line
         - Fill the folder with 40 files. The player or preview is still on screen. At 390 pixels wide, nothing in the panel is cut off
         - Compare fingerprints of every media, export and draft file from before and after. They match
 
@@ -318,8 +323,8 @@ phases:
       then:
         - 'clips: Open the panel. The newest clip is already in the player with its still showing, and every clip in the list has a picture. Press Play once and it plays'
         - 'clips: The clip shows about 0:10. Jump to 0:07 and use this moment. The message box gets clip.mp4 at 0:07. Rename a copy to something 50 letters long. The whole name can be read'
-        - 'shot-list: Open shots.md. Two of four shots are ticked, and the one naming missing.mp4 says the clip is missing. Tick one. Only that line of the file changes'
-        - 'captions: Open captions.srt beside the clip. Click the third line. The clip jumps to 0:06 and that line is marked'
+        - 'shot-list: Open shots.md. Two of four shots are ticked, and the one naming missing.mp4 says the clip is missing. Tick one. Only that line of the file changes. Add a line with no tick box. It shows as plain words'
+        - 'captions: Open captions.srt beside the clip. Click the third line. The clip jumps to 0:06 and that line is marked. Break the time on the second line in a copy. Its words still show, marked no time'
 
     - id: AC-CRAFT-MUSIC
       module: craft-panels
@@ -330,6 +335,7 @@ phases:
       then:
         - 'tracks: Open the panel. The newest track is loaded and its waveform is drawn from the file, so a tone and a silent file look different. Press Play once and it plays'
         - 'tracks: Loop 0:02 to 0:04 and let it go round twice. Add a note at 0:03. It is in notes.md under mix-01.wav, and still there after a reload'
+        - 'tracks: Before that, put a note with no time and a heading called old mix in notes.md. The note shows as no time, one line names old mix, and saving the new note left both exactly as they were'
         - 'lyrics: Open lyrics.md. Three sections show in order. Clicking a line points at that line number'
         - 'compare: Play mix-01.wav to 0:05 and switch. mix-02.wav carries on from 0:05, within a tenth of a second'
 
@@ -339,7 +345,8 @@ phases:
       given: A scratch git project with one commit
       then:
         - 'changes: Open the panel with two changed files. The first is chosen and its changes are already showing'
-        - 'changes: Edit one file and add another. Both show, with the same added and removed counts as git diff --numstat for the edited one. A git-ignored file does not show'
+        - 'changes: Edit one file and add another. Both show, with the same added and removed counts as git diff HEAD --numstat for the edited one. A git-ignored file does not show'
+        - 'changes: Stage one change, delete a file, rename another and add two files in a new folder. All of them are in the list. In a folder that is not in git, the panel says so and does not say nothing changed'
         - 'preview: Show a local page at 390 pixels wide. An address that is not on this computer is refused'
         - 'checks: Nothing runs until the command is confirmed. A command that exits 1 shows as failed with its output. Changing the command asks again'
 
@@ -348,7 +355,7 @@ phases:
       when: writing
       then:
         - 'draft: Open the panel with two drafts in the folder. The one changed last is already open on the page'
-        - 'draft: Open draft.md. The count is 59 words, without the title. Ask the agent to change one sentence. The panel shows it without a reload'
+        - 'draft: Open draft.md. The count is 59 words, without the title. Ask the agent to change one sentence. The panel shows it without a reload. Add a .docx. It is named under the page'
         - 'versions: The copy from before that change is listed, and only the changed words are marked. Put it back. The newer text is still in the list'
         - 'sources: Put a note in sources/ and point at it. The agent quotes it correctly'
 
@@ -359,6 +366,7 @@ phases:
       then:
         - 'people: Open the panel. Robin is already chosen, with the note showing below'
         - 'people: Robin comes before Ash because Robin is due first. Sam has no next date, shows as not set and comes last'
+        - 'people: Now open people-messy. Three people show. Mo says last talked 20 oct?? and Theo says last talked before the summer. shelf ideas.md is not in the list, one line says it is not clearly about a person, and Add to the list puts it there. It is still there after a reload, and no note changed'
         - 'next-meeting: Prepare the talk with Robin. Everything on the page is in robin.md, and the note itself did not change'
         - 'follow-ups: Three open items show, each with its person. Tick one. Only that line changes, in that note'
         - 'every panel: Before the first note opens, the app says where the text goes. Nothing on any page scores or ranks a person'
@@ -370,6 +378,8 @@ phases:
       then:
         - 'numbers: Open the panel. The newest CSV is already showing as a table, with a total row and one bar chart'
         - 'numbers: 8 rows show. The amount column adds up to 1182.50 from 7 rows, with 1 skipped because it is blank. "Vale, Robin" is one cell, and the cell that starts with = shows as text'
+        - 'numbers: Now open orders-messy.csv. All 8 rows show. The amount column adds up to £1,420.50 from 4 rows. One press names the other four and why: to confirm is not a number, one row has a cell too many, one is blank, and one is the total the file already had. The two lines above the headings are there too'
+        - 'numbers: With both files in the folder, the file name is a menu of the two. Add an .xlsx. It is named under the table'
         - 'documents: A two-page PDF opens. A .docx is listed by name'
         - 'this-week: Add a line under Next. It is in week.md, and the other two headings did not change'
 

@@ -67,9 +67,9 @@ Everything here is optional except the look, the desktop app or its browser fall
 - **Writing, as an installed desktop app.** About 15 minutes and $2, before the look was shipped as files. It passed the same kind of checks.
 - **Music, as a page in the browser.** Phase 0 and the Tracks panel, before this version's look was added.
 
-A code app has also been built by following a setup guide that uses this recipe. It worked, and it turned up four faults. They're fixed here, but no fresh build has tested those fixes yet.
+A code app and a people app have also been built by following a setup guide that uses this recipe. Both worked, and both turned up faults, like landing on an empty chat and leaving out a date it couldn't read. They're fixed here, but no fresh build has tested those fixes yet.
 
-That Mac already had Rust, Go and Node on it, so expect a longer first build if yours doesn't. The recipe was fixed wherever a build got something wrong, and the last few fixes haven't been through a fresh build. Not tried yet: Linux, the people and business panels in a real build, Codex or Antigravity doing the building, and the always-on helper. Have your AI run the checks in `acceptance/scenarios.yaml` and tell you what passed on your computer.
+That Mac already had Rust, Go and Node on it, so expect a longer first build if yours doesn't. The recipe was fixed wherever a build got something wrong, and the last few fixes haven't been through a fresh build. Not tried yet: Linux, the business panel in a real build, Codex or Antigravity doing the building, and the always-on helper. Have your AI run the checks in `acceptance/scenarios.yaml` and tell you what passed on your computer.
 
 <img src="./assets/example-video.png" alt="The first version of the video app from that build. Chats on the left, a finished shot order in the middle, and a player with a list of clips at the right" width="100%" />
 
@@ -189,7 +189,7 @@ build-recipe/
 │   ├── example-writing.png       # The writing app from a test build
 │   └── wireframe.png             # Diagram of how the parts connect
 ├── look/                         # The look, ready to copy: styles, an empty page, a picture per craft, and the check
-│   ├── look.css / page.html / parts.js
+│   ├── look.css / page.html / parts.js / read.js
 │   ├── sample.js                 # Made-up work that fills the page for pictures. Not for copying
 │   ├── check.swift               # Takes pictures of the finished app and lists what's wrong
 │   └── pictures/

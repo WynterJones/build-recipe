@@ -27,6 +27,9 @@ The **first panel** of a craft is part of Phase 0, Part B. It's what makes the a
 5. **Keep up.** When a file changes on disk, the panel shows it within about 3 seconds. Checking every 2 seconds while the panel is open is fine. Keep the scroll position and the playing track.
 6. **Nothing pretends to be connected.** No panel mentions a calendar, a bank, a music program or a video site. If someone wants that link, it's a separate decision with its own keys and risks.
 7. **Never open empty-handed.** When the folder has files, one is already chosen and showing. When it hasn't, name the folder, name the file types that show up there and stop.
+8. **Nothing goes missing quietly.** Real files are messy. When a panel can't show, read or count something, it says so in one line under the list, with the first few names in it. A press shows the rest, in the person's own words. `leftOut()` in `look/parts.js` makes that line, and it goes in the panel's `.left`. It covers a file type the panel doesn't open, a date it can't read, a row it didn't count and anything past a limit.
+   - Don't fill the gap with a guess. Don't show an empty result that looks like a real one either. “Nothing open” and “No changes” have to be true.
+   - Files the person asked you to keep out are the exception. Say how many there are, not what they're called.
 
 ### References
 
@@ -49,8 +52,9 @@ The panel shows files that came from other people, inside a window that talks to
 - **Text is text.** Clean Markdown before showing it. Don't run scripts, don't load images from the internet and never render HTML files. Show SVG as an image. Treat every CSV cell as words, even one that starts with `=`.
 - **Media needs its own key.** A video or audio element can't send the daemon's token in a header. Give each file a separate token that works for that file only and expires (30 minutes in the reference). Never put the daemon token in an address.
 - **Support range requests** (`206 Partial Content`). Without them the person can't skip through a long clip, and some players won't start at all.
-- **Set limits and say when you hit one.** The reference lists 500 files, three folders deep, reads text up to 2 MB and CSV up to 20 MB or 50,000 rows.
-- **Write carefully.** Before saving one of the small text files, check that it hasn't changed since it was read. If it has, reload it and say so. Write a temporary file, then rename it over the old one.
+- **Set limits and say when you hit one,** in the panel's `.left`. The reference lists 500 files, three folders deep, reads text up to 2 MB and CSV up to 20 MB or 50,000 rows.
+- **Don't garble old files.** Some programs still save as UTF-16 or Windows-1252. If a file isn't valid UTF-8, try those before you show it, so Zoë stays Zoë.
+- **Write carefully.** Before saving one of the small text files, check that it hasn't changed since it was read. If it has, reload it and say so. Write a temporary file, then rename it over the old one. Change only the lines you're saving. Everything else in the file stays exactly as it was, including the parts the panel couldn't read.
 
 ---
 
@@ -65,8 +69,8 @@ Every first panel is already laid out in `look/page.html`, and `look/pictures/<c
 | Panel | Shows | Writes |
 | --- | --- | --- |
 | **`clips`** | Video files in the folder, with length, size and a player. **Use this moment** puts the file and time in the message box. | Nothing |
-| `shot-list` | `shots.md` as a list you can tick. A shot that names a clip links to it, and a shot whose clip is missing says so. | The tick in `shots.md` |
-| `captions` | `.srt` or `.vtt` lines beside the player. The current line is marked, and clicking a line jumps there. | Nothing |
+| `shot-list` | `shots.md` as a list you can tick. A shot that names a clip links to it, and a shot whose clip is missing says so. Lines without a tick box still show, in their place, as plain words. | The tick in `shots.md` |
+| `captions` | `.srt` or `.vtt` lines beside the player. The current line is marked, and clicking a line jumps there. A line whose time can't be read still shows, marked “no time”. | Nothing |
 
 **How `clips` looks and works** (`p-clips`):
 
@@ -74,7 +78,8 @@ Every first panel is already laid out in `look/page.html`, and `look/pictures/<c
 - Every clip has a still, its length and its size. On a Mac, `qlmanage -t -s 640 -o <cache folder> <clip>` makes a still with nothing to install, and `mdls -raw -name kMDItemDurationSeconds <clip>` gives the length. If either comes back empty, use `ffmpeg` when it's there, or read it from the video in the page. A clip that has no still gets the film icon.
 - Choosing a clip puts its still in the player. **One press on Play starts it.** `player()` in `look/parts.js` handles that.
 - Names show in full, on two lines when they need it.
-- Clips that can't play come last, in the same kind of row, with a few words on why.
+- Clips that can't play come last, in the same kind of row, with a few words on why. A clip whose length can't be found says “length unknown”, not 0:00.
+- Project files and anything else the panel doesn't open go in `.left`, by name.
 
 ### Music
 
@@ -89,6 +94,8 @@ Every first panel is already laid out in `look/page.html`, and `look/pictures/<c
 - The waveform is the biggest thing in it, with the newest track already loaded. What's played is in the accent, the loop is a tinted band and each note is a pin.
 - Work the waveform out from the file itself, about 90 bars, and draw it with `wave()`. Never draw a made-up one. While it's being worked out, say so.
 - Play, the time, the loop and **Use this part** sit in one row. Then the notes, time first. The files come last, each with its length.
+- A note with no time in it stays under its track and says “no time”. A heading in `notes.md` that doesn't match a track goes in `.left`, like “2 notes are under a name that isn't a track here: old mix”.
+- When the waveform can't be drawn, say so where it would be. The track may still play.
 
 ### Code
 
@@ -103,6 +110,9 @@ Every first panel is already laid out in `look/page.html`, and `look/pictures/<c
 - Files first, with `+` and `−` counts, and the first one chosen. Its changes are already open underneath, then the next file's.
 - Added and removed lines get a soft green and a soft red across the whole row, with line numbers in `quiet`. The line they picked is marked, and clicking it makes the chip. There's no other button.
 - With nothing changed, say so and show the last commit's message and time.
+- **Ask git for all of it.** `git status --porcelain -z --untracked-files=all` for the list and `git diff HEAD` for the changes. Plain `git diff` leaves out anything already staged, and plain `git status` shows a new folder without the files in it.
+- Deleted and renamed files are in the list and say so. A picture, or a file too long to show, is in the list too, with why there's nothing to compare. Before the first commit, every file is new.
+- A folder that isn't in git says that. “Nothing changed” would be wrong.
 
 ### Writing
 
@@ -114,9 +124,11 @@ Every first panel is already laid out in `look/page.html`, and `look/pictures/<c
 
 **How `draft` looks and works** (`p-draft`):
 
-- A page, with real margins and a serif, open on the file they changed last. The file's name is a menu when there's more than one.
+- A page, with real margins and a serif, open on the file they changed last. The file's name is a menu when there's more than one (`fileMenu()`).
 - The word count sits across from the name. **Quote in chat** is underneath, beside when the file last changed, and it wakes up when a sentence is selected.
 - The sentence they pointed at stays marked in soft yellow until they point at another one.
+- `markdown()` in `look/parts.js` puts the draft on the page. Anything it doesn't know shows as they typed it. If a file is too long to show, say which part is on the page. The word count still covers all of it.
+- `.docx`, `.pages` and other files it can't open go in `.left`, by name.
 
 ### People
 
@@ -124,9 +136,9 @@ Every first panel is already laid out in `look/page.html`, and `look/pictures/<c
 | --- | --- | --- |
 | **`people`** | One note per person: name, role, last talked, next talk and open items. Whoever is due comes first. | Nothing |
 | `next-meeting` | One page for one conversation: what you said you'd do, what they said they'd do, and questions. | `meetings/<date>-<name>.md` |
-| `follow-ups` | Every open tick box across the notes, with whose note it's in. | The tick in that note |
+| `follow-ups` | Every open tick box across the notes, with whose note it's in. Lines that say “not done” or “to do” show too, without a box to tick. | The tick in that note |
 
-A note is ordinary Markdown with a few lines at the top. A missing line shows as “not set”, never as a guess:
+A note can be written any way they like. This layout is the tidy one, and it's what to suggest when they ask. A missing line shows as “not set”, never as a guess:
 
 ```text
 # Robin Vale
@@ -140,7 +152,12 @@ next: 2027-01-07
 **How `people` looks and works** (`p-people`):
 
 - Initials in a circle, the name, then role and last talked underneath. The next date and the open items line up on the right, in words: “Today”, “Thu”, “6 Jan”, “2 open”.
-- Whoever is next is already chosen, with their note open below. Its tick boxes are real ones, and they don't change the file. Ticking is for `follow-ups`.
+- Whoever is next is already chosen, with their note open below, put there by `markdown()`. Its tick boxes don't change the file. Ticking is for `follow-ups`.
+
+**Real notes are messy,** so don't write your own reader. The service sends each note's text, and `readPerson()` in `look/read.js` turns it into the words for that row. It knows the layout above. It also knows “last spoke 20 oct”, “next chat thurs 7 jan”, “mo - deliveries” and a diary with dates for headings. `byDue()` puts the rows in order.
+
+- **A date it can't read shows in their own words,** like “last talked 20 oct??”, or as “date unclear”. The person is always in the list. They're often the one who's been waiting longest.
+- **A note that isn't clearly about a person stays out of the list, and `.left` says so:** “1 note isn't clearly about a person: rota ideas.md”. Opening that line offers **Add to the list**. `add()` remembers it in the app and `isAdded()` says who to put in. Show the ones they added there too, with **Take out**. The note never changes.
 
 Before the first note opens, say that whatever a chat reads goes to the company behind the AI tool they use. The panel itself sends nothing. Never add a score, a mood or a ranking.
 
@@ -150,15 +167,23 @@ Before the first note opens, say that whatever a chat reads goes to the company 
 | --- | --- | --- |
 | **`numbers`** | A CSV as a table: sort, filter, total a column, one simple bar or line chart. The file name and its date stay in view. | Nothing |
 | `documents` | Proposals, quotes and invoices as `.md` or `.pdf`. | Nothing |
-| `this-week` | `week.md` with three headings: Decided, Next and Waiting on. | `week.md` |
+| `this-week` | `week.md` with three headings: Decided, Next and Waiting on. Anything else in the file shows under them. | `week.md` |
 
 **How `numbers` looks and works** (`p-numbers`):
 
-- The newest CSV is already open as a table. Words line up on the left and numbers on the right, with the total in semibold at the bottom.
+- The newest CSV is already open as a table. Words line up on the left and numbers on the right, with the total in semibold at the bottom, in view however long the table is.
 - Under it, one line says how many rows were counted and skipped. Then one bar chart of the last number column by the first column, with the picked row's bar in the accent.
 - With more than 12 rows, chart the last 12 and say so. When the file has no number column, leave the chart out.
+- With more than one file, its name is a menu of them. `fileMenu()` does that. `.xlsx` and `.numbers` files go in `.left`, by name, with “Save it as CSV to use it here”.
 
-Totals are worked out by code, never by the model. Show how many rows were counted and how many were skipped because they weren't numbers. Don't guess a currency.
+**Real exports are messy,** so don't write your own reader for these either. Totals are worked out by code, never by the model, and that code is `look/read.js`:
+
+- `readTable()` copes with titles above the headings, other separators, quotes that hold commas and a total row of the file's own. `addUp()` adds a column. `isAmount()` says which columns are worth a total, so order numbers and years don't get one.
+- **Every row in the file is in the table.** One that isn't counted is quieter. `countWords()` gives the line, like “4 rows counted, 1 skipped”, and `skipped()` gives `.left` each row it skipped and why: blank, not a number, a cell too many, or the file's own total. Lines above the headings go in `.left` too.
+- `£1,200.50`, `(40.00)` and `1.200,50` are numbers. “To confirm”, 12% and `=1+1` aren't, and nothing gets rounded or guessed to make one fit.
+- Two currencies in one column get no total, and the panel says why. Don't guess a currency that isn't there.
+- When the table only draws part of a long file, say which part. The total still covers every row. A file over the limit gets no total at all, because half a total looks just like a whole one.
+- Row numbers match a spreadsheet, so the top line of the file is row 1.
 
 ---
 
@@ -189,6 +214,6 @@ Record it in `.recipe/decisions.md`. Leave it out of `craftPanels`, which only l
 
 ## 7. Proof
 
-Run `AC-CRAFT-FILES`, `AC-CRAFT-SAFE` and `AC-CRAFT-POINT` for every panel you built, then that craft's own check. Test files are in `acceptance/fixtures/crafts/`. Copy them somewhere else first, because the checks change them.
+Run `AC-CRAFT-FILES`, `AC-CRAFT-SAFE` and `AC-CRAFT-POINT` for every panel you built, then that craft's own check. Test files are in `acceptance/fixtures/crafts/`. Copy them somewhere else first, because the checks change them. `people-messy/` and `orders-messy.csv` are written the way real ones are, so don't skip those.
 
 Then do the craft's `first_task` for real, with the person's own file, and let them say whether the panel helped.

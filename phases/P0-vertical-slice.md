@@ -67,25 +67,26 @@ Verify every P0 scenario in `acceptance/scenarios.yaml`. Make one temporary fold
 
 - [ ] `AC-P0-01`: Daemon boots on `127.0.0.1:7420`, rejects unauthenticated requests (`401`), and answers `GET /health` (`200`).
 - [ ] `AC-P0-02`: Creating a session and sending a prompt invokes the real native harness CLI (not a mock, not `-p` loop) and streams normalized `thinking`/`assistant`/`tool` events over `/ws`.
-- [ ] `AC-P0-03`: **Durability proof:** Start a multi-second prompt, close/refresh the UI completely while the turn is `running`, reopen the UI, and observe the same turn continuing or completed with zero lost text.
+- [ ] `AC-P0-03`: **Durability proof:** Start a multi-second prompt, close/refresh the UI completely while the turn is `running`, reopen the UI, and observe the same turn continuing or completed with zero lost text. It lands on that chat, not on New chat.
 - [ ] `AC-P0-04`: Explicit `POST /api/sessions/{id}/cancel` stops an active turn and transitions session status cleanly to `idle`/`done`.
 - [ ] `AC-P0-05`: A one-time link signs the page in, works once, and the daemon token never reaches the page.
 
 **Part B**
 
-- [ ] `AC-P0-06` (desktop window only): The app opens from Applications with its own name and icon, and a reply carries on after its window is closed.
+- [ ] `AC-P0-06` (desktop window only): The app opens from Applications with its own name and icon, and a reply carries on after its window is closed. Opening it again lands on that chat. The window's build folder is gone.
 - [ ] `AC-P0-07`: `.recipe/look/report.txt` says `PASS` for the installed app, and you've opened its pictures and compared them with the one for their craft.
 - [ ] `AC-P0-08`: Chats name themselves, the empty window welcomes them, and permission cards lead with plain words.
 - [ ] The checks for the craft's first panel.
 
 **What you can't click.** An agent usually can't press the red button, use `Cmd+Q` or drag a window, and that doesn't hold the phase open. End the window's own program during a long reply (`pkill -f`, the way [uninstall does it](../spec/desktop-app.md#4-name-icon-and-install)), wait, open the app again and check the reply carried on. That's the promise that matters. Then list those three under `untested` in the lock, and ask the person to try them in your last message.
 
-**Close it out.** These four get forgotten, and the next session relies on them:
+**Close it out.** These five get forgotten, and the next session relies on them:
 
 1. Commit at the end of Part A, and again when the checks above pass. Commit the pictures and `report.txt` with it, and leave out the compiled check. Without a commit there's no version to go back to.
 2. Set `phases.P0` to `passed` in `.recipe/lock.yaml`, in that second commit. If something else is still open, leave it at `in_progress` and tell them what's left. Take each thing off `untested` when they say it worked.
-3. Delete that one temporary folder, by its full path, and nothing else. Stop anything you started just for testing first.
-4. Tell them what you checked, what you couldn't, and show them a picture.
+3. Delete the window's build folder, `src-tauri/target`, if the install script hasn't. It's most of a gigabyte. Then run `find . -type d -name target -not -path '*/node_modules/*'` and `du -sh .` in the app's folder. The first finds nothing, and you've put the second in your last message.
+4. Delete that one temporary folder, by its full path. Stop anything you started just for testing first. Those two folders are all you delete.
+5. Tell them what you checked, what you couldn't, and show them a picture.
 
 If they find something wrong when they try it, set it back to `in_progress`, fix it and take the pictures again.
 

@@ -100,16 +100,20 @@ main > header h1 { flex: 1; min-width: 0; font-size: 15px; font-weight: 600; ove
 .welcome { flex: 1; display: grid; place-content: center; justify-items: center; gap: 10px; padding: 24px; text-align: center; }
 .welcome h2 { font-size: 20px; line-height: 1.3; font-weight: 600; max-width: 24ch; margin-bottom: 8px; text-wrap: balance; }
 .mine { align-self: flex-end; max-width: 85%; padding: 10px 14px; border-radius: 14px 14px 4px 14px; background: var(--bubble); white-space: pre-wrap; overflow-wrap: anywhere; }
-.quoted { align-self: flex-end; max-width: 85%; padding: 2px 0 2px 12px; border-left: 2px solid var(--line); font-size: 13px; color: var(--quiet); margin-bottom: -6px; }
+.quoted { align-self: flex-end; max-width: 85%; overflow-wrap: anywhere; padding: 2px 0 2px 12px; border-left: 2px solid var(--line); font-size: 13px; color: var(--quiet); margin-bottom: -6px; }
 .reply { max-width: 70ch; overflow-wrap: anywhere; }
 .reply > * + * { margin-top: 10px; }
-.reply :is(ul, ol) { padding-left: 22px; }
+.reply :is(ul, ol), .note :is(ul, ol), .sheet :is(ul, ol) { padding-left: 22px; }
+:is(.reply, .note, .sheet) :is(ul, ol):has(> li > label) { list-style: none; padding-left: 0; }
+:is(.reply, .note, .sheet) label { display: flex; align-items: flex-start; gap: 10px; }
+:is(.reply, .note, .sheet) blockquote { margin: 0; padding-left: 12px; border-left: 2px solid var(--line); color: var(--quiet); }
+:is(.reply, .note, .sheet) hr { width: 100%; border: 0; border-top: 1px solid var(--line); }
 .reply li + li { margin-top: 4px; }
 .reply :is(h1, h2, h3) { font-size: 15px; font-weight: 600; }
 .reply pre, .exact { font: 13px/1.55 ui-monospace, Menlo, monospace; background: var(--side); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin: 0; overflow-x: auto; }
 .reply :not(pre) > code { font: 0.9em ui-monospace, Menlo, monospace; background: var(--side); padding: 1px 4px; border-radius: 4px; }
-.reply table { border-collapse: collapse; font-size: 14px; }
-.reply :is(td, th) { border-bottom: 1px solid var(--line); padding: 6px 12px 6px 0; text-align: left; }
+:is(.reply, .note, .sheet) table { border-collapse: collapse; font-size: 14px; }
+:is(.reply, .note, .sheet) :is(td, th) { border-bottom: 1px solid var(--line); padding: 6px 12px 6px 0; text-align: left; }
 
 .step { font-size: 14px; }
 .step > summary { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 8px; list-style: none; cursor: pointer; }
@@ -151,12 +155,20 @@ main > header h1 { flex: 1; min-width: 0; font-size: 15px; font-weight: 600; ove
 .tabs { flex: 1; display: flex; gap: 18px; align-self: stretch; }
 .tabs button { font-weight: 600; color: var(--quiet); border-bottom: 2px solid transparent; }
 .tabs button[aria-selected='true'] { color: var(--text); border-color: var(--accent); }
-.panel .body { flex: 1; min-height: 0; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.panel .body { flex: 1; min-height: 0; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
 .panel h2 { font-size: 16px; font-weight: 600; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
 .panel h2 span { font-size: 14px; font-weight: 400; white-space: nowrap; }
 .panel h3 { font-size: 14px; font-weight: 600; margin-top: 4px; }
 .act { display: flex; align-items: center; gap: 12px; font-size: 14px; }
 .act > span { min-width: 0; overflow-wrap: anywhere; }
+/* What a panel couldn't show, read or count. One quiet line that opens. */
+.left:empty { display: none; }
+.left { flex: none; font-size: 13px; color: var(--quiet); }
+.left summary { cursor: pointer; overflow-wrap: anywhere; }
+.left .rows { margin-top: 8px; max-height: 160px; color: var(--text); }
+.panel h2 select { appearance: none; -webkit-appearance: none; font: inherit; color: inherit; background: none; border: 0; padding: 0; max-width: 100%; text-overflow: ellipsis; cursor: pointer; }
+.file:has(select)::after { content: ''; display: inline-block; width: 6px; height: 6px; margin: 0 4px 3px 8px; border: solid var(--quiet); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+
 .empty { margin: auto; max-width: 34ch; text-align: center; color: var(--quiet); }
 
 /* Several boxes, one under the other. Its scrollbar sits in the panel's margin, so the boxes line up with the rest. */
@@ -212,24 +224,25 @@ mark { background: var(--mark); color: inherit; }
 
 /* people */
 .note { border: 1px solid var(--line); border-radius: 12px; background: var(--canvas); padding: 14px 16px; font-size: 14px; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; }
-.note label { display: flex; align-items: flex-start; gap: 10px; }
+.note :is(h1, h2, h3) { font-size: 14px; font-weight: 600; margin: 0; }
 .note :checked + span { color: var(--quiet); text-decoration: line-through; }
 input[type='checkbox'] { appearance: none; -webkit-appearance: none; width: 18px; height: 18px; margin: 2px 0 0; border: 1.5px solid var(--quiet); border-radius: 5px; flex: none; }
 input[type='checkbox']:checked { border-color: var(--solid); background: var(--solid); }
 input[type='checkbox']:checked::before { content: ''; display: block; width: 5px; height: 9px; margin: 1px 0 0 5px; border: solid var(--on-solid); border-width: 0 2px 2px 0; transform: rotate(45deg); }
 
 /* numbers */
-.sheet-table { border: 1px solid var(--line); border-radius: 12px; background: var(--canvas); overflow: auto; }
-.sheet-table table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
-.sheet-table :is(th, td) { padding: 9px 14px; text-align: right; white-space: nowrap; }
-.sheet-table :is(th, td):first-child { text-align: left; }
+.sheet-table { border: 1px solid var(--line); border-radius: 12px; background: var(--canvas); overflow: auto; min-height: 160px; }
+.sheet-table table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 14px; font-variant-numeric: tabular-nums; }
+/* Words on the left. Give the cells of a number column the class num. */
+.sheet-table :is(th, td) { padding: 9px 12px; text-align: left; white-space: nowrap; }
+.sheet-table .num { text-align: right; }
 .sheet-table th { color: var(--quiet); font-weight: 600; position: sticky; top: 0; background: var(--canvas); }
 .sheet-table tr + tr td, .sheet-table tbody tr:first-child td, .sheet-table tfoot td { border-top: 1px solid var(--line); }
 .sheet-table tr.on td { background: var(--picked); }
-.sheet-table tfoot td { font-weight: 600; }
+.sheet-table tfoot td { font-weight: 600; position: sticky; bottom: 0; background: var(--canvas); }  /* A long file never hides its total */
 .bars { flex: none; height: 180px; border: 1px solid var(--line); border-radius: 12px; background: var(--canvas); padding: 12px 16px; display: flex; align-items: stretch; justify-content: space-around; gap: 12px; font-size: 13px; font-variant-numeric: tabular-nums; }
 .bars > div { flex: 1; max-width: 72px; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; justify-items: center; gap: 6px; }
-.bars i { align-self: end; width: 100%; height: calc(var(--v) * 100%); border-radius: 5px 5px 0 0; background: var(--soft); }
+.bars i { align-self: end; width: 100%; height: max(2px, var(--v) * 100%); border-radius: 5px 5px 0 0; background: var(--soft); }
 .bars .on i { background: var(--solid); }
 
 /* ---------- Small windows. The chat keeps its 480. ---------- */

@@ -81,8 +81,10 @@
 <!-- class "on" for the open chat, "needs" while it waits for an answer. Swap .state for <span class="spin"> while it works. -->
 <template id="t-chat"><li><button class="chat"><span></span><span class="amber state" hidden>Needs you</span></button></li></template>
 <template id="t-starter"><button class="btn" type="button"></button></template>
+<!-- sentMessage() in parts.js fills these two. What they pointed at is a small quote, never @file.md in the words. -->
 <template id="t-quoted"><div class="quoted"></div></template>
 <template id="t-mine"><div class="mine"></div></template>
+<!-- Fill it with markdown() from parts.js. -->
 <template id="t-reply"><div class="reply"></div></template>
 <!-- Fill this one with stepLine() from parts.js. It picks the words and the icon. -->
 <template id="t-step"><details class="step"><summary><svg class="i"><use href="#i-check"/></svg><span class="what"></span><span class="quiet more"></span></summary><pre class="exact"></pre></details></template>
@@ -104,6 +106,9 @@
 </template>
 
 <!-- ===== Panels. Keep theirs, delete the rest. ===== -->
+<!-- Keep every panel's .left. leftOut() in parts.js fills it with what couldn't be shown, read or counted. -->
+<template id="t-left"><details><summary></summary><ul class="rows whole"></ul></details></template>
+<template id="t-left-row"><li class="row"><span class="name"><b></b><small></small></span><button class="btn" hidden></button></li></template>
 <template id="p-clips">
   <div class="screen">
     <video playsinline preload="metadata"></video>
@@ -111,6 +116,7 @@
   </div>
   <div class="act"><button class="btn main point">Use this moment</button><span class="quiet where"></span></div>
   <ul class="rows files"></ul>
+  <div class="left"></div>
 </template>
 <!-- A clip with no still gets <span class="still"><svg class="i"><use href="#i-film"/></svg></span> instead of the picture. -->
 <template id="t-clip"><li><button class="row"><img class="still" alt=""><span class="name"></span><span class="end length"></span><span class="end size"></span></button></li></template>
@@ -124,12 +130,14 @@
   <ul class="rows whole notes"></ul>
   <h3>In this folder</h3>
   <ul class="rows files"></ul>
+  <div class="left"></div>
 </template>
 <template id="t-timed"><li><button class="row"><time></time><span class="name"></span></button></li></template>
 <template id="t-file"><li><button class="row"><svg class="i quiet"><use href="#i-file"/></svg><span class="name"></span><span class="end"></span></button></li></template>
 
 <template id="p-changes">
   <ul class="rows whole files"></ul>
+  <div class="left"></div>
   <div class="scroll"></div>
   <p class="quiet" style="font-size:14px">Click a line to ask about it</p>
 </template>
@@ -139,11 +147,13 @@
 <template id="p-draft">
   <h2><b class="file"></b><span class="quiet count"></span></h2>
   <article class="sheet"></article>
+  <div class="left"></div>
   <div class="act"><button class="btn main point" disabled>Quote in chat</button><span class="quiet where">Select a sentence to point at it</span></div>
 </template>
 
 <template id="p-people">
   <ul class="rows files"></ul>
+  <div class="left"></div>
   <h2><b class="file"></b></h2>
   <div class="note"></div>
   <div class="act"><button class="btn main point">Ask about this note</button></div>
@@ -155,6 +165,7 @@
   <h2><b class="file"></b><span class="quiet count"></span></h2>
   <div class="sheet-table"><table><thead><tr></tr></thead><tbody></tbody><tfoot><tr></tr></tfoot></table></div>
   <div class="act"><button class="btn main point">Ask about this row</button><span class="quiet where"></span></div>
+  <div class="left"></div>
   <h3 class="chart"></h3>
   <div class="bars"></div>
 </template>

@@ -20,6 +20,7 @@ Probed on Claude Code 2.1.356 in December 2026. Check again on theirs, because s
 - **`-p` is right here.** With `--input-format stream-json` it's one long-lived process that takes message after message. The loop this recipe rules out starts a fresh `-p` for every message.
 - **Permission questions** only reach the daemon with `--permission-prompt-tool stdio`. Each arrives as a `control_request` with the subtype `can_use_tool` and waits for a matching `control_response`. Turn off the CLI's own multiple-choice question tool until the app can show it, or the turn waits on a question nobody sees.
 - **Thinking arrives empty** without `--thinking-display summarized`.
+- **A step that a rule refused** comes back as an ordinary `tool_result` with `is_error: true`, so it looks like a failure. The difference is in `tool_result_meta` on the same message: `refused_by` is `hook` or `rule` (seen on 2.1.357). Give that step the status `blocked` and put the reason in `detail`. For a hook, it's the text after `hook error:`. If a version doesn't send that field, the `permission_denials` list at the end of the turn names the same steps. It also names the ones the person said no to, so leave out any that had a card.
 - **Starting the app from inside Claude Code** hands the daemon that chat's session variables (`CLAUDECODE`, `CLAUDE_CODE_SESSION_ID` and similar). Remove them before starting `claude`, and keep the ones for sign-in and `CLAUDE_CONFIG_DIR`. For everyday use, the person starts the app from their own terminal so it uses their own sign-in.
 
 ---

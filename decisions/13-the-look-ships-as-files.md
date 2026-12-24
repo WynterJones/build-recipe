@@ -28,6 +28,8 @@ Using that app also showed where the files fell short. The permission card had n
 
 The same went for step labels, the chat that opens first and a strong accent in the dark. Each build wrote its own version and got a different one wrong. They're in `look/` now, with tests, and the picture check looks for two of them.
 
+A people app added three more. A list item showed a raw dash, a sent message showed `@` and a file name, and the note reader it wrote left off the date “20 oct??”. That was the person who'd been waiting longest. So the files now read notes and exports too, in `look/read.js`. Totals are the main reason. A row that quietly doesn't count gives a number that looks right.
+
 ## Consequences
 
 - Apps will look related on the first day. Their color, name, panel and files make them different, and changing the rest is encouraged.

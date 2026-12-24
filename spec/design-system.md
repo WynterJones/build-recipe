@@ -8,13 +8,13 @@ The first version someone opens should already look like an app made for their w
 
 Two AIs read the same rules in this file and built two very different apps. One looked finished. The other was a bare list of file names. So the good look is where you start now, and [ADR 13](../decisions/13-the-look-ships-as-files.md) has the reasons.
 
-1. **Copy `look/look.css`, `look/page.html` and `look/parts.js` into the app.** Copy the files themselves. Don't retype them from memory.
+1. **Copy `look/look.css`, `look/page.html` and `look/parts.js` into the app,** and `look/read.js` for the people or numbers panel. Copy the files themselves. Don't retype them from memory.
 2. **Open `look/pictures/<craft>.png` and look at it.** That's what you're aiming for, with their files in it. The work in it is made up.
 3. **Make it theirs.** Set `--pick` to their color, put in their app's name, keep their craft's panel and delete the other five.
 4. **Fill it.** Each repeated thing is a `<template>` in the page. `look/sample.js` shows how every one gets filled. Never copy that file, because the work in it isn't theirs.
 5. **Keep the class names.** The styles and the check below both use them. With React or anything else, move the same markup into components and keep the classes.
 
-`look/parts.js` has the behaviors that went wrong in real builds: one press plays, a chat's first name, the permission card and its warnings. Use those functions.
+`look/parts.js` has the behaviors that went wrong in real builds: one press plays, a chat's first name, the permission card and its warnings, the line for each step, a sent message, Markdown, and what a panel left out. `look/read.js` reads messy notes and exports. Use those functions. Don't write your own.
 
 Change anything they ask you to. Write it in `.recipe/decisions.md`, so the next session doesn't put it back.
 
@@ -32,7 +32,7 @@ swiftc .recipe/look/check.swift -o .recipe/look/check      # up to a minute, onc
 .recipe/look/check "http://127.0.0.1:<port>/#code=<one-time code>" .recipe/look
 ```
 
-First send one real message, and leave a second chat waiting on a permission card. The check opens a new chat, the reply and the card, in light and dark. Then it tries a small window, and opens the app a second time to see which chat it lands on. It measures what a script can measure, saves seven pictures and `report.txt`, and lists what's wrong.
+First send one real message that points at a file and asks for a list, and leave a second chat waiting on a permission card. The check opens a new chat, the reply and the card, in light and dark. Then it tries a small window, and opens the app a second time to see which chat it lands on. It measures what a script can measure, saves seven pictures and `report.txt`, and lists what's wrong.
 
 1. Fix what it lists and run it again until the first line says `PASS`.
 2. **Open the pictures.** Put them beside `look/pictures/<craft>.png`. Fix the three things that look worst, then take them again.
@@ -76,9 +76,10 @@ Three parts: chats (232), the chat (480 or more) and their panel (40 to 45%). Wi
 
 ### Chat
 
-- Render Markdown and sanitize it. Keep single line breaks, or a poem runs together.
+- **Replies go through `markdown()`,** and so do notes and drafts. It keeps single line breaks, or a poem runs together. It never makes HTML out of anything in the text, so there's nothing to sanitize. If you'd rather use a library, sanitize what comes out and run the same tests on it. A list that shows its own dashes looks broken.
 - Steps fold into one quiet line each. **Use `stepLine()` from `look/parts.js` for all of them,** and `sameStep()` to decide which ones share a line. Don't write your own labels. “Changed league.py” is one file even when it changed twice. A yes or a no folds into the step, “Ran a command, you allowed it”.
 - **A step that's waiting never reads as if it's happening.** While a card needs an answer, the card stands in for its own step. Steps queued behind it say “Wants to change league.py” with a shield, not “Changing” with a spinner. Pass `waiting: true` for that.
+- **A step that a rule stopped didn't fail.** The rule worked. When a hook, a permission rule or a guard the person asked for refuses a step, the service gives it the status `blocked` with the reason in `detail`. `stepLine()` then says “Stopped before running a command” and why, with a shield and no red. Only call it blocked when the AI tool says a rule refused it. A command that ran and went wrong still says it didn't work.
 - For a skill, the service puts the skill's name in `commandOrPath`, so the line can say “Used the brainstorming skill”.
 - Follow the reply as it grows, and stop the moment they scroll up.
 - A chat with a reply they haven't seen opens with their last message at the top and the reply under it. A running chat or a waiting card opens at the end.
@@ -97,7 +98,7 @@ Most people can't read a script, so plain words come first. `permissionCard()` b
 ### Message box
 
 - What they pointed at is a chip, then their words, then a quiet row: folder, AI tool, permission in words, and a send button that becomes Stop.
-- The agent gets the plain reference from [Craft panels](../modules/craft-panels/SPEC.md). The sent message shows it as a small quote.
+- The agent gets the plain reference from [Craft panels](../modules/craft-panels/SPEC.md). The sent message shows it as a small quote. `sentMessage()` does that. Send what they pointed at in `mentions` and their words in `text`, and save them apart. The service puts each one on a line of its own for the agent, above their words. Mixed into one text, a name with a space in it, like `Robin Vale.md`, can't be told from the sentence after it.
 - Paste or drop an image and it shows as a thumbnail. `@` finds a file. `/` lists the AI tool's own commands.
 
 ### Panels

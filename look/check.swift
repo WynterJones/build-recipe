@@ -5,8 +5,9 @@
 //   swiftc look/check.swift -o .recipe/look/check          # about a minute, once
 //   .recipe/look/check "http://127.0.0.1:PORT/#code=ONE-TIME-CODE" .recipe/look
 //
-// Needs one chat with a reply and one that's waiting for permission. It also opens the app again, to see that they
-// land in the chat they were in. If your page needs a new code each time, make two and add --again "<second address>".
+// Needs one chat with a reply and one that's waiting for permission. In the first, point at a file and ask for a list,
+// so both show up in the pictures. It also opens the app again, to see that they land in the chat they were in.
+// If your page needs a new code each time, make two and add --again "<second address>".
 // Exits 1 when something's wrong.
 import WebKit
 
@@ -86,6 +87,11 @@ let measure = #"""
     if (/^(idle|running|needs_approval|tool_use|Bash|undefined|null|NaN)$/.test(t.trim())) bad.push(`A program's word on screen: ${short(t)}`);
     if (/(^|\s)1 (seconds|minutes|files|commands|lines)\b/.test(t)) bad.push(`Should be one, not many: ${short(t)}`);
   }
+  for (const m of all('.mine')) if (/(^|\s)@[^\s@][^@\n]*?\.[a-z][a-z0-9]{0,4}(?![\w.])/i.test(m.textContent)) bad.push(`A sent message shows the file as typed: ${short(m.textContent)} Use sentMessage(), so it's a small quote`);
+  for (const box of all('.reply, .note, .sheet')) {
+    const walk = document.createTreeWalker(box, NodeFilter.SHOW_TEXT);
+    for (let n; (n = walk.nextNode());) if (!(n.parentElement.closest('pre, code') && (box.matches('.reply') || box.children.length > 1)) && (!n.previousSibling || n.previousSibling.nodeName === 'BR' ? /^\s*([-*+•](\s|$)|#{1,6}\s|>\s|```|\|.*\|)/m : /\*\*[^*\s][^*]*\*\*|^\s*```/m).test(n.textContent)) { bad.push(`Raw Markdown on screen: ${short(n.textContent)} Use markdown()`); break; }
+  }
   if (document.documentElement.scrollWidth > innerWidth + 1) bad.push('The window scrolls sideways');
   for (const r of all('.panel :is(.plus, .minus), .panel .row.on')) { const box = r.closest('.diff, .rows'); if (!box) continue; const edge = parseFloat(getComputedStyle(box).borderRightWidth), gap = Math.max(box.getBoundingClientRect().right - edge - r.getBoundingClientRect().right, box.offsetWidth - box.clientWidth - 2 * edge); if (gap > 2 && !(box.matches('.rows') && box.scrollHeight > box.clientHeight + 1)) { bad.push(`A colored row stops ${Math.round(gap)} pixels short of its box: ${short(r.textContent)}`); break; } }
   const names = all('.chat').map(c => c.firstElementChild.textContent.trim());
@@ -109,6 +115,7 @@ let measure = #"""
       if (rows.length && panel.querySelector('.screen').getBoundingClientRect().top > rows[0].getBoundingClientRect().top) bad.push('The player belongs above the list');
     }
     if (!rows.length && !panel.querySelector('.empty, .sheet, table')) bad.push('The panel is empty and does not say what goes there');
+    if (!panel.querySelector('.left, .empty')) bad.push('The panel has nowhere to say what it left out. Keep the .left from page.html and fill it with leftOut()');
     if (!panel.querySelector('.point, .empty, .diff')) bad.push('The panel has no way to point at something');
   }
   return bad;

@@ -1,0 +1,12 @@
+Orders export,,,
+Made 1 December 2026,,,
+,,,
+Order,Customer,Date,Amount
+1001,Ash Lin,2026-11-02,"£1,200.50"
+1002,Sam Okoro,2026-11-09,£180.00
+1003,Ash Lin,2026-11-12,(£40.00)
+1004,Theo Brandt,2026-11-18,to confirm
+1005,Vale, Robin,2026-11-20,95.00
+1006,Bea Lund,2026-11-25,
+1007,Sam Okoro,2026-11-27,£80.00
+,,Total,"1,515.50"

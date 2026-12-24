@@ -24,9 +24,27 @@ export function start() {
   message.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('composer').requestSubmit(); } });
 }
 
+// What they pointed at: @Robin Vale.md, @cuts/intro.mp4 at 0:42, @draft.md line 18: "the sentence". File names have spaces in them.
+// ponytail: a typed @word with a file name later in the line reads as one name. Pass what they pointed at as mentions and nothing is guessed.
+const REF = /@((?:[^\s@"][^@"\n]*?\.[a-z][a-z0-9]{0,4}(?![\w.]))|\S+)((?: (?:at|from) \d+:\d+(?: to \d+:\d+)?| (?:rows?|lines?) \d+(?: to \d+)?(?:: ?"[^"]*")?)?)/gi;
+
+/** A sent message as its parts: a few words for each thing they pointed at, then what they typed. */
+export function sentParts(text, mentions = []) {
+  const refs = mentions.map((m) => m.replace(/^@/, '')); let words = text.trim();
+  for (let m; (m = words.match(new RegExp(`^${REF.source}\\s*`, 'i'))); words = words.slice(m[0].length)) if (!refs.includes(m[1] + m[2])) refs.push(m[1] + m[2]);
+  return { quotes: refs.map((r) => { const [, name, place] = `@${r}`.match(new RegExp(REF.source, 'i')); return name.split('/').pop() + place.replace(/ lines? [\d to]+: ?"([^"]*)"/i, ', “$1”'); }), words };
+}
+/** The message itself, for the log. mentions is what they pointed at, saved with the message and not typed into it. */
+export function sentMessage(text, mentions) {
+  const both = document.createDocumentFragment(), { quotes, words } = sentParts(text, mentions);
+  for (const q of quotes) { both.append(part('t-quoted')); both.lastElementChild.textContent = q; }
+  if (words) { both.append(part('t-mine')); both.lastElementChild.textContent = words; }
+  return both;
+}
+
 /** A chat's first name, from what they typed. The AI tool offers a better one after its first reply. */
 export function nameFrom(text) {
-  let t = text.replace(/@\S+( (at|from) \d+:\d+( to \d+:\d+)?| (rows|lines?) \d+( to \d+)?(: ?"[^"]*")?)?/g, ' ').replace(/\s+/g, ' ').trim();
+  let t = text.replace(REF, ' ').replace(/\s+/g, ' ').trim();
   const filler = /^(hi|hey|hello|ok|okay|so|um|please|can you|could you|would you|will you|i want to|i want you to|i need to|i need you to|i'd like to|i’d like to|let's|let’s)\b[\s,.!:-]*/i;
   while (filler.test(t) && t.replace(filler, '')) t = t.replace(filler, '');
   t = (t.match(/^.+?[.!?](?=\s|$)/)?.[0] ?? t).replace(/[.!,;:]+$/, '');
@@ -37,6 +55,91 @@ export function nameFrom(text) {
   }
   return t ? t[0].toUpperCase() + t.slice(1) : 'New question';
 }
+
+const ITEM = /^(\s*)([-*+•]|\d{1,3}[.)])(?:\s+(.*))?$/, INLINE = /`+([^`]+)`+|\*\*(.+?)\*\*|__(.+?)__|(?<![\w*])\*(?!\s)(.+?)(?<!\s)\*(?![\w*])|(?<!\w)_(?!\s)(.+?)(?<!\s)_(?!\w)|~~(.+?)~~|!?\[([^\]]*)\]\(([^)\s]*)[^)]*\)|(https?:\/\/[^\s<>)\]]*[^\s<>)\].,;:!?'"])|\\([\\`*_{}[\]()#+.!~|>-])|<br\s*\/?>/gi;
+function inline(text) {
+  const out = []; let at = 0;
+  for (const m of text.matchAll(INLINE)) {
+    if (m.index > at) out.push(text.slice(at, m.index)); at = m.index + m[0].length;
+    const [all, code, strong, strong2, em, em2, gone, words, to, link, plain] = m, a = (href, inside) => ['a', { href, target: '_blank', rel: 'noreferrer' }, ...inside];
+    if (code) out.push(['code', code]); else if (strong ?? strong2) out.push(['strong', ...inline(strong ?? strong2)]); else if (em ?? em2) out.push(['em', ...inline(em ?? em2)]); else if (gone) out.push(['s', ...inline(gone)]);
+    else if (to !== undefined) out.push(...(all[0] !== '!' && /^(https?:\/\/|mailto:)/i.test(to) ? [a(to, inline(words))] : inline(words || 'a picture')));   // A picture from the internet is never loaded
+    else if (link) out.push(a(link, [link])); else out.push(plain ?? ['br']);
+  }
+  return at < text.length ? [...out, text.slice(at)] : out;
+}
+/**
+ * Markdown as plain lists, [tag, settings, ...what's inside]. Nothing in it is ever read as HTML, so a note can't run anything.
+ * It knows what AI tools and people's notes really use. Anything else shows as it was typed.
+ */
+export function outline(text) {
+  const lines = text.replace(/\r\n?/g, '\n').split('\n'), out = []; let para = [];
+  const flush = () => { if (para.length) out.push(['p', ...para.flatMap((l, n) => (n ? [['br'], ...inline(l)] : inline(l)))]); para = []; };
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i], fence = line.match(/^\s*(```+|~~~+)/)?.[1], head = line.match(/^\s{0,3}(#{1,6})\s+(.+?)[\s#]*$/);
+    if (fence) { flush(); const code = []; while (++i < lines.length && !lines[i].trim().startsWith(fence)) code.push(lines[i]); out.push(['pre', code.join('\n')]); }
+    else if (!line.trim()) flush();
+    else if (head) { flush(); out.push([`h${Math.min(head[1].length, 3)}`, ...inline(head[2])]); }
+    else if (/^\s{0,3}([-*_])(\s*\1){2,}\s*$/.test(line)) { flush(); out.push(['hr']); }
+    else if (/^\s*>/.test(line)) { flush(); const said = [line]; while (/^\s*>/.test(lines[i + 1] ?? '')) said.push(lines[++i]); out.push(['blockquote', ...outline(said.map((l) => l.replace(/^\s*> ?/, '')).join('\n'))]); }
+    else if (line.includes('|') && /^[\s|:-]*-[\s|:-]*$/.test(lines[i + 1] ?? '') && lines[i + 1].includes('|')) {
+      flush(); const cells = (l) => l.trim().replace(/^\||\|$/g, '').split(/(?<!\\)\|/).map((c) => inline(c.trim())), table = ['table', ['tr', ...cells(line).map((c) => ['th', ...c])]];
+      for (i++; lines[i + 1]?.includes('|');) table.push(['tr', ...cells(lines[++i]).map((c) => ['td', ...c])]);
+      out.push(table);
+    } else if (ITEM.test(line)) {
+      flush(); const block = [line];
+      while (i + 1 < lines.length && (ITEM.test(lines[i + 1]) || /^\s+\S/.test(lines[i + 1]) || (!lines[i + 1].trim() && /^\s+\S/.test(lines[i + 2] ?? '')) || (!lines[i + 1].trim() && ITEM.test(lines[i + 2] ?? '')))) block.push(lines[++i]);
+      out.push(list(block));
+    } else para.push(line.trim());
+  }
+  flush(); return out;
+}
+function list(block) {
+  const [, space, mark] = block[0].match(ITEM), numbers = /\d/.test(mark), items = [];
+  for (const line of block) {
+    const m = line.match(ITEM);
+    if (m && m[1].length <= space.length + 1 && /\d/.test(m[2]) === numbers) items.push([(m[3] ?? '').replace(/^(?:[-*+•]\s+)+/, '')]);
+    else items.at(-1).push(line.slice(Math.min(line.search(/\S|$/), space.length + mark.length + 1)));
+  }
+  return [numbers ? 'ol' : 'ul', ...(numbers && parseInt(mark) > 1 ? [{ start: parseInt(mark) }] : []), ...items.map((item) => {
+    const box = item[0].match(/^\[([ xX])\]\s+(.*)/); if (box) item[0] = box[2];
+    const [first, ...rest] = outline(item.join('\n')), words = first?.[0] === 'p' ? first.slice(1) : first ? [first] : [];
+    return ['li', ...(box ? [['label', ['input', { type: 'checkbox', checked: box[1] !== ' ', disabled: true }], ['span', ...words]]] : words), ...rest];
+  })];
+}
+const node = (n) => {
+  if (typeof n === 'string') return document.createTextNode(n);
+  const el = document.createElement(n[0]);
+  for (const x of n.slice(1)) typeof x === 'object' && !Array.isArray(x) ? Object.assign(el, x) : el.append(node(x));
+  return el;
+};
+/** Replies, notes and drafts all go through this. Put what comes back in .reply, .note or .sheet. */
+export const markdown = (text) => { const all = document.createDocumentFragment(); all.append(...outline(text).map(node)); return all; };
+
+/**
+ * What a panel couldn't show, read or count. One line, with the names in it and the rest one press away. Nothing to say means no line.
+ * title is like "1 note isn't clearly about a person". Each item is { words, why, button, act, short }, and only words is needed. short is for the line itself.
+ */
+export function leftOut(title, items) {
+  const all = document.createDocumentFragment(); if (!items.length) return all;
+  all.append(part('t-left')); const box = all.firstElementChild;
+  box.querySelector('summary').textContent = `${title}: ${items.slice(0, 3).map((i) => (items.length > 1 && i.short) || i.words).join(', ')}${items.length > 3 ? ` and ${items.length - 3} more` : ''}`;
+  for (const { words, why = '', button, act } of items) {
+    const li = part('t-left-row').firstElementChild, press = li.querySelector('button');
+    li.querySelector('b').textContent = words; li.querySelector('small').textContent = why; press.hidden = !button; press.textContent = button ?? ''; press.onclick = act;
+    box.querySelector('ul').append(li);
+  }
+  return all;
+}
+/** The file's name, or a menu of them when there's more than one, so the others don't look missing. */
+export function fileMenu(slot, names, chosen, open) {
+  if (names.length < 2) { slot.textContent = chosen ?? ''; return; }
+  const menu = document.createElement('select'); menu.ariaLabel = 'File'; menu.append(...names.map((n) => new Option(n, n, n === chosen, n === chosen)));
+  menu.onchange = () => open(menu.value); slot.replaceChildren(menu);
+}
+/** Notes they said are about a person after all. The app remembers it. The note doesn't change. Use the folder and the file name. */
+export const isAdded = (file) => JSON.parse(localStorage.getItem('people') ?? '[]').includes(file);
+export const add = (file, on = true) => localStorage.setItem('people', JSON.stringify([...JSON.parse(localStorage.getItem('people') ?? '[]').filter((f) => f !== file), ...(on ? [file] : [])]));
 
 /** Opening the app again lands on the chat they were in. Call this when a chat opens, when a new one gets its id, and with nothing for New chat. */
 export const remember = (id) => (id ? localStorage.setItem('chat', id) : localStorage.removeItem('chat'));
@@ -66,14 +169,23 @@ const stepState = (s, waiting) => {
   if (s.ask?.status === 'pending' || s.status === 'pending') return 'waiting';
   if (s.ask?.decision === 'deny') return 'refused';
   if (s.ask?.status === 'expired' || s.status === 'expired') return 'dropped';
+  if (s.status === 'blocked') return 'stopped';
   if (s.status === 'error') return 'failed';
   return s.status === 'running' ? (waiting && !s.ask ? 'waiting' : 'running') : 'done';
 };
+
+// Why a rule stopped it, in the rule's own words. The program's wording around them stays in .exact.
+function reason(s) {
+  const t = (s.detail ?? s.output ?? '').replace(/^(Error: )?(\w+:\S+ hook error: ?)?(\[[^\]]*\]: ?)?/, '').split('\n')[0].trim();
+  if (!t || /^Permission to use /.test(t) || /(^|\s)[~/]\S*\//.test(t)) return 'one of your rules doesn’t allow it';
+  return t.length > 90 ? `${t.slice(0, 90).replace(/\s+\S*$/, '')}…` : t.replace(/\.$/, '');
+}
 
 /**
  * One line for one step, or for several in a row that sameStep() says belong together.
  * steps: "tool" events from spec/contracts/events.schema.json. commandOrPath is the file, the command, or the skill's name.
  *        ask is the "approval" event for that step, when there was one.
+ *        A step a rule or a guard stopped has status "blocked" and the reason in detail. That's the rule working, so it never says it failed.
  * waiting: true while any card in the chat needs an answer. The steps queued behind that card haven't started either.
  */
 export function stepWords(steps, { waiting = false } = {}) {
@@ -95,6 +207,7 @@ export function stepWords(steps, { waiting = false } = {}) {
     running: { icon: 'spin', what: `${doing} ${what}`, more: '' },
     refused: { icon: 'x', what: `Didn’t ${want} ${what}`, more: 'you said no' },
     dropped: { icon: 'x', what: `Didn’t ${want} ${what}`, more: 'you hadn’t answered' },
+    stopped: { icon: 'shield', what: `Stopped before ${doing.toLowerCase()} ${what}`, more: reason(s) },
     failed: { icon: 'x', what: `Tried to ${want} ${what}`, more: 'it didn’t work' },
     done: { icon: 'check', what: `${did} ${what}`, more: s.ask?.decision ? 'you allowed it' : '' },
   }[state];
@@ -102,7 +215,7 @@ export function stepWords(steps, { waiting = false } = {}) {
 
 /** Do two steps in a row share a line? Only when they're the same kind and ended the same way. */
 export const sameStep = (a, b, { waiting = false } = {}) =>
-  a.type !== 'thinking' && b.type !== 'thinking' && stepKind(a) === stepKind(b) && stepState(a, waiting) === stepState(b, waiting) && !a.ask?.decision === !b.ask?.decision;
+  a.type !== 'thinking' && b.type !== 'thinking' && stepKind(a) === stepKind(b) && stepState(a, waiting) === stepState(b, waiting) && !a.ask?.decision === !b.ask?.decision && (a.status !== 'blocked' || reason(a) === reason(b));
 
 /** The line itself, from t-step. Put the exact input and output in its .exact. */
 export function stepLine(steps, options) {
