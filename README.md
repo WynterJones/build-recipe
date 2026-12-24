@@ -52,13 +52,15 @@ You don't need the app for the last column. Each of those works in the AI tool y
 - **An always-on helper, if you want one:** [OpenClaw or Hermes](./modules/always-on-helper/SPEC.md), kept in its own account, with the risks spelled out and an off switch.
 - **Taken out:** recording mode and the dictation example.
 
-Everything here is optional except the unread rule, which has one new check. Locks from 1.0 onwards still validate.
+Everything here is optional except the unread rule and, if your app runs as a browser page, its one-time sign-in link. Each has one new check. Locks from 1.0 onwards still validate.
 
 ## Send this to your agent
 
 > Read https://github.com/WynterJones/build-recipe starting at AGENTS.md. Ask what I make and what slows me down, check which tools I already use and propose the smallest version of my own workspace. Confirm the folder and scope with me before writing anything. Start with one real agent. Prove that I can close the window and reconnect to the same task. Then build the one panel that fits my work. Leave everything else out until I ask.
 
 **Before you start:** you need a Mac or a Linux computer, and at least one AI command-line tool that's installed and signed in. Your AI plan pays for the building, and Phase 0 is the biggest piece. Windows hasn't been tried.
+
+**What's been tried:** version 1.6 was built once from this recipe alone, by Claude Code on a Mac: Phase 0 and the music panel, as a page in the browser. Linux, the desktop window, the other five crafts and the always-on helper haven't had that test yet. Have your AI run the checks in `acceptance/scenarios.yaml` and tell you what passed on your computer.
 
 ## Working from a local checkout
 
