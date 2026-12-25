@@ -174,7 +174,7 @@ Before the first note opens, say that whatever a chat reads goes to the company 
 
 - The newest CSV is already open as a table. Words line up on the left and numbers on the right, with the total in semibold at the bottom, in view however long the table is.
 - An export with six columns fits, because words wrap and numbers and dates don't. In a wider one the last amount stays at the right edge while the others scroll. A total that's cut off is worse than none.
-- Under it, one line says how many rows were counted and skipped. Then one bar chart of the last number column by the first column, with the picked row's bar in the accent.
+- Under it, one line says how many rows were counted and skipped. Then one bar chart of the last number column by the first column, with the picked row's bar in the accent. Every bar stands on the same line and uses the same scale, however many lines its name takes.
 - With more than 12 rows, chart the last 12 and say so. When there's no number column or no total, leave the chart and its heading out. The line above it already says why. Never leave the empty box.
 - With more than one file, its name is a menu of them. `fileMenu()` does that. `.xlsx` and `.numbers` files go in `.left`, by name, with “Save it as CSV to use it here”.
 - Some files called `.csv` are really Excel files. `readTable()` gives those a `problem` and no rows. Put that sentence where the table goes, because it says what the file is and how to save a real CSV. Open the newest file that has rows first.

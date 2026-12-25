@@ -382,6 +382,7 @@ phases:
         - 'numbers: Now open orders-messy.csv. All 8 rows show. The amount column adds up to £1,420.50 from 4 rows. One press names the other four and why: to confirm is not a number, one row has a cell too many, one is blank, and one is the total the file already had. The two lines above the headings are there too'
         - 'numbers: Open orders-two-currencies.csv in a window 1280 wide. The whole Total column shows. It says there is no total because it mixes £ and €, and there is no chart and no empty box where one would go'
         - 'numbers: Right under that total row, it names the two rows it did not count: row 11, which says to confirm, and row 12, with every word of that row'
+        - 'numbers: Open orders-by-customer.csv. The names take one, two and three lines, and all three bars stand on the same line. The £200 bar is half as tall as the £400 one, and the £100 bar is a quarter'
         - 'numbers: Open really-excel.csv. Where the table goes, it says this is an Excel file and how to save it as CSV. No odd characters show'
         - 'numbers: With several files in the folder, the file name is a menu of them. Add an .xlsx. It is named under the table'
         - 'documents: A two-page PDF opens. A .docx is listed by name'

@@ -110,6 +110,11 @@ let measure = #"""
     const box = (t.closest('.sheet-table') ?? t.parentElement), edge = box.getBoundingClientRect().left + box.clientLeft + box.clientWidth;
     for (const c of [[...t.querySelectorAll('thead .num')].at(-1), [...t.querySelectorAll('tfoot tr:first-child td')].filter(c => c.textContent.trim()).at(-1)]) if (c && c.getBoundingClientRect().right > edge + 1) { bad.push(`The last amount is cut off at the right: ${short(c.textContent)}`); break; }
   }
+  for (const box of document.querySelectorAll('.bars')) {
+    const bars = [...box.querySelectorAll('i')].map(i => ({ r: i.getBoundingClientRect(), v: +getComputedStyle(i).getPropertyValue('--v') })).filter(b => b.r.height && b.v > 0), top = bars.reduce((a, b) => b.v > a.v ? b : a, bars[0]);
+    if (bars.some(b => Math.abs(b.r.bottom - top.r.bottom) > 1)) bad.push("The chart's bars don't stand on the same line");
+    if (bars.some(b => Math.abs(b.r.height - Math.max(2, b.v / top.v * top.r.height)) > 1)) bad.push("The chart's bars aren't as tall as their amounts say");
+  }
   for (const e of all('.panel div, .panel section')) if (!e.childElementCount && !e.textContent.trim() && e.clientHeight > 40 && parseFloat(getComputedStyle(e).borderTopWidth)) bad.push(`An empty box in the panel (${e.className || e.id || 'no class'}). Leave it out when there's nothing to show`);
   const panel = all('.panel')[0];
   if (panel) {
